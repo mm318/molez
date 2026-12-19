@@ -3,6 +3,10 @@
     "bytes": 60834,
     "sha256": "afe7605235da83521ecd5cef65ddeae5dad097ec6e7eb06062fcce8e31fe9d71"
   },
+  "ANGLES.BIN": {
+    "bytes": 1440,
+    "sha256": "eae6351f66f69369a5a58bf1d975a564a6233447d5bc51cf0d996e8318fa591f"
+  },
   "BEGIN.SFX": {
     "bytes": 33330,
     "sha256": "26070bb7131a20a312946d51400c701c06c0eaf1b3baea21953c7816e0c3ed87"
@@ -139,9 +143,13 @@
     "bytes": 29077,
     "sha256": "13ba3e6eda8d429d21331f847a756c7bdaef959142690454dcadd15a3960b0b2"
   },
+  "RAYS.BIN": {
+    "bytes": 1440,
+    "sha256": "f070e4d246975cdf1a11d4655ecf76f373a495c03d8f673c013dc83b09dce009"
+  },
   "README.md": {
-    "bytes": 686,
-    "sha256": "afd4631626ee8d5e95fab6ed186fcfe74d669f6b68983120dd34b7cb8e9e7882"
+    "bytes": 842,
+    "sha256": "a6258224c14aa42d9ab5eb75276dddfc50ea724abb65dd8239f5bc7feb007b36"
   },
   "RELOADED.SFX": {
     "bytes": 12963,
@@ -196,7 +204,7 @@
     "sha256": "117f0a6d9848eccb244e4b06f4e712798a471a390ee503947a5f76d931ece0ad"
   },
   "data.zig": {
-    "bytes": 1647,
-    "sha256": "a6b60aa89fe744eefff0293bf3f792b706963888387ede370765608d47d6a32b"
+    "bytes": 1733,
+    "sha256": "4bbf67586c1242466f48c47b6d0cb4d222835ab85276579260ef17a7b7d2c22c"
   }
 }

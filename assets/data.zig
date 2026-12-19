@@ -2,6 +2,8 @@
 pub const main_dat = @embedFile("MAIN.DAT");
 pub const main_idx = @embedFile("MAIN.IDX");
 pub const weapons = @embedFile("WEAPONS.CFG");
+pub const angles = @embedFile("ANGLES.BIN");
+pub const rays = @embedFile("RAYS.BIN");
 pub const scenes = [_][]const u8{
     @embedFile("LUNAR.SCN"),
     @embedFile("SWAMP.SCN"),

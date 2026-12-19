@@ -1,0 +1,2230 @@
+[
+  {
+    "kind": 13,
+    "initial": [
+      {
+        "slot": 0,
+        "kind": 13,
+        "x": 378880,
+        "y": 59392,
+        "vx": 0,
+        "vy": 0,
+        "bitmap": "0x3dcd48",
+        "mode": 1,
+        "width": 20,
+        "height": 20,
+        "period": 3,
+        "timer": 9,
+        "frame": 0,
+        "step": 0,
+        "frames": 27,
+        "gravity": -8,
+        "radius": 0,
+        "terrain_behavior": 0,
+        "point_color": 0,
+        "raw": "0d0000c8050000e80000000000000000000048cd3d00011400140003000900000000001b000100f8ffffff000000000000000000000000000000000000000000000000000000000000000000000301000000"
+      }
+    ],
+    "steps": [
+      {
+        "tick": 1,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 13,
+            "x": 378880,
+            "y": 59384,
+            "vx": 0,
+            "vy": -8,
+            "bitmap": "0x3dcd48",
+            "mode": 1,
+            "width": 20,
+            "height": 20,
+            "period": 3,
+            "timer": 9,
+            "frame": 0,
+            "step": 1,
+            "frames": 26,
+            "gravity": -8,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "0d0000c80500f8e7000000000000f8ffffff48cd3d00011400140003000900000001001a000100f8ffffff000000000000000000000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 2,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 13,
+            "x": 378880,
+            "y": 59368,
+            "vx": 0,
+            "vy": -16,
+            "bitmap": "0x3dcd48",
+            "mode": 1,
+            "width": 20,
+            "height": 20,
+            "period": 3,
+            "timer": 9,
+            "frame": 0,
+            "step": 2,
+            "frames": 25,
+            "gravity": -8,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "0d0000c80500e8e7000000000000f0ffffff48cd3d000114001400030009000000020019000100f8ffffff000000000000000000000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 3,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 13,
+            "x": 378880,
+            "y": 59344,
+            "vx": 0,
+            "vy": -24,
+            "bitmap": "0x3dcd48",
+            "mode": 1,
+            "width": 20,
+            "height": 20,
+            "period": 3,
+            "timer": 9,
+            "frame": 0,
+            "step": 3,
+            "frames": 24,
+            "gravity": -8,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "0d0000c80500d0e7000000000000e8ffffff48cd3d000114001400030009000000030018000100f8ffffff000000000000000000000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 4,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 13,
+            "x": 378880,
+            "y": 59312,
+            "vx": 0,
+            "vy": -32,
+            "bitmap": "0x3dcd48",
+            "mode": 1,
+            "width": 20,
+            "height": 20,
+            "period": 3,
+            "timer": 9,
+            "frame": 1,
+            "step": 0,
+            "frames": 23,
+            "gravity": -8,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "0d0000c80500b0e7000000000000e0ffffff48cd3d000114001400030009000100000017000100f8ffffff000000000000000000000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 5,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 13,
+            "x": 378880,
+            "y": 59272,
+            "vx": 0,
+            "vy": -40,
+            "bitmap": "0x3dcd48",
+            "mode": 1,
+            "width": 20,
+            "height": 20,
+            "period": 3,
+            "timer": 9,
+            "frame": 1,
+            "step": 1,
+            "frames": 22,
+            "gravity": -8,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "0d0000c8050088e7000000000000d8ffffff48cd3d000114001400030009000100010016000100f8ffffff000000000000000000000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 6,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 13,
+            "x": 378880,
+            "y": 59224,
+            "vx": 0,
+            "vy": -48,
+            "bitmap": "0x3dcd48",
+            "mode": 1,
+            "width": 20,
+            "height": 20,
+            "period": 3,
+            "timer": 9,
+            "frame": 1,
+            "step": 2,
+            "frames": 21,
+            "gravity": -8,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "0d0000c8050058e7000000000000d0ffffff48cd3d000114001400030009000100020015000100f8ffffff000000000000000000000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 7,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 13,
+            "x": 378880,
+            "y": 59168,
+            "vx": 0,
+            "vy": -56,
+            "bitmap": "0x3dcd48",
+            "mode": 1,
+            "width": 20,
+            "height": 20,
+            "period": 3,
+            "timer": 9,
+            "frame": 1,
+            "step": 3,
+            "frames": 20,
+            "gravity": -8,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "0d0000c8050020e7000000000000c8ffffff48cd3d000114001400030009000100030014000100f8ffffff000000000000000000000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 8,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 13,
+            "x": 378880,
+            "y": 59104,
+            "vx": 0,
+            "vy": -64,
+            "bitmap": "0x3dcd48",
+            "mode": 1,
+            "width": 20,
+            "height": 20,
+            "period": 3,
+            "timer": 9,
+            "frame": 2,
+            "step": 0,
+            "frames": 19,
+            "gravity": -8,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "0d0000c80500e0e6000000000000c0ffffff48cd3d000114001400030009000200000013000100f8ffffff000000000000000000000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 9,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 13,
+            "x": 378880,
+            "y": 59032,
+            "vx": 0,
+            "vy": -72,
+            "bitmap": "0x3dcd48",
+            "mode": 1,
+            "width": 20,
+            "height": 20,
+            "period": 3,
+            "timer": 9,
+            "frame": 2,
+            "step": 1,
+            "frames": 18,
+            "gravity": -8,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "0d0000c8050098e6000000000000b8ffffff48cd3d000114001400030009000200010012000100f8ffffff000000000000000000000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 10,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 13,
+            "x": 378880,
+            "y": 58952,
+            "vx": 0,
+            "vy": -80,
+            "bitmap": "0x3dcd48",
+            "mode": 1,
+            "width": 20,
+            "height": 20,
+            "period": 3,
+            "timer": 9,
+            "frame": 2,
+            "step": 2,
+            "frames": 17,
+            "gravity": -8,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "0d0000c8050048e6000000000000b0ffffff48cd3d000114001400030009000200020011000100f8ffffff000000000000000000000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 11,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 13,
+            "x": 378880,
+            "y": 58864,
+            "vx": 0,
+            "vy": -88,
+            "bitmap": "0x3dcd48",
+            "mode": 1,
+            "width": 20,
+            "height": 20,
+            "period": 3,
+            "timer": 9,
+            "frame": 2,
+            "step": 3,
+            "frames": 16,
+            "gravity": -8,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "0d0000c80500f0e5000000000000a8ffffff48cd3d000114001400030009000200030010000100f8ffffff000000000000000000000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 12,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 13,
+            "x": 378880,
+            "y": 58768,
+            "vx": 0,
+            "vy": -96,
+            "bitmap": "0x3dcd48",
+            "mode": 1,
+            "width": 20,
+            "height": 20,
+            "period": 3,
+            "timer": 9,
+            "frame": 3,
+            "step": 0,
+            "frames": 15,
+            "gravity": -8,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "0d0000c8050090e5000000000000a0ffffff48cd3d00011400140003000900030000000f000100f8ffffff000000000000000000000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 13,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 13,
+            "x": 378880,
+            "y": 58664,
+            "vx": 0,
+            "vy": -104,
+            "bitmap": "0x3dcd48",
+            "mode": 1,
+            "width": 20,
+            "height": 20,
+            "period": 3,
+            "timer": 9,
+            "frame": 3,
+            "step": 1,
+            "frames": 14,
+            "gravity": -8,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "0d0000c8050028e500000000000098ffffff48cd3d00011400140003000900030001000e000100f8ffffff000000000000000000000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 14,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 13,
+            "x": 378880,
+            "y": 58552,
+            "vx": 0,
+            "vy": -112,
+            "bitmap": "0x3dcd48",
+            "mode": 1,
+            "width": 20,
+            "height": 20,
+            "period": 3,
+            "timer": 9,
+            "frame": 3,
+            "step": 2,
+            "frames": 13,
+            "gravity": -8,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "0d0000c80500b8e400000000000090ffffff48cd3d00011400140003000900030002000d000100f8ffffff000000000000000000000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 15,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 13,
+            "x": 378880,
+            "y": 58432,
+            "vx": 0,
+            "vy": -120,
+            "bitmap": "0x3dcd48",
+            "mode": 1,
+            "width": 20,
+            "height": 20,
+            "period": 3,
+            "timer": 9,
+            "frame": 3,
+            "step": 3,
+            "frames": 12,
+            "gravity": -8,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "0d0000c8050040e400000000000088ffffff48cd3d00011400140003000900030003000c000100f8ffffff000000000000000000000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 16,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 13,
+            "x": 378880,
+            "y": 58304,
+            "vx": 0,
+            "vy": -128,
+            "bitmap": "0x3dcd48",
+            "mode": 1,
+            "width": 20,
+            "height": 20,
+            "period": 3,
+            "timer": 9,
+            "frame": 4,
+            "step": 0,
+            "frames": 11,
+            "gravity": -8,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "0d0000c80500c0e300000000000080ffffff48cd3d00011400140003000900040000000b000100f8ffffff000000000000000000000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 17,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 13,
+            "x": 378880,
+            "y": 58168,
+            "vx": 0,
+            "vy": -136,
+            "bitmap": "0x3dcd48",
+            "mode": 1,
+            "width": 20,
+            "height": 20,
+            "period": 3,
+            "timer": 9,
+            "frame": 4,
+            "step": 1,
+            "frames": 10,
+            "gravity": -8,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "0d0000c8050038e300000000000078ffffff48cd3d00011400140003000900040001000a000100f8ffffff000000000000000000000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 18,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 13,
+            "x": 378880,
+            "y": 58024,
+            "vx": 0,
+            "vy": -144,
+            "bitmap": "0x3dcd48",
+            "mode": 1,
+            "width": 20,
+            "height": 20,
+            "period": 3,
+            "timer": 9,
+            "frame": 4,
+            "step": 2,
+            "frames": 9,
+            "gravity": -8,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "0d0000c80500a8e200000000000070ffffff48cd3d000114001400030009000400020009000100f8ffffff000000000000000000000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 19,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 13,
+            "x": 378880,
+            "y": 57872,
+            "vx": 0,
+            "vy": -152,
+            "bitmap": "0x3dcd48",
+            "mode": 1,
+            "width": 20,
+            "height": 20,
+            "period": 3,
+            "timer": 9,
+            "frame": 4,
+            "step": 3,
+            "frames": 8,
+            "gravity": -8,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "0d0000c8050010e200000000000068ffffff48cd3d000114001400030009000400030008000100f8ffffff000000000000000000000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 20,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 13,
+            "x": 378880,
+            "y": 57712,
+            "vx": 0,
+            "vy": -160,
+            "bitmap": "0x3dcd48",
+            "mode": 1,
+            "width": 20,
+            "height": 20,
+            "period": 3,
+            "timer": 9,
+            "frame": 5,
+            "step": 0,
+            "frames": 7,
+            "gravity": -8,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "0d0000c8050070e100000000000060ffffff48cd3d000114001400030009000500000007000100f8ffffff000000000000000000000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 21,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 13,
+            "x": 378880,
+            "y": 57544,
+            "vx": 0,
+            "vy": -168,
+            "bitmap": "0x3dcd48",
+            "mode": 1,
+            "width": 20,
+            "height": 20,
+            "period": 3,
+            "timer": 9,
+            "frame": 5,
+            "step": 1,
+            "frames": 6,
+            "gravity": -8,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "0d0000c80500c8e000000000000058ffffff48cd3d000114001400030009000500010006000100f8ffffff000000000000000000000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 22,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 13,
+            "x": 378880,
+            "y": 57368,
+            "vx": 0,
+            "vy": -176,
+            "bitmap": "0x3dcd48",
+            "mode": 1,
+            "width": 20,
+            "height": 20,
+            "period": 3,
+            "timer": 9,
+            "frame": 5,
+            "step": 2,
+            "frames": 5,
+            "gravity": -8,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "0d0000c8050018e000000000000050ffffff48cd3d000114001400030009000500020005000100f8ffffff000000000000000000000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 23,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 13,
+            "x": 378880,
+            "y": 57184,
+            "vx": 0,
+            "vy": -184,
+            "bitmap": "0x3dcd48",
+            "mode": 1,
+            "width": 20,
+            "height": 20,
+            "period": 3,
+            "timer": 9,
+            "frame": 5,
+            "step": 3,
+            "frames": 4,
+            "gravity": -8,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "0d0000c8050060df00000000000048ffffff48cd3d000114001400030009000500030004000100f8ffffff000000000000000000000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 24,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 13,
+            "x": 378880,
+            "y": 56992,
+            "vx": 0,
+            "vy": -192,
+            "bitmap": "0x3dcd48",
+            "mode": 1,
+            "width": 20,
+            "height": 20,
+            "period": 3,
+            "timer": 9,
+            "frame": 6,
+            "step": 0,
+            "frames": 3,
+            "gravity": -8,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "0d0000c80500a0de00000000000040ffffff48cd3d000114001400030009000600000003000100f8ffffff000000000000000000000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 25,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 13,
+            "x": 378880,
+            "y": 56792,
+            "vx": 0,
+            "vy": -200,
+            "bitmap": "0x3dcd48",
+            "mode": 1,
+            "width": 20,
+            "height": 20,
+            "period": 3,
+            "timer": 9,
+            "frame": 6,
+            "step": 1,
+            "frames": 2,
+            "gravity": -8,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "0d0000c80500d8dd00000000000038ffffff48cd3d000114001400030009000600010002000100f8ffffff000000000000000000000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 26,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 13,
+            "x": 378880,
+            "y": 56584,
+            "vx": 0,
+            "vy": -208,
+            "bitmap": "0x3dcd48",
+            "mode": 1,
+            "width": 20,
+            "height": 20,
+            "period": 3,
+            "timer": 9,
+            "frame": 6,
+            "step": 2,
+            "frames": 1,
+            "gravity": -8,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "0d0000c8050008dd00000000000030ffffff48cd3d000114001400030009000600020001000100f8ffffff000000000000000000000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 27,
+        "sprites": []
+      }
+    ]
+  },
+  {
+    "kind": 24,
+    "initial": [
+      {
+        "slot": 0,
+        "kind": 24,
+        "x": 378880,
+        "y": 59392,
+        "vx": 320,
+        "vy": -96,
+        "bitmap": "0x518449",
+        "mode": 1,
+        "width": 14,
+        "height": 14,
+        "period": 3,
+        "timer": 9,
+        "frame": 0,
+        "step": 0,
+        "frames": 27,
+        "gravity": -20,
+        "radius": 0,
+        "terrain_behavior": 0,
+        "point_color": 0,
+        "raw": "180000c8050000e8000040010000a0ffffff49845100010e000e0003000900000000001b000100ecffffff1e0000000000000001000000000000000000000000000000000000000000000000000301000000"
+      }
+    ],
+    "steps": [
+      {
+        "tick": 1,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 24,
+            "x": 379200,
+            "y": 59276,
+            "vx": 320,
+            "vy": -116,
+            "bitmap": "0x518449",
+            "mode": 1,
+            "width": 14,
+            "height": 14,
+            "period": 3,
+            "timer": 9,
+            "frame": 0,
+            "step": 1,
+            "frames": 26,
+            "gravity": -20,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "180040c905008ce70000400100008cffffff49845100010e000e0003000900000001001a000100ecffffff1e0000000000000001000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 2,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 24,
+            "x": 379520,
+            "y": 59140,
+            "vx": 320,
+            "vy": -136,
+            "bitmap": "0x518449",
+            "mode": 1,
+            "width": 14,
+            "height": 14,
+            "period": 3,
+            "timer": 9,
+            "frame": 0,
+            "step": 2,
+            "frames": 25,
+            "gravity": -20,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "180080ca050004e700004001000078ffffff49845100010e000e00030009000000020019000100ecffffff1e0000000000000001000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 3,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 24,
+            "x": 379840,
+            "y": 58984,
+            "vx": 320,
+            "vy": -156,
+            "bitmap": "0x518449",
+            "mode": 1,
+            "width": 14,
+            "height": 14,
+            "period": 3,
+            "timer": 9,
+            "frame": 0,
+            "step": 3,
+            "frames": 24,
+            "gravity": -20,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "1800c0cb050068e600004001000064ffffff49845100010e000e00030009000000030018000100ecffffff1e0000000000000001000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 4,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 24,
+            "x": 380160,
+            "y": 58808,
+            "vx": 320,
+            "vy": -176,
+            "bitmap": "0x518449",
+            "mode": 1,
+            "width": 14,
+            "height": 14,
+            "period": 3,
+            "timer": 9,
+            "frame": 1,
+            "step": 0,
+            "frames": 23,
+            "gravity": -20,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "180000cd0500b8e500004001000050ffffff49845100010e000e00030009000100000017000100ecffffff1e0000000000000001000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 5,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 24,
+            "x": 380480,
+            "y": 58612,
+            "vx": 320,
+            "vy": -196,
+            "bitmap": "0x518449",
+            "mode": 1,
+            "width": 14,
+            "height": 14,
+            "period": 3,
+            "timer": 9,
+            "frame": 1,
+            "step": 1,
+            "frames": 22,
+            "gravity": -20,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "180040ce0500f4e40000400100003cffffff49845100010e000e00030009000100010016000100ecffffff1e0000000000000001000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 6,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 24,
+            "x": 380800,
+            "y": 58396,
+            "vx": 320,
+            "vy": -216,
+            "bitmap": "0x518449",
+            "mode": 1,
+            "width": 14,
+            "height": 14,
+            "period": 3,
+            "timer": 9,
+            "frame": 1,
+            "step": 2,
+            "frames": 21,
+            "gravity": -20,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "180080cf05001ce400004001000028ffffff49845100010e000e00030009000100020015000100ecffffff1e0000000000000001000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 7,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 24,
+            "x": 381120,
+            "y": 58160,
+            "vx": 320,
+            "vy": -236,
+            "bitmap": "0x518449",
+            "mode": 1,
+            "width": 14,
+            "height": 14,
+            "period": 3,
+            "timer": 9,
+            "frame": 1,
+            "step": 3,
+            "frames": 20,
+            "gravity": -20,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "1800c0d0050030e300004001000014ffffff49845100010e000e00030009000100030014000100ecffffff1e0000000000000001000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 8,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 24,
+            "x": 381440,
+            "y": 57904,
+            "vx": 320,
+            "vy": -256,
+            "bitmap": "0x518449",
+            "mode": 1,
+            "width": 14,
+            "height": 14,
+            "period": 3,
+            "timer": 9,
+            "frame": 2,
+            "step": 0,
+            "frames": 19,
+            "gravity": -20,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "180000d2050030e200004001000000ffffff49845100010e000e00030009000200000013000100ecffffff1e0000000000000001000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 9,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 24,
+            "x": 381760,
+            "y": 57628,
+            "vx": 320,
+            "vy": -276,
+            "bitmap": "0x518449",
+            "mode": 1,
+            "width": 14,
+            "height": 14,
+            "period": 3,
+            "timer": 9,
+            "frame": 2,
+            "step": 1,
+            "frames": 18,
+            "gravity": -20,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "180040d305001ce1000040010000ecfeffff49845100010e000e00030009000200010012000100ecffffff1e0000000000000001000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 10,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 24,
+            "x": 382080,
+            "y": 57332,
+            "vx": 320,
+            "vy": -296,
+            "bitmap": "0x518449",
+            "mode": 1,
+            "width": 14,
+            "height": 14,
+            "period": 3,
+            "timer": 9,
+            "frame": 2,
+            "step": 2,
+            "frames": 17,
+            "gravity": -20,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "180080d40500f4df000040010000d8feffff49845100010e000e00030009000200020011000100ecffffff1e0000000000000001000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 11,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 24,
+            "x": 382400,
+            "y": 57016,
+            "vx": 320,
+            "vy": -316,
+            "bitmap": "0x518449",
+            "mode": 1,
+            "width": 14,
+            "height": 14,
+            "period": 3,
+            "timer": 9,
+            "frame": 2,
+            "step": 3,
+            "frames": 16,
+            "gravity": -20,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "1800c0d50500b8de000040010000c4feffff49845100010e000e00030009000200030010000100ecffffff1e0000000000000001000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 12,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 24,
+            "x": 382720,
+            "y": 56680,
+            "vx": 320,
+            "vy": -336,
+            "bitmap": "0x518449",
+            "mode": 1,
+            "width": 14,
+            "height": 14,
+            "period": 3,
+            "timer": 9,
+            "frame": 3,
+            "step": 0,
+            "frames": 15,
+            "gravity": -20,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "180000d7050068dd000040010000b0feffff49845100010e000e0003000900030000000f000100ecffffff1e0000000000000001000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 13,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 24,
+            "x": 383040,
+            "y": 56324,
+            "vx": 320,
+            "vy": -356,
+            "bitmap": "0x518449",
+            "mode": 1,
+            "width": 14,
+            "height": 14,
+            "period": 3,
+            "timer": 9,
+            "frame": 3,
+            "step": 1,
+            "frames": 14,
+            "gravity": -20,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "180040d8050004dc0000400100009cfeffff49845100010e000e0003000900030001000e000100ecffffff1e0000000000000001000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 14,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 24,
+            "x": 383360,
+            "y": 55948,
+            "vx": 320,
+            "vy": -376,
+            "bitmap": "0x518449",
+            "mode": 1,
+            "width": 14,
+            "height": 14,
+            "period": 3,
+            "timer": 9,
+            "frame": 3,
+            "step": 2,
+            "frames": 13,
+            "gravity": -20,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "180080d905008cda00004001000088feffff49845100010e000e0003000900030002000d000100ecffffff1e0000000000000001000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 15,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 24,
+            "x": 383680,
+            "y": 55552,
+            "vx": 320,
+            "vy": -396,
+            "bitmap": "0x518449",
+            "mode": 1,
+            "width": 14,
+            "height": 14,
+            "period": 3,
+            "timer": 9,
+            "frame": 3,
+            "step": 3,
+            "frames": 12,
+            "gravity": -20,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "1800c0da050000d900004001000074feffff49845100010e000e0003000900030003000c000100ecffffff1e0000000000000001000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 16,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 24,
+            "x": 384000,
+            "y": 55136,
+            "vx": 320,
+            "vy": -416,
+            "bitmap": "0x518449",
+            "mode": 1,
+            "width": 14,
+            "height": 14,
+            "period": 3,
+            "timer": 9,
+            "frame": 4,
+            "step": 0,
+            "frames": 11,
+            "gravity": -20,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "180000dc050060d700004001000060feffff49845100010e000e0003000900040000000b000100ecffffff1e0000000000000001000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 17,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 24,
+            "x": 384320,
+            "y": 54700,
+            "vx": 320,
+            "vy": -436,
+            "bitmap": "0x518449",
+            "mode": 1,
+            "width": 14,
+            "height": 14,
+            "period": 3,
+            "timer": 9,
+            "frame": 4,
+            "step": 1,
+            "frames": 10,
+            "gravity": -20,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "180040dd0500acd50000400100004cfeffff49845100010e000e0003000900040001000a000100ecffffff1e0000000000000001000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 18,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 24,
+            "x": 384640,
+            "y": 54244,
+            "vx": 320,
+            "vy": -456,
+            "bitmap": "0x518449",
+            "mode": 1,
+            "width": 14,
+            "height": 14,
+            "period": 3,
+            "timer": 9,
+            "frame": 4,
+            "step": 2,
+            "frames": 9,
+            "gravity": -20,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "180080de0500e4d300004001000038feffff49845100010e000e00030009000400020009000100ecffffff1e0000000000000001000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 19,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 24,
+            "x": 384960,
+            "y": 53768,
+            "vx": 320,
+            "vy": -476,
+            "bitmap": "0x518449",
+            "mode": 1,
+            "width": 14,
+            "height": 14,
+            "period": 3,
+            "timer": 9,
+            "frame": 4,
+            "step": 3,
+            "frames": 8,
+            "gravity": -20,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "1800c0df050008d200004001000024feffff49845100010e000e00030009000400030008000100ecffffff1e0000000000000001000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 20,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 24,
+            "x": 385280,
+            "y": 53272,
+            "vx": 320,
+            "vy": -496,
+            "bitmap": "0x518449",
+            "mode": 1,
+            "width": 14,
+            "height": 14,
+            "period": 3,
+            "timer": 9,
+            "frame": 5,
+            "step": 0,
+            "frames": 7,
+            "gravity": -20,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "180000e1050018d000004001000010feffff49845100010e000e00030009000500000007000100ecffffff1e0000000000000001000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 21,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 24,
+            "x": 385600,
+            "y": 52756,
+            "vx": 320,
+            "vy": -516,
+            "bitmap": "0x518449",
+            "mode": 1,
+            "width": 14,
+            "height": 14,
+            "period": 3,
+            "timer": 9,
+            "frame": 5,
+            "step": 1,
+            "frames": 6,
+            "gravity": -20,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "180040e2050014ce000040010000fcfdffff49845100010e000e00030009000500010006000100ecffffff1e0000000000000001000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 22,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 24,
+            "x": 385920,
+            "y": 52220,
+            "vx": 320,
+            "vy": -536,
+            "bitmap": "0x518449",
+            "mode": 1,
+            "width": 14,
+            "height": 14,
+            "period": 3,
+            "timer": 9,
+            "frame": 5,
+            "step": 2,
+            "frames": 5,
+            "gravity": -20,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "180080e30500fccb000040010000e8fdffff49845100010e000e00030009000500020005000100ecffffff1e0000000000000001000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 23,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 24,
+            "x": 386240,
+            "y": 51664,
+            "vx": 320,
+            "vy": -556,
+            "bitmap": "0x518449",
+            "mode": 1,
+            "width": 14,
+            "height": 14,
+            "period": 3,
+            "timer": 9,
+            "frame": 5,
+            "step": 3,
+            "frames": 4,
+            "gravity": -20,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "1800c0e40500d0c9000040010000d4fdffff49845100010e000e00030009000500030004000100ecffffff1e0000000000000001000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 24,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 24,
+            "x": 386560,
+            "y": 51088,
+            "vx": 320,
+            "vy": -576,
+            "bitmap": "0x518449",
+            "mode": 1,
+            "width": 14,
+            "height": 14,
+            "period": 3,
+            "timer": 9,
+            "frame": 6,
+            "step": 0,
+            "frames": 3,
+            "gravity": -20,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "180000e6050090c7000040010000c0fdffff49845100010e000e00030009000600000003000100ecffffff1e0000000000000001000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 25,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 24,
+            "x": 386880,
+            "y": 50492,
+            "vx": 320,
+            "vy": -596,
+            "bitmap": "0x518449",
+            "mode": 1,
+            "width": 14,
+            "height": 14,
+            "period": 3,
+            "timer": 9,
+            "frame": 6,
+            "step": 1,
+            "frames": 2,
+            "gravity": -20,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "180040e705003cc5000040010000acfdffff49845100010e000e00030009000600010002000100ecffffff1e0000000000000001000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 26,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 24,
+            "x": 387200,
+            "y": 49876,
+            "vx": 320,
+            "vy": -616,
+            "bitmap": "0x518449",
+            "mode": 1,
+            "width": 14,
+            "height": 14,
+            "period": 3,
+            "timer": 9,
+            "frame": 6,
+            "step": 2,
+            "frames": 1,
+            "gravity": -20,
+            "radius": 0,
+            "terrain_behavior": 0,
+            "point_color": 0,
+            "raw": "180080e80500d4c200004001000098fdffff49845100010e000e00030009000600020001000100ecffffff1e0000000000000001000000000000000000000000000000000000000000000000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 27,
+        "sprites": []
+      }
+    ]
+  },
+  {
+    "kind": 31,
+    "initial": [
+      {
+        "slot": 0,
+        "kind": 31,
+        "x": 378880,
+        "y": 59392,
+        "vx": -300,
+        "vy": 200,
+        "bitmap": "0x0",
+        "mode": 0,
+        "width": 0,
+        "height": 0,
+        "period": 1,
+        "timer": 0,
+        "frame": 0,
+        "step": 0,
+        "frames": 32,
+        "gravity": 0,
+        "radius": 0,
+        "terrain_behavior": 5,
+        "point_color": 120,
+        "raw": "1f0000c8050000e80000d4feffffc800000000000000000000000001000000000000002000010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+      }
+    ],
+    "steps": [
+      {
+        "tick": 1,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 31,
+            "x": 378580,
+            "y": 59592,
+            "vx": -300,
+            "vy": 200,
+            "bitmap": "0x0",
+            "mode": 0,
+            "width": 0,
+            "height": 0,
+            "period": 1,
+            "timer": 0,
+            "frame": 0,
+            "step": 0,
+            "frames": 31,
+            "gravity": 0,
+            "radius": 0,
+            "terrain_behavior": 5,
+            "point_color": 120,
+            "raw": "1f00d4c60500c8e80000d4feffffc800000000000000000000000001000000000000001f00010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 2,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 31,
+            "x": 378280,
+            "y": 59792,
+            "vx": -300,
+            "vy": 200,
+            "bitmap": "0x0",
+            "mode": 0,
+            "width": 0,
+            "height": 0,
+            "period": 1,
+            "timer": 0,
+            "frame": 0,
+            "step": 0,
+            "frames": 30,
+            "gravity": 0,
+            "radius": 0,
+            "terrain_behavior": 5,
+            "point_color": 120,
+            "raw": "1f00a8c5050090e90000d4feffffc800000000000000000000000001000000000000001e00010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 3,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 31,
+            "x": 377980,
+            "y": 59992,
+            "vx": -300,
+            "vy": 200,
+            "bitmap": "0x0",
+            "mode": 0,
+            "width": 0,
+            "height": 0,
+            "period": 1,
+            "timer": 0,
+            "frame": 0,
+            "step": 0,
+            "frames": 29,
+            "gravity": 0,
+            "radius": 0,
+            "terrain_behavior": 5,
+            "point_color": 120,
+            "raw": "1f007cc4050058ea0000d4feffffc800000000000000000000000001000000000000001d00010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 4,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 31,
+            "x": 377680,
+            "y": 60192,
+            "vx": -300,
+            "vy": 200,
+            "bitmap": "0x0",
+            "mode": 0,
+            "width": 0,
+            "height": 0,
+            "period": 1,
+            "timer": 0,
+            "frame": 0,
+            "step": 0,
+            "frames": 28,
+            "gravity": 0,
+            "radius": 0,
+            "terrain_behavior": 5,
+            "point_color": 120,
+            "raw": "1f0050c3050020eb0000d4feffffc800000000000000000000000001000000000000001c00010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 5,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 31,
+            "x": 377380,
+            "y": 60392,
+            "vx": -300,
+            "vy": 200,
+            "bitmap": "0x0",
+            "mode": 0,
+            "width": 0,
+            "height": 0,
+            "period": 1,
+            "timer": 0,
+            "frame": 0,
+            "step": 0,
+            "frames": 27,
+            "gravity": 0,
+            "radius": 0,
+            "terrain_behavior": 5,
+            "point_color": 120,
+            "raw": "1f0024c20500e8eb0000d4feffffc800000000000000000000000001000000000000001b00010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 6,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 31,
+            "x": 377080,
+            "y": 60592,
+            "vx": -300,
+            "vy": 200,
+            "bitmap": "0x0",
+            "mode": 0,
+            "width": 0,
+            "height": 0,
+            "period": 1,
+            "timer": 0,
+            "frame": 0,
+            "step": 0,
+            "frames": 26,
+            "gravity": 0,
+            "radius": 0,
+            "terrain_behavior": 5,
+            "point_color": 120,
+            "raw": "1f00f8c00500b0ec0000d4feffffc800000000000000000000000001000000000000001a00010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 7,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 31,
+            "x": 376780,
+            "y": 60792,
+            "vx": -300,
+            "vy": 200,
+            "bitmap": "0x0",
+            "mode": 0,
+            "width": 0,
+            "height": 0,
+            "period": 1,
+            "timer": 0,
+            "frame": 0,
+            "step": 0,
+            "frames": 25,
+            "gravity": 0,
+            "radius": 0,
+            "terrain_behavior": 5,
+            "point_color": 120,
+            "raw": "1f00ccbf050078ed0000d4feffffc800000000000000000000000001000000000000001900010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 8,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 31,
+            "x": 376480,
+            "y": 60992,
+            "vx": -300,
+            "vy": 200,
+            "bitmap": "0x0",
+            "mode": 0,
+            "width": 0,
+            "height": 0,
+            "period": 1,
+            "timer": 0,
+            "frame": 0,
+            "step": 0,
+            "frames": 24,
+            "gravity": 0,
+            "radius": 0,
+            "terrain_behavior": 5,
+            "point_color": 120,
+            "raw": "1f00a0be050040ee0000d4feffffc800000000000000000000000001000000000000001800010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 9,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 31,
+            "x": 376180,
+            "y": 61192,
+            "vx": -300,
+            "vy": 200,
+            "bitmap": "0x0",
+            "mode": 0,
+            "width": 0,
+            "height": 0,
+            "period": 1,
+            "timer": 0,
+            "frame": 0,
+            "step": 0,
+            "frames": 23,
+            "gravity": 0,
+            "radius": 0,
+            "terrain_behavior": 5,
+            "point_color": 120,
+            "raw": "1f0074bd050008ef0000d4feffffc800000000000000000000000001000000000000001700010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 10,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 31,
+            "x": 375880,
+            "y": 61392,
+            "vx": -300,
+            "vy": 200,
+            "bitmap": "0x0",
+            "mode": 0,
+            "width": 0,
+            "height": 0,
+            "period": 1,
+            "timer": 0,
+            "frame": 0,
+            "step": 0,
+            "frames": 22,
+            "gravity": 0,
+            "radius": 0,
+            "terrain_behavior": 5,
+            "point_color": 120,
+            "raw": "1f0048bc0500d0ef0000d4feffffc800000000000000000000000001000000000000001600010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 11,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 31,
+            "x": 375580,
+            "y": 61592,
+            "vx": -300,
+            "vy": 200,
+            "bitmap": "0x0",
+            "mode": 0,
+            "width": 0,
+            "height": 0,
+            "period": 1,
+            "timer": 0,
+            "frame": 0,
+            "step": 0,
+            "frames": 21,
+            "gravity": 0,
+            "radius": 0,
+            "terrain_behavior": 5,
+            "point_color": 120,
+            "raw": "1f001cbb050098f00000d4feffffc800000000000000000000000001000000000000001500010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 12,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 31,
+            "x": 375280,
+            "y": 61792,
+            "vx": -300,
+            "vy": 200,
+            "bitmap": "0x0",
+            "mode": 0,
+            "width": 0,
+            "height": 0,
+            "period": 1,
+            "timer": 0,
+            "frame": 0,
+            "step": 0,
+            "frames": 20,
+            "gravity": 0,
+            "radius": 0,
+            "terrain_behavior": 5,
+            "point_color": 120,
+            "raw": "1f00f0b9050060f10000d4feffffc800000000000000000000000001000000000000001400010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 13,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 31,
+            "x": 374980,
+            "y": 61992,
+            "vx": -300,
+            "vy": 200,
+            "bitmap": "0x0",
+            "mode": 0,
+            "width": 0,
+            "height": 0,
+            "period": 1,
+            "timer": 0,
+            "frame": 0,
+            "step": 0,
+            "frames": 19,
+            "gravity": 0,
+            "radius": 0,
+            "terrain_behavior": 5,
+            "point_color": 120,
+            "raw": "1f00c4b8050028f20000d4feffffc800000000000000000000000001000000000000001300010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 14,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 31,
+            "x": 374680,
+            "y": 62192,
+            "vx": -300,
+            "vy": 200,
+            "bitmap": "0x0",
+            "mode": 0,
+            "width": 0,
+            "height": 0,
+            "period": 1,
+            "timer": 0,
+            "frame": 0,
+            "step": 0,
+            "frames": 18,
+            "gravity": 0,
+            "radius": 0,
+            "terrain_behavior": 5,
+            "point_color": 120,
+            "raw": "1f0098b70500f0f20000d4feffffc800000000000000000000000001000000000000001200010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 15,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 31,
+            "x": 374380,
+            "y": 62392,
+            "vx": -300,
+            "vy": 200,
+            "bitmap": "0x0",
+            "mode": 0,
+            "width": 0,
+            "height": 0,
+            "period": 1,
+            "timer": 0,
+            "frame": 0,
+            "step": 0,
+            "frames": 17,
+            "gravity": 0,
+            "radius": 0,
+            "terrain_behavior": 5,
+            "point_color": 120,
+            "raw": "1f006cb60500b8f30000d4feffffc800000000000000000000000001000000000000001100010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 16,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 31,
+            "x": 374080,
+            "y": 62592,
+            "vx": -300,
+            "vy": 200,
+            "bitmap": "0x0",
+            "mode": 0,
+            "width": 0,
+            "height": 0,
+            "period": 1,
+            "timer": 0,
+            "frame": 0,
+            "step": 0,
+            "frames": 16,
+            "gravity": 0,
+            "radius": 0,
+            "terrain_behavior": 5,
+            "point_color": 120,
+            "raw": "1f0040b5050080f40000d4feffffc800000000000000000000000001000000000000001000010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 17,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 31,
+            "x": 373780,
+            "y": 62792,
+            "vx": -300,
+            "vy": 200,
+            "bitmap": "0x0",
+            "mode": 0,
+            "width": 0,
+            "height": 0,
+            "period": 1,
+            "timer": 0,
+            "frame": 0,
+            "step": 0,
+            "frames": 15,
+            "gravity": 0,
+            "radius": 0,
+            "terrain_behavior": 5,
+            "point_color": 120,
+            "raw": "1f0014b4050048f50000d4feffffc800000000000000000000000001000000000000000f00010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 18,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 31,
+            "x": 373480,
+            "y": 62992,
+            "vx": -300,
+            "vy": 200,
+            "bitmap": "0x0",
+            "mode": 0,
+            "width": 0,
+            "height": 0,
+            "period": 1,
+            "timer": 0,
+            "frame": 0,
+            "step": 0,
+            "frames": 14,
+            "gravity": 0,
+            "radius": 0,
+            "terrain_behavior": 5,
+            "point_color": 120,
+            "raw": "1f00e8b2050010f60000d4feffffc800000000000000000000000001000000000000000e00010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 19,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 31,
+            "x": 373180,
+            "y": 63192,
+            "vx": -300,
+            "vy": 200,
+            "bitmap": "0x0",
+            "mode": 0,
+            "width": 0,
+            "height": 0,
+            "period": 1,
+            "timer": 0,
+            "frame": 0,
+            "step": 0,
+            "frames": 13,
+            "gravity": 0,
+            "radius": 0,
+            "terrain_behavior": 5,
+            "point_color": 120,
+            "raw": "1f00bcb10500d8f60000d4feffffc800000000000000000000000001000000000000000d00010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 20,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 31,
+            "x": 372880,
+            "y": 63392,
+            "vx": -300,
+            "vy": 200,
+            "bitmap": "0x0",
+            "mode": 0,
+            "width": 0,
+            "height": 0,
+            "period": 1,
+            "timer": 0,
+            "frame": 0,
+            "step": 0,
+            "frames": 12,
+            "gravity": 0,
+            "radius": 0,
+            "terrain_behavior": 5,
+            "point_color": 120,
+            "raw": "1f0090b00500a0f70000d4feffffc800000000000000000000000001000000000000000c00010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 21,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 31,
+            "x": 372580,
+            "y": 63592,
+            "vx": -300,
+            "vy": 200,
+            "bitmap": "0x0",
+            "mode": 0,
+            "width": 0,
+            "height": 0,
+            "period": 1,
+            "timer": 0,
+            "frame": 0,
+            "step": 0,
+            "frames": 11,
+            "gravity": 0,
+            "radius": 0,
+            "terrain_behavior": 5,
+            "point_color": 120,
+            "raw": "1f0064af050068f80000d4feffffc800000000000000000000000001000000000000000b00010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 22,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 31,
+            "x": 372280,
+            "y": 63792,
+            "vx": -300,
+            "vy": 200,
+            "bitmap": "0x0",
+            "mode": 0,
+            "width": 0,
+            "height": 0,
+            "period": 1,
+            "timer": 0,
+            "frame": 0,
+            "step": 0,
+            "frames": 10,
+            "gravity": 0,
+            "radius": 0,
+            "terrain_behavior": 5,
+            "point_color": 120,
+            "raw": "1f0038ae050030f90000d4feffffc800000000000000000000000001000000000000000a00010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 23,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 31,
+            "x": 371980,
+            "y": 63992,
+            "vx": -300,
+            "vy": 200,
+            "bitmap": "0x0",
+            "mode": 0,
+            "width": 0,
+            "height": 0,
+            "period": 1,
+            "timer": 0,
+            "frame": 0,
+            "step": 0,
+            "frames": 9,
+            "gravity": 0,
+            "radius": 0,
+            "terrain_behavior": 5,
+            "point_color": 120,
+            "raw": "1f000cad0500f8f90000d4feffffc800000000000000000000000001000000000000000900010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 24,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 31,
+            "x": 371680,
+            "y": 64192,
+            "vx": -300,
+            "vy": 200,
+            "bitmap": "0x0",
+            "mode": 0,
+            "width": 0,
+            "height": 0,
+            "period": 1,
+            "timer": 0,
+            "frame": 0,
+            "step": 0,
+            "frames": 8,
+            "gravity": 0,
+            "radius": 0,
+            "terrain_behavior": 5,
+            "point_color": 120,
+            "raw": "1f00e0ab0500c0fa0000d4feffffc800000000000000000000000001000000000000000800010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 25,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 31,
+            "x": 371380,
+            "y": 64392,
+            "vx": -300,
+            "vy": 200,
+            "bitmap": "0x0",
+            "mode": 0,
+            "width": 0,
+            "height": 0,
+            "period": 1,
+            "timer": 0,
+            "frame": 0,
+            "step": 0,
+            "frames": 7,
+            "gravity": 0,
+            "radius": 0,
+            "terrain_behavior": 5,
+            "point_color": 120,
+            "raw": "1f00b4aa050088fb0000d4feffffc800000000000000000000000001000000000000000700010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 26,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 31,
+            "x": 371080,
+            "y": 64592,
+            "vx": -300,
+            "vy": 200,
+            "bitmap": "0x0",
+            "mode": 0,
+            "width": 0,
+            "height": 0,
+            "period": 1,
+            "timer": 0,
+            "frame": 0,
+            "step": 0,
+            "frames": 6,
+            "gravity": 0,
+            "radius": 0,
+            "terrain_behavior": 5,
+            "point_color": 120,
+            "raw": "1f0088a9050050fc0000d4feffffc800000000000000000000000001000000000000000600010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+          }
+        ]
+      },
+      {
+        "tick": 27,
+        "sprites": [
+          {
+            "slot": 0,
+            "kind": 31,
+            "x": 370780,
+            "y": 64792,
+            "vx": -300,
+            "vy": 200,
+            "bitmap": "0x0",
+            "mode": 0,
+            "width": 0,
+            "height": 0,
+            "period": 1,
+            "timer": 0,
+            "frame": 0,
+            "step": 0,
+            "frames": 5,
+            "gravity": 0,
+            "radius": 0,
+            "terrain_behavior": 5,
+            "point_color": 120,
+            "raw": "1f005ca8050018fd0000d4feffffc800000000000000000000000001000000000000000500010000000000100000000000000501000000000000000000000000000000000000000000780000000301000000"
+          }
+        ]
+      }
+    ]
+  }
+]

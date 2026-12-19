@@ -1,5 +1,6 @@
 //! Platform-independent Molez simulation with fixed-point movement and terrain.
 const std = @import("std");
+const sprites = @import("sprites.zig");
 pub const art = @import("assets.zig");
 pub const W = art.width;
 pub const H = art.height;
@@ -22,15 +23,11 @@ pub const Sound = struct { id: usize, x: i32, volume: f32 = 0.6 };
 pub const Rng = struct {
     state: u32,
     pub fn next(self: *Rng) u32 {
-        var n = self.state;
-        n ^= n << 13;
-        n ^= n >> 17;
-        n ^= n << 5;
-        self.state = n;
-        return n;
+        self.state = self.state *% 0x41c64e6d +% 0x3039;
+        return (self.state >> 16) & 0x7fff;
     }
     pub fn below(self: *Rng, n: u32) u32 {
-        return if (n == 0) 0 else self.next() % n;
+        return @intCast((@as(u64, self.next()) * n) >> 15);
     }
     pub fn range(self: *Rng, lo: i32, hi: i32) i32 {
         return lo + @as(i32, @intCast(self.below(@intCast(hi - lo))));
@@ -56,6 +53,28 @@ pub const World = struct {
                 const dy = yy - y;
                 const index: usize = @intCast(yy * W + xx);
                 if (dx * dx + dy * dy <= radius * radius and self.material[index] == 1) {
+                    self.material[index] = 0;
+                    count += 1;
+                }
+            }
+        }
+        return count;
+    }
+    pub fn carveMask(self: *World, assets: *const art.Assets, x: i32, y: i32, radius: u8, variant: u8) usize {
+        if (radius == 0 or variant >= 6) return 0;
+        const diameter: i32 = @as(i32, radius) * 2;
+        const mask = assets.entries[20][@as(usize, variant) * 10000 ..][0..10000];
+        var count: usize = 0;
+        var yy: i32 = 0;
+        while (yy < diameter) : (yy += 1) {
+            var xx: i32 = 0;
+            while (xx < diameter) : (xx += 1) {
+                const px = x - radius + xx;
+                const flat = (y - radius + yy) * W + px;
+                if (px <= 0 or px >= W or flat <= 0 or flat >= art.pixels) continue;
+                const sample: usize = @intCast(@divTrunc(yy * 100, diameter) * 100 + @divTrunc(xx * 100, diameter));
+                const index: usize = @intCast(flat);
+                if (mask[sample] != 0 and self.material[index] == 1) {
                     self.material[index] = 0;
                     count += 1;
                 }
@@ -111,6 +130,7 @@ pub const Player = struct {
     deaths: u16 = 0,
     kills: i16 = 0,
     animation: u32 = 0,
+    walking: u8 = 0,
     grounded: bool = false,
     ready: bool = false,
     rope: bool = false,
@@ -127,6 +147,8 @@ pub const Player = struct {
 
 pub const Style = enum { shot, blood, debris, spark, smoke, fire, gas, blast, pickup };
 pub const Entity = struct {
+    visual: ?sprites.Sprite = null,
+    frame: u16 = 0,
     active: bool = false,
     style: Style = .shot,
     weapon: u8 = 0,
@@ -148,36 +170,29 @@ pub const Entity = struct {
 pub const WeaponSpec = struct {
     speed: i32,
     pellets: u8 = 1,
-    spread: f32 = 0,
-    damage: f32,
-    radius: i32 = 0,
-    life: u16 = 200,
-    gravity: i32 = 0,
-    bounce: bool = false,
-    color: u8 = 25,
+    spread_percent: u16 = 0,
+    muzzle_percent: i32 = 400,
     sound: usize,
 };
 
-// Projectile motion, damage and special effects for the seventeen weapons.
-// Magazine sizes and firing/reload timings use the embedded configuration.
 pub const specs = [17]WeaponSpec{
-    .{ .speed = 280, .damage = 8, .spread = 0.035, .sound = 6 },
-    .{ .speed = 280, .pellets = 9, .spread = 0.18, .damage = 5, .sound = 5 },
-    .{ .speed = 310, .damage = 30, .radius = 15, .life = 220, .color = 40, .sound = 29 },
-    .{ .speed = 200, .damage = 120, .radius = 68, .life = 210, .gravity = 18, .bounce = true, .sound = 9 },
-    .{ .speed = 500, .damage = 43, .radius = 24, .sound = 8, .color = 45 },
-    .{ .speed = 200, .damage = 44, .radius = 25, .life = 150, .gravity = 20, .bounce = true, .sound = 30 },
-    .{ .speed = 300, .damage = 24, .radius = 18, .life = 105, .gravity = 15, .bounce = true, .sound = 23 },
-    .{ .speed = 180, .damage = 45, .radius = 27, .life = 1800, .gravity = 20, .bounce = true, .sound = 9 },
-    .{ .speed = 300, .damage = 32, .radius = 22, .life = 170, .sound = 24, .color = 54 },
-    .{ .speed = 600, .damage = 70, .sound = 25, .color = 30 },
-    .{ .speed = 500, .damage = 24, .radius = 15, .sound = 8, .color = 45 },
-    .{ .speed = 200, .damage = 0, .radius = 25, .life = 130, .gravity = 20, .bounce = true, .sound = 9, .color = 100 },
-    .{ .speed = 280, .pellets = 24, .spread = 0.28, .damage = 4.5, .sound = 31 },
-    .{ .speed = 250, .damage = 2, .life = 38, .spread = 0.14, .sound = 34, .color = 52 },
-    .{ .speed = 200, .damage = 48, .radius = 21, .life = 180, .sound = 35, .color = 87 },
-    .{ .speed = 240, .pellets = 6, .spread = 0.5, .damage = 15, .radius = 9, .life = 250, .gravity = 20, .bounce = true, .sound = 9 },
-    .{ .speed = 200, .damage = 12, .radius = 18, .life = 130, .gravity = 20, .bounce = true, .sound = 9, .color = 52 },
+    .{ .speed = 280, .spread_percent = 10, .muzzle_percent = 350, .sound = 6 },
+    .{ .speed = 280, .pellets = 9, .spread_percent = 15, .muzzle_percent = 350, .sound = 5 },
+    .{ .speed = 310, .spread_percent = 25, .sound = 24 },
+    .{ .speed = 200, .spread_percent = 25, .sound = 9 },
+    .{ .speed = 500, .muzzle_percent = 200, .sound = 8 },
+    .{ .speed = 200, .spread_percent = 8, .muzzle_percent = 500, .sound = 30 },
+    .{ .speed = 300, .spread_percent = 8, .muzzle_percent = 350, .sound = 23 },
+    .{ .speed = 180, .spread_percent = 20, .muzzle_percent = 800, .sound = 9 },
+    .{ .speed = 300, .spread_percent = 25, .muzzle_percent = 500, .sound = 24 },
+    .{ .speed = 600, .muzzle_percent = 200, .sound = 25 },
+    .{ .speed = 500, .muzzle_percent = 200, .sound = 8 },
+    .{ .speed = 200, .spread_percent = 8, .sound = 30 },
+    .{ .speed = 280, .pellets = 24, .spread_percent = 36, .muzzle_percent = 350, .sound = 31 },
+    .{ .speed = 250, .spread_percent = 30, .sound = 34 },
+    .{ .speed = 200, .muzzle_percent = 200, .sound = 35 },
+    .{ .speed = 240, .pellets = 6, .spread_percent = 40, .muzzle_percent = 450, .sound = 30 },
+    .{ .speed = 200, .spread_percent = 20, .sound = 9 },
 };
 
 pub const Game = struct {
@@ -263,7 +278,7 @@ pub const Game = struct {
         p.respawn = 0;
         p.cooldown = 0;
         p.reload = 0;
-        p.aim = 67;
+        p.walking = 0;
         for (&p.weapons) |*slot| {
             slot.ammo = self.assets.weapons[slot.id].ammo;
             slot.clips = self.assets.weapons[slot.id].clips;
@@ -293,21 +308,21 @@ pub const Game = struct {
             .title => self.phase = .menu,
             .menu => switch (self.menu_index) {
                 0 => self.selectWeapons(),
-                1 => self.generate(),
-                2 => {
-                    self.scene_index = (self.scene_index + 1) % self.assets.scenes.len;
-                    self.generate();
-                },
-                3...6 => {
-                    const i = self.menu_index - 3;
+                1 => self.requested_quit = true,
+                2 => self.generate(),
+                3 => self.phase = .help,
+                4...7 => {
+                    const i = self.menu_index - 4;
                     self.enabled[i] = !self.enabled[i];
                     if (std.mem.count(bool, &self.enabled, &.{true}) == 0) self.enabled[i] = true;
                 },
-                7 => self.lives = if (self.lives == 12) 5 else if (self.lives == 5) 1 else 12,
-                8 => self.unlimited_clips = !self.unlimited_clips,
-                9 => self.music = !self.music,
-                10 => self.phase = .help,
-                11 => self.requested_quit = true,
+                8 => {
+                    self.scene_index = (self.scene_index + 1) % self.assets.scenes.len;
+                    self.generate();
+                },
+                9 => self.lives = if (self.lives == 12) 5 else if (self.lives == 5) 1 else 12,
+                10 => self.unlimited_clips = !self.unlimited_clips,
+                11 => self.music = !self.music,
                 else => {},
             },
             .paused => switch (self.menu_index % 3) {
@@ -360,6 +375,7 @@ pub const Game = struct {
         for (&self.players, inputs, self.previous, self.enabled, 0..) |*p, input, prev, enabled, i| {
             if (!enabled) continue;
             if (p.cooldown > 0) p.cooldown -= 1;
+            if (p.walking > 0) p.walking -= 1;
             for (&p.weapons) |*slot| {
                 if (slot.reload_left > 0) {
                     slot.reload_left -= 1;
@@ -382,15 +398,17 @@ pub const Game = struct {
                 }
                 if (input.jump and !prev.jump) self.toggleRope(i);
             } else {
-                if (input.up) p.aim = @min(134, p.aim + 2);
-                if (input.down) p.aim = @max(0, p.aim - 2);
+                if (input.up) p.aim = @max(0, p.aim - 2);
+                if (input.down) p.aim = @min(134, p.aim + 2);
                 if (input.right) {
                     p.vx = @min(600, p.vx + 40);
                     p.facing = 1;
+                    p.walking = 4;
                 }
                 if (input.left) {
                     p.vx = @max(-600, p.vx - 40);
                     p.facing = -1;
+                    p.walking = 4;
                 }
                 if (input.jump and !prev.jump and p.grounded) {
                     p.vy = -800;
@@ -452,11 +470,14 @@ pub const Game = struct {
         p.y += p.vy;
         p.x = std.math.clamp(p.x, 6 * scale, 634 * scale);
         p.y = std.math.clamp(p.y, 9 * scale, 392 * scale);
-        p.animation +%= if (moving) 1 else 0;
+        if (p.walking > 0) p.animation = (p.animation + 1) % 20;
     }
     pub fn direction(p: Player) [2]f32 {
-        const angle = (@as(f32, @floatFromInt(p.aim)) - 67) * std.math.pi / 134.0;
-        return .{ @cos(angle) * @as(f32, @floatFromInt(p.facing)), -@sin(angle) };
+        const angle: usize = @intCast(@mod(270 + p.aim * p.facing, 360));
+        const at = angle * 4;
+        const dx = std.mem.readInt(i16, art.data.angles[at..][0..2], .little);
+        const dy = std.mem.readInt(i16, art.data.angles[at + 2 ..][0..2], .little);
+        return .{ @as(f32, @floatFromInt(dx)) / 1024.0, @as(f32, @floatFromInt(dy)) / 1024.0 };
     }
     fn toggleRope(self: *Game, i: usize) void {
         const p = &self.players[i];
@@ -488,19 +509,40 @@ pub const Game = struct {
             return;
         }
         slot.ammo -= 1;
+        p.walking = 0;
         p.cooldown = w.delay;
         const spec = specs[slot.id];
+        const sprite = sprites.weapons[slot.id];
         const dir = direction(p.*);
-        const angle = std.math.atan2(dir[1], dir[0]);
+        const raw_dx: i32 = @intFromFloat(dir[0] * 1024);
+        const raw_dy: i32 = @intFromFloat(dir[1] * 1024);
         for (0..spec.pellets) |_| {
-            const jitter = @as(f32, @floatFromInt(self.rng.range(-1000, 1001))) / 1000 * spec.spread;
-            const dx = @cos(angle + jitter);
-            const dy = @sin(angle + jitter);
-            const speed: f32 = @as(f32, @floatFromInt(spec.speed)) * 10.24;
-            _ = self.spawn(.{ .active = true, .weapon = slot.id, .owner = i, .x = p.x + @as(i32, @intFromFloat(dx * 11 * scale)), .y = p.y + @as(i32, @intFromFloat(dy * 11 * scale)), .vx = @intFromFloat(dx * speed), .vy = @intFromFloat(dy * speed), .life = spec.life, .color = spec.color, .damage = spec.damage, .radius = spec.radius, .gravity = spec.gravity, .bounce = spec.bounce });
+            const vx = self.velocitySpread(@divTrunc(raw_dx * spec.speed, 100), spec.spread_percent);
+            const vy = self.velocitySpread(@divTrunc(raw_dy * spec.speed, 100), spec.spread_percent);
+            const x = ((p.x + @divTrunc(vx * spec.muzzle_percent, 100)) >> 10) * scale;
+            const y = ((p.y + @divTrunc(vy * spec.muzzle_percent, 100)) >> 10) * scale;
+            _ = self.spawn(.{ .active = true, .weapon = slot.id, .owner = i, .x = x, .y = y, .vx = vx, .vy = vy, .visual = sprite, .life = if (sprite.life == 0) 65535 else sprite.life, .damage = @as(f32, @floatFromInt(sprite.damage)) / 10.0, .radius = sprite.radius, .gravity = sprite.gravity, .bounce = sprite.bounce != 0 });
         }
         self.sound(spec.sound, p.px());
         if (slot.ammo == 0) self.beginReload(i);
+    }
+    fn velocitySpread(self: *Game, velocity: i32, percent: u16) i32 {
+        const half = (@as(f32, @floatFromInt(percent)) / 100.0) * 1024.0;
+        return self.randomVelocity(velocity, half);
+    }
+    fn randomVelocity(self: *Game, velocity: i32, half: f32) i32 {
+        const random = self.rng.below(@intFromFloat(half * 2));
+        return @intFromFloat(@as(f64, @floatFromInt(velocity)) + @as(f64, @floatFromInt(random)) - @as(f64, half));
+    }
+    fn particle(self: *Game, visual: sprites.Sprite, parent: Entity, vx: i32, vy: i32, x: i32, y: i32) void {
+        _ = self.spawn(.{ .active = true, .visual = visual, .owner = parent.owner, .weapon = parent.weapon, .style = if (visual.kind == 13 or visual.kind == 31) .smoke else if (visual.kind == 24) .gas else if (visual.kind == 15) .debris else .shot, .x = x * scale, .y = y * scale, .vx = if (visual.kind == 13) 0 else vx, .vy = if (visual.kind == 13) 0 else vy, .gravity = visual.gravity, .damage = @as(f32, @floatFromInt(visual.damage)) / 10.0, .radius = visual.radius, .life = if (visual.life == 0) 65535 else visual.life, .bounce = visual.bounce != 0 });
+    }
+    fn emitParticle(self: *Game, parent: Entity, visual: sprites.Sprite) void {
+        const child = sprites.effect(visual.emit) orelse return;
+        const jitter: f32 = @floatFromInt(visual.emit_jitter);
+        const vx = self.randomVelocity(@divTrunc(parent.vx, 4), jitter / 100.0 * 1024.0);
+        const vy = self.randomVelocity(@divTrunc(parent.vy, 4), jitter / 200.0 * 1024.0);
+        self.particle(child, parent, vx, vy, parent.x >> 10, parent.y >> 10);
     }
     pub fn beginReload(self: *Game, i: usize) void {
         const p = &self.players[i];
@@ -536,127 +578,146 @@ pub const Game = struct {
     pub fn explode(self: *Game, entity: Entity) void {
         const x = entity.x >> 10;
         const y = entity.y >> 10;
-        if (entity.weapon == 11 or entity.weapon == 16) {
-            for (0..28) |_| _ = self.spawn(.{ .active = true, .style = if (entity.weapon == 11) .gas else .fire, .weapon = entity.weapon, .owner = entity.owner, .x = entity.x, .y = entity.y, .vx = self.rng.range(-450, 451), .vy = self.rng.range(-500, 100), .life = @intCast(self.rng.range(100, 250)), .color = if (entity.weapon == 11) 102 else 53, .damage = 0.25, .gravity = if (entity.weapon == 11) -1 else 10 });
-        } else {
-            _ = self.world.carve(x, y, entity.radius);
-            const radius: f32 = @floatFromInt(entity.radius + 8);
-            for (self.players, self.enabled, 0..) |p, enabled, i| {
-                if (!enabled or p.health <= 0) continue;
-                const dx: f32 = @floatFromInt(p.px() - x);
-                const dy: f32 = @floatFromInt(p.py() - y);
-                const distance = @sqrt(dx * dx + dy * dy);
-                if (distance < radius) {
-                    self.hurt(i, entity.damage * (1 - distance / radius), entity.owner);
-                    if (distance > 1) {
-                        self.players[i].vx += @intFromFloat(dx / distance * 1000);
-                        self.players[i].vy += @intFromFloat(dy / distance * 1000);
-                    }
+        _ = self.world.carveMask(self.assets, x, y, @intCast(entity.radius), @intCast(self.rng.below(6)));
+        if (entity.visual) |visual| {
+            if (sprites.effect(visual.burst_kind)) |fragment| {
+                for (0..visual.burst_count) |_| {
+                    const vx = self.randomVelocity(0, 1.6 * 1024.0);
+                    const vy = self.randomVelocity(0, 1.6 * 1024.0);
+                    const px = x + self.rng.range(-5, 5);
+                    const py = y + self.rng.range(-5, 5);
+                    if (self.world.at(px, py) == 0) self.particle(fragment, entity, vx, vy, px, py);
                 }
             }
-            _ = self.spawn(.{ .active = true, .style = .blast, .weapon = entity.weapon, .x = entity.x, .y = entity.y, .life = 17, .radius = entity.radius, .color = 55 });
-            for (0..16) |_| _ = self.spawn(.{ .active = true, .style = .debris, .owner = entity.owner, .x = entity.x, .y = entity.y, .vx = self.rng.range(-1300, 1300), .vy = self.rng.range(-1500, 300), .life = @intCast(self.rng.range(30, 110)), .color = @intCast(self.rng.range(2, 22)), .gravity = 20 });
-            if (entity.weapon == 6) {
-                for (0..10) |_| _ = self.spawn(.{ .active = true, .owner = entity.owner, .weapon = 0, .x = entity.x, .y = entity.y, .vx = self.rng.range(-3000, 3000), .vy = self.rng.range(-3000, 3000), .damage = 8, .life = 70, .color = 25 });
+        }
+        const reach = @as(f32, @floatFromInt(entity.radius)) * 1.6;
+        for (self.players, self.enabled, 0..) |p, enabled, i| {
+            if (!enabled or p.health <= 0) continue;
+            const dx: f32 = @floatFromInt(p.px() - x);
+            const dy: f32 = @floatFromInt(p.py() - y);
+            const distance: i32 = @intFromFloat(@sqrt(dx * dx + dy * dy));
+            if (@as(f32, @floatFromInt(distance)) < reach) {
+                self.hurt(i, @as(f32, @floatFromInt(entity.radius)) * 0.5, entity.owner);
+                self.players[i].vx += @divTrunc(p.x - entity.x, distance + 5);
+                self.players[i].vy += @divTrunc(p.y - entity.y, distance + 5);
             }
         }
-        self.sound(if (entity.radius > 40) 4 else if (entity.radius > 17) 1 else 0, x);
+        const radius: u8 = @intCast(@divTrunc(entity.radius * 3, 2));
+        const cloud: sprites.Sprite = .{ .kind = 256, .radius = radius, .frames = 30, .period = 1, .life = 30, .light = @intFromFloat(@as(f64, @floatFromInt(radius)) * 1.2) };
+        _ = self.spawn(.{ .active = true, .style = .blast, .visual = cloud, .owner = entity.owner, .weapon = entity.weapon, .x = entity.x, .y = entity.y, .life = 30, .radius = radius });
+        for (0..6 + self.rng.below(6)) |_| {
+            var dust = sprites.effect_15;
+            if (x >= 0 and x < W and y >= 0 and y < H) dust.point = @as(u16, self.world.foreground[@intCast(y * W + x)]) + 1;
+            const vx = self.randomVelocity(0, 1.0 * 1024.0);
+            const vy = self.randomVelocity(0, 1.0 * 1024.0);
+            self.particle(dust, entity, vx, vy, x, y);
+        }
+        self.sound(if (entity.radius > 30) 4 else if (entity.radius > 12) 1 else 0, x);
     }
-    fn updateEntities(self: *Game) void {
+    fn updateSprite(self: *Game, e: *Entity) bool {
+        var visual = e.visual.?;
+        const x = e.x >> 10;
+        const y = e.y >> 10;
+        if (x < 0 or x >= W or y < 0 or y >= H) return false;
+        // DOS checks the old pixel before applying this tick's velocity.
+        if (self.world.at(x, y) != 0) {
+            switch (visual.terrain) {
+                1 => {
+                    self.explode(e.*);
+                    return false;
+                },
+                2 => {
+                    e.vx = 0;
+                    e.vy = 0;
+                    visual.frames = 0;
+                    e.visual = visual;
+                },
+                5 => return false,
+                6 => {
+                    e.vx = 0;
+                    e.vy = 0;
+                },
+                else => {},
+            }
+            if (visual.bounce != 0) {
+                if (self.world.at((e.x - e.vx) >> 10, y) == 0) {
+                    e.x -= e.vx;
+                    e.vx = -@divTrunc(e.vx * 3, 5);
+                }
+                if (self.world.at(x, (e.y - e.vy) >> 10) == 0) {
+                    e.y -= e.vy;
+                    e.vy = -@divTrunc(e.vy * 3, 5);
+                }
+            }
+        }
+        if (visual.contact != 0) {
+            for (self.players, self.enabled, 0..) |p, enabled, i| {
+                if (!enabled or p.health <= 0 or (visual.kind == 18 and i == e.owner)) continue;
+                const dx = p.px() - x;
+                const dy = p.py() - y;
+                if (dx * dx + dy * dy < 64) {
+                    if (visual.contact == 2) {
+                        self.explode(e.*);
+                    } else {
+                        self.hurt(i, e.damage, e.owner);
+                        self.players[i].vx = @divTrunc(p.vx * 3 + e.vx, 4);
+                        self.players[i].vy = @divTrunc(p.vy * 3 + e.vy, 4);
+                    }
+                    return false;
+                }
+            }
+        }
+        e.age +|= 1;
+        if (visual.emit > 0 and @as(u32, e.age) % (visual.emit_period + 1) == 0) self.emitParticle(e.*, visual);
+        if (visual.life != 0 and e.life > 0) {
+            e.life -= 1;
+            if (e.life == 0) {
+                if (visual.death == 2) self.explode(e.*);
+                return false;
+            }
+        }
+        if (self.world.at(x, y) == 0 and e.vy < 2048) e.vy += e.gravity;
+        e.vx = @divTrunc(e.vx * (4096 - @as(i32, visual.drag)), 4096);
+        e.vy = @divTrunc(e.vy * (8192 - @as(i32, visual.drag)), 8192);
+        e.x += e.vx;
+        e.y += e.vy;
+        if (visual.frames > 0) e.frame = @intCast((@as(u32, e.age) / (@as(u32, visual.period) + 1)) % visual.frames);
+        return true;
+    }
+    pub fn updateEntities(self: *Game) void {
         for (0..pool_size) |index| {
             if (!self.entities[index].active) continue;
             var e = self.entities[index];
-            self.entities[index].active = false;
+            if (e.visual != null) {
+                if (self.updateSprite(&e)) self.entities[index] = e else self.entities[index].active = false;
+                continue;
+            }
             e.age +|= 1;
             if (e.life > 0) e.life -= 1;
             if (e.life == 0) {
-                if (e.style == .shot and e.radius > 0) self.explode(e);
+                self.entities[index].active = false;
                 continue;
-            }
-            if (e.style == .blast) {
-                self.entities[index] = e;
-                continue;
-            }
-            if (e.style == .shot and (e.weapon == 2 or e.weapon == 14)) {
-                var target: ?Player = null;
-                var best: i32 = 300 * 300;
-                for (self.players, self.enabled, 0..) |p, enabled, i| {
-                    if (!enabled or i == e.owner or p.health <= 0) continue;
-                    const dx = p.px() - (e.x >> 10);
-                    const dy = p.py() - (e.y >> 10);
-                    const d = dx * dx + dy * dy;
-                    if (d < best) {
-                        target = p;
-                        best = d;
-                    }
-                }
-                if (target) |p| {
-                    e.vx += @divTrunc(p.x - e.x, 900);
-                    e.vy += @divTrunc(p.y - e.y, 900);
-                }
-            }
-            if (e.style == .shot and e.weapon == 7 and e.age > 40) {
-                for (self.players, self.enabled, 0..) |p, enabled, i| {
-                    if (!enabled or i == e.owner or p.health <= 0) continue;
-                    if (@abs(p.px() - (e.x >> 10)) < 28 and @abs(p.py() - (e.y >> 10)) < 30) {
-                        e.life = 0;
-                        break;
-                    }
-                }
-                if (e.life == 0) {
-                    self.explode(e);
-                    continue;
-                }
             }
             e.vy = std.math.clamp(e.vy + e.gravity, -8000, 8000);
-            e.vx = std.math.clamp(e.vx, -8000, 8000);
             const steps: i32 = @intCast(@max(@abs(e.vx), @abs(e.vy)) / @as(u32, scale) + 1);
             var removed = false;
             var step: i32 = 0;
             while (step < steps) : (step += 1) {
-                const nx = e.x + @divTrunc(e.vx, steps);
-                const ny = e.y + @divTrunc(e.vy, steps);
-                const x = nx >> 10;
-                const y = ny >> 10;
-                if (x < 2 or x > W - 3 or y < 2 or y > H - 3) {
+                e.x += @divTrunc(e.vx, steps);
+                e.y += @divTrunc(e.vy, steps);
+                const x = e.x >> 10;
+                const y = e.y >> 10;
+                if (x < 0 or x >= W or y < 0 or y >= H) {
                     removed = true;
                     break;
                 }
                 if (self.world.at(x, y) != 0) {
-                    if (e.style == .blood or e.style == .debris) {
-                        self.world.foreground[@intCast(y * W + x)] = e.color;
-                        removed = true;
-                        break;
-                    } else if (e.style == .shot and !e.bounce) {
-                        if (e.radius > 0) self.explode(e) else _ = self.world.carve(x, y, 2);
-                        removed = true;
-                        break;
-                    } else if (e.bounce) {
-                        if (self.world.at(nx >> 10, e.y >> 10) != 0) e.vx = -@divTrunc(e.vx * 3, 5);
-                        if (self.world.at(e.x >> 10, ny >> 10) != 0) e.vy = -@divTrunc(e.vy * 3, 5);
-                        if (e.age % 6 == 0) self.sound(33, x);
-                        break;
-                    } else {
-                        e.vx = 0;
-                        e.vy = 0;
-                        break;
-                    }
+                    if (e.style == .blood or e.style == .debris) self.world.foreground[@intCast(y * W + x)] = e.color;
+                    removed = true;
+                    break;
                 }
-                e.x = nx;
-                e.y = ny;
-                if (e.style == .shot or e.style == .gas or e.style == .fire) {
-                    for (self.players, self.enabled, 0..) |p, enabled, i| {
-                        if (!enabled or p.health <= 0 or (i == e.owner and e.age < 12)) continue;
-                        if (@abs(p.px() - x) < 7 and @abs(p.py() - y) < 9) {
-                            if (e.radius > 0) self.explode(e) else self.hurt(i, e.damage, e.owner);
-                            if (e.style == .shot) removed = true;
-                            break;
-                        }
-                    }
-                }
-                if (removed) break;
             }
-            if (!removed) self.entities[index] = e;
+            if (!removed) self.entities[index] = e else self.entities[index].active = false;
         }
     }
 };

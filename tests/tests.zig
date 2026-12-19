@@ -4,6 +4,22 @@ const assets = molez.assets;
 const sim = molez.game;
 const draw = molez.draw;
 
+test "DOS renderer reference pixels: fonts, shade, HUD, aim, animation and clouds" {
+    try @import("render_parity.zig").check();
+}
+
+test "all seventeen DOS firing dispatches match seeded projectile records" {
+    try @import("render_parity.zig").checkFire();
+}
+
+test "DOS smoke, gas and plasma motion, lifetime and animation over 27 ticks" {
+    try @import("render_parity.zig").checkEffects();
+}
+
+test "DOS direct hit damage and momentum for chaingun, rifle and flamer" {
+    try @import("render_parity.zig").checkHits();
+}
+
 test "original archive, palette, all scenes and weapon configuration" {
     var a = try assets.Assets.init(std.testing.allocator);
     defer a.deinit();

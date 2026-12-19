@@ -1,0 +1,242 @@
+[
+  {
+    "weapon": 0,
+    "initial": {
+      "slot": 0,
+      "kind": 1,
+      "x": 386048,
+      "y": 184320,
+      "vx": 2951,
+      "vy": 53,
+      "bitmap": "0x0",
+      "mode": 0,
+      "width": 1,
+      "height": 1,
+      "period": 0,
+      "timer": 0,
+      "frame": 0,
+      "step": 0,
+      "frames": 0,
+      "gravity": 8,
+      "radius": 8,
+      "terrain_behavior": 1,
+      "point_color": 16,
+      "raw": "010000e4050000d00200870b00003500000000000000000100010000000000000000000000000008000000190000000800000101000000000000000000000000000000000000000000100000000000000000"
+    },
+    "target_before": {
+      "x": 386048,
+      "y": 184320,
+      "vx": 0,
+      "vy": 0,
+      "health": 100.0,
+      "aim": 123,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 1,
+          "ammo": 5
+        },
+        {
+          "id": 15,
+          "ammo": 1
+        },
+        {
+          "id": 16,
+          "ammo": 1
+        }
+      ]
+    },
+    "target_after": {
+      "x": 386048,
+      "y": 184320,
+      "vx": 737,
+      "vy": 13,
+      "health": 97.5,
+      "aim": 123,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 1,
+          "ammo": 5
+        },
+        {
+          "id": 15,
+          "ammo": 1
+        },
+        {
+          "id": 16,
+          "ammo": 1
+        }
+      ]
+    },
+    "damage": 2.5
+  },
+  {
+    "weapon": 9,
+    "initial": {
+      "slot": 0,
+      "kind": 21,
+      "x": 388096,
+      "y": 184320,
+      "vx": 6144,
+      "vy": 0,
+      "bitmap": "0x0",
+      "mode": 0,
+      "width": 0,
+      "height": 0,
+      "period": 0,
+      "timer": 0,
+      "frame": 0,
+      "step": 0,
+      "frames": 0,
+      "gravity": 0,
+      "radius": 6,
+      "terrain_behavior": 1,
+      "point_color": 24,
+      "raw": "150000ec050000d00200001800000000000000000000000000000000000000000000000000000000000000a40100000600000101000000000000000000000000000000050100000000180000000001000000"
+    },
+    "target_before": {
+      "x": 388096,
+      "y": 184320,
+      "vx": 0,
+      "vy": 0,
+      "health": 100.0,
+      "aim": 123,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 1,
+          "ammo": 5
+        },
+        {
+          "id": 15,
+          "ammo": 1
+        },
+        {
+          "id": 16,
+          "ammo": 1
+        }
+      ]
+    },
+    "target_after": {
+      "x": 388096,
+      "y": 184320,
+      "vx": 1536,
+      "vy": 0,
+      "health": 58.0,
+      "aim": 123,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 1,
+          "ammo": 5
+        },
+        {
+          "id": 15,
+          "ammo": 1
+        },
+        {
+          "id": 16,
+          "ammo": 1
+        }
+      ]
+    },
+    "damage": 42.0
+  },
+  {
+    "weapon": 13,
+    "initial": {
+      "slot": 0,
+      "kind": 29,
+      "x": 385024,
+      "y": 184320,
+      "vx": 2438,
+      "vy": 220,
+      "bitmap": "0x519d1d",
+      "mode": 1,
+      "width": 14,
+      "height": 14,
+      "period": 3,
+      "timer": 9,
+      "frame": 0,
+      "step": 0,
+      "frames": 27,
+      "gravity": 0,
+      "radius": 0,
+      "terrain_behavior": 5,
+      "point_color": 0,
+      "raw": "1d0000e0050000d0020086090000dc0000001d9d5100010e000e0003000900000000001b000100000000003a0000000000000501000000000000000000000000000000000000000e01000000000001000000"
+    },
+    "target_before": {
+      "x": 385024,
+      "y": 184320,
+      "vx": 0,
+      "vy": 0,
+      "health": 100.0,
+      "aim": 123,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 1,
+          "ammo": 5
+        },
+        {
+          "id": 15,
+          "ammo": 1
+        },
+        {
+          "id": 16,
+          "ammo": 1
+        }
+      ]
+    },
+    "target_after": {
+      "x": 385024,
+      "y": 184320,
+      "vx": 609,
+      "vy": 55,
+      "health": 94.19999694824219,
+      "aim": 123,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 1,
+          "ammo": 5
+        },
+        {
+          "id": 15,
+          "ammo": 1
+        },
+        {
+          "id": 16,
+          "ammo": 1
+        }
+      ]
+    },
+    "damage": 5.8000030517578125
+  }
+]

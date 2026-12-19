@@ -26,13 +26,18 @@ pub const Frame = struct {
         self.box(x, y, 1, h, color);
         self.box(x + w - 1, y, 1, h, color);
     }
-    fn shade(self: *Frame, x: i32, y: i32, w: i32, h: i32) void {
-        var yy = y;
-        while (yy < y + h) : (yy += 1) {
-            var xx = x;
-            while (xx < x + w) : (xx += 1) if (@mod(xx + yy, 2) == 0) self.pixel(xx, yy, 0);
+    pub fn shade(self: *Frame, assets: *const art.Assets, x: i32, y: i32, w: i32, h: i32) void {
+        const palette = assets.entries[0];
+        var yy = @max(0, y);
+        while (yy < @min(H, y + h)) : (yy += 1) {
+            var xx = @max(0, x);
+            while (xx < @min(W, x + w)) : (xx += 1) {
+                const at: usize = @intCast(yy * W + xx);
+                const color: usize = self.indexed[at];
+                const sum = @as(u16, palette[color * 3]) + palette[color * 3 + 1] + palette[color * 3 + 2];
+                self.indexed[at] = @intCast(sum >> 4);
+            }
         }
-        self.outline(x, y, w, h, 12);
     }
     fn bitmap(self: *Frame, bytes: []const u8, x: i32, y: i32, w: usize, h: usize, transparent: bool) void {
         if (bytes.len < w * h) return;
@@ -41,20 +46,26 @@ pub const Frame = struct {
             if (!transparent or color != 0) self.pixel(x + @as(i32, @intCast(xx)), y + @as(i32, @intCast(yy)), color);
         };
     }
-    pub fn text(self: *Frame, assets: *const art.Assets, string: []const u8, x: i32, y: i32, color: u8) void {
+    pub fn textWithFont(self: *Frame, assets: *const art.Assets, string: []const u8, x: i32, y: i32, color: u8, entry: usize) void {
         var xx = x;
-        const font = assets.entries[17];
+        const font = assets.entries[entry];
+        const width: usize = font[0];
+        const height: usize = font[1];
         for (string) |raw| {
             const ch = std.ascii.toUpper(raw);
             if (std.mem.indexOfScalar(u8, chars, ch)) |index| {
-                const glyph = font[2 + index * 64 ..][0..64];
-                for (glyph, 0..) |v, i| if (v != 0) self.pixel(xx + @as(i32, @intCast(i % 8)), y + @as(i32, @intCast(i / 8)), color);
+                const glyph = font[2 + index * width * height ..][0 .. width * height];
+                for (glyph, 0..) |v, i| if (v != 0) self.pixel(xx + @as(i32, @intCast(i % width)), y + @as(i32, @intCast(i / width)), color);
             }
-            xx += 8;
+            xx += @as(i32, @intCast(width)) + 1;
         }
     }
+    pub fn text(self: *Frame, assets: *const art.Assets, string: []const u8, x: i32, y: i32, color: u8) void {
+        self.textWithFont(assets, string, x, y, color, 18);
+    }
     fn centered(self: *Frame, assets: *const art.Assets, string: []const u8, y: i32, color: u8) void {
-        self.text(assets, string, @divTrunc(W - @as(i32, @intCast(string.len)) * 8, 2), y, color);
+        const width = @as(i32, @intCast(string.len)) * 11 - 1;
+        self.text(assets, string, @divTrunc(W - width, 2), y, color);
     }
     fn number(self: *Frame, assets: *const art.Assets, n: anytype, x: i32, y: i32, color: u8) void {
         var buf: [32]u8 = undefined;
@@ -91,8 +102,138 @@ pub const Frame = struct {
         }
     }
 
-    pub fn render(self: *Frame, game: *const sim.Game) void {
+    pub fn drawSprite(self: *Frame, assets: *const art.Assets, sprite: @import("sprites.zig").Sprite, frame: u16, x: i32, y: i32) void {
+        if (sprite.point != 0) {
+            self.pixel(x, y, @intCast(sprite.point - 1));
+            return;
+        }
+        if (sprite.width == 0 or sprite.height == 0) return;
+        const width: usize = sprite.width;
+        const height: usize = sprite.height;
+        const offset = @as(usize, frame) * width * height;
+        const data = assets.entries[sprite.entry];
+        if (offset + width * height > data.len) return;
+        const left = x - @as(i32, @intCast(width / 2));
+        const top = y - @as(i32, @intCast(height / 2));
+        for (data[offset..][0 .. width * height], 0..) |color, i| {
+            if (color == 0) continue;
+            const xx = left + @as(i32, @intCast(i % width));
+            const yy = top + @as(i32, @intCast(i / width));
+            if (xx < 0 or xx >= W or yy < 0 or yy >= H) continue;
+            const at: usize = @intCast(yy * W + xx);
+            self.indexed[at] = switch (sprite.blend) {
+                0 => color,
+                1 => assets.entries[25][@as(usize, self.indexed[at]) * 256 + color],
+                else => assets.entries[25][@as(usize, color) * 256 + self.indexed[at]],
+            };
+        }
+    }
+
+    pub fn light(self: *Frame, assets: *const art.Assets, world: *const sim.World, rng: *sim.Rng, x: i32, y: i32, radius: i32, color: u8) void {
+        if (radius < 1 or color >= 4 or world.at(x, y) != 0) return;
+        const step = std.math.clamp(@divTrunc(135, radius), 1, 90);
+        var angle: i32 = @intCast(rng.below(@intCast(step + 1)));
+        var on: i32 = 0;
+        var off: i32 = 0;
+        const table = assets.entries[14];
+        const band = @as(usize, color) * 8192;
+        while (angle < 360) : (angle += step) {
+            var xx = x * 128;
+            var yy = y * 128;
+            if (on < 1) {
+                off -= 1;
+                if (off < 1) {
+                    on = @as(i32, @intCast(rng.below(4))) + 1;
+                    off = @as(i32, @intCast(rng.below(20))) + 4;
+                }
+            }
+            const at: usize = @intCast(angle * 4);
+            const dx = std.mem.readInt(i16, art.data.rays[at..][0..2], .little);
+            const dy = std.mem.readInt(i16, art.data.rays[at + 2 ..][0..2], .little);
+            var distance: i32 = 3;
+            while (distance < radius) : (distance += 1) {
+                xx += dx;
+                yy += dy;
+                const px = @divTrunc(xx, 128);
+                const py = @divTrunc(yy, 128);
+                if (px < 0 or px >= W or py < 0 or py >= H) break;
+                const index: usize = @intCast(py * W + px);
+                if (world.at(px, py) != 0) {
+                    self.indexed[index] = table[band + @as(usize, self.indexed[index]) * 32 + 12];
+                    break;
+                }
+                if (on > 0) self.indexed[index] = table[band + @as(usize, self.indexed[index]) * 32 + 6];
+            }
+            on -= 1;
+        }
+    }
+
+    pub fn drawPlayer(self: *Frame, assets: *const art.Assets, p: sim.Player, index: usize) void {
+        if (p.health <= 0) return;
+        if (p.rope) self.line(p.px(), p.py(), p.anchor_x, p.anchor_y, 29);
+        const frame: usize = if (p.walking > 0 or p.reload > 0)
+            (if (p.facing > 0) @as(usize, 20) else 0) + p.animation % 20
+        else if (p.facing > 0)
+            @intFromFloat(76.0 - @as(f64, @floatFromInt(p.aim)) / 3.9 + 0.5)
+        else
+            @intFromFloat(75.0 + @as(f64, @floatFromInt(p.aim)) / 3.9 + 0.5);
+        self.bitmap(assets.entries[1][(index * 112 + frame) * 396 ..][0..396], p.px() - 8, p.py() - 9, 18, 22, true);
+        const direction = sim.Game.direction(p);
+        const cx: i32 = @intFromFloat(@as(f32, @floatFromInt(p.px() - 2)) + direction[0] * 20);
+        const cy: i32 = @intFromFloat(@as(f32, @floatFromInt(p.py() - 2)) + direction[1] * 20);
+        self.bitmap(assets.entries[10], cx, cy, 5, 5, true);
+        if (p.reload > 0) self.textWithFont(assets, "R", p.px() - 2, p.py() - 3, 28, 16);
+    }
+    pub fn drawHud(self: *Frame, game: *const sim.Game) void {
+        const colors = [_]u8{ 113, 75, 139, 254 };
+        for (game.players, game.enabled, 0..) |p, enabled, i| {
+            if (!enabled) continue;
+            const x: i32 = @as(i32, @intCast(i)) * 165;
+            const hp: i32 = @intFromFloat(std.math.clamp(p.health / 100.0 * 120.0, 0, 120));
+            self.box(x + 20, 1, hp, 3, 116);
+            const slot = p.weapons[p.slot];
+            const weapon = game.assets.weapons[slot.id];
+            const current: f32 = @floatFromInt(if (p.reload > 0) p.reload else slot.ammo);
+            const maximum: f32 = @floatFromInt(@max(1, if (p.reload > 0) weapon.reload else weapon.ammo));
+            const ammo: i32 = @intFromFloat(std.math.clamp(current / maximum * 120.0, 0, 120));
+            self.box(x + 20, if (p.reload > 0) 5 else 4, ammo, if (p.reload > 0) 2 else 3, 54);
+            if (p.reload > 0) self.textWithFont(game.assets, "R E L O A D I N G . .", x + 40, 3, 24, 16);
+            var buf: [16]u8 = undefined;
+            const score = std.fmt.bufPrint(&buf, "{d}", .{p.deaths}) catch unreachable;
+            self.textWithFont(game.assets, score, x + 3, 0, colors[i], 17);
+        }
+    }
+    pub fn cloud(self: *Frame, assets: *const art.Assets, world: *const sim.World, x: i32, y: i32, base_radius: i32, age: u16) void {
+        if (age >= 30) return;
+        // The DOS x87 evaluates the stored 1.4 in extended precision. Its
+        // truncation falls below the integer boundary at ages 7, 14, 21, 28.
+        const shrink: i32 = if (age == 0) 0 else @divTrunc(@as(i32, age) * 5, 7) + 1;
+        const radius = base_radius - shrink;
+        if (radius < 3) return;
+        const diameter = radius * 2;
+        const texture = assets.entries[35][@as(usize, age) * 10000 ..][0..10000];
+        const blend = assets.entries[24];
+        var yy = @max(0, y - radius);
+        while (yy < @min(H, y + radius)) : (yy += 1) {
+            const sy: usize = @intCast(@divTrunc((yy - y + radius) * 100, diameter));
+            var xx = @max(0, x - radius);
+            while (xx < @min(W, x + radius)) : (xx += 1) {
+                if (world.at(xx, yy) == 2) continue;
+                const sx: usize = @intCast(@divTrunc((xx - x + radius) * 100, diameter));
+                const color = texture[sy * 100 + sx];
+                if (color == 0) continue;
+                const at: usize = @intCast(yy * W + xx);
+                self.indexed[at] = blend[@as(usize, color) * 256 + self.indexed[at]];
+            }
+        }
+    }
+
+    pub fn render(self: *Frame, game: *sim.Game) void {
         const assets = game.assets;
+        var lighting_rng = game.rng;
+        defer if (game.phase == .playing) {
+            game.rng = lighting_rng;
+        };
         if (game.phase == .title) {
             @memcpy(&self.indexed, assets.entries[22]);
             // Title artwork uses its own embedded palette.
@@ -100,19 +241,25 @@ pub const Frame = struct {
             return;
         }
         for (&self.indexed, game.world.material, game.world.foreground, game.world.background) |*out, m, fg, bg| out.* = if (m == 0) bg else fg;
-        self.text(assets, assets.scenes[game.scene_index].name(), 2, 2, 31);
+        if (game.phase != .playing and game.phase != .paused and game.phase != .results) {
+            self.text(assets, assets.scenes[game.scene_index].name(), 3, 3, 0);
+            self.text(assets, assets.scenes[game.scene_index].name(), 2, 2, 30);
+        }
         if (game.phase == .playing or game.phase == .paused or game.phase == .results) {
+            for (game.players, game.enabled, 0..) |p, enabled, i| {
+                if (enabled) self.drawPlayer(assets, p, i);
+            }
             for (game.entities) |entity| {
                 if (!entity.active) continue;
                 const x = entity.x >> 10;
                 const y = entity.y >> 10;
+                if (entity.visual) |sprite| {
+                    if (sprite.kind == 256) self.cloud(assets, &game.world, x, y, sprite.radius, entity.frame) else self.drawSprite(assets, sprite, entity.frame, x, y);
+                    if (sprite.light > 0) self.light(assets, &game.world, &lighting_rng, x, y, sprite.light, sprite.light_color);
+                    continue;
+                }
                 switch (entity.style) {
-                    .blast => {
-                        const radius = @divTrunc(entity.radius * @as(i32, entity.life), 17);
-                        self.circle(x, y, radius, 45);
-                        self.circle(x, y, @divTrunc(radius * 2, 3), 54);
-                        self.circle(x, y, @divTrunc(radius, 3), 31);
-                    },
+                    .blast => self.cloud(assets, &game.world, x, y, entity.radius, entity.age / 2),
                     .gas => {
                         self.circle(x, y, 3, if (entity.age % 2 == 0) 89 else 100);
                     },
@@ -136,61 +283,13 @@ pub const Frame = struct {
                     else => self.pixel(x, y, entity.color),
                 }
             }
-            const colors = [_]u8{ 79, 235, 62, 222 };
-            var column: i32 = 0;
-            const count = std.mem.count(bool, &game.enabled, &.{true});
-            const column_width: i32 = @divTrunc(W, @as(i32, @intCast(@max(1, count))));
-            for (game.players, game.enabled, 0..) |p, enabled, i| {
-                if (!enabled) continue;
-                if (p.health > 0) {
-                    if (p.rope) self.line(p.px(), p.py(), p.anchor_x, p.anchor_y, 29);
-                    var frame: usize = undefined;
-                    if (@abs(p.vx) > 15 and p.grounded) {
-                        frame = @as(usize, if (p.facing > 0) 20 else 0) + (p.animation / 3) % 20;
-                    } else if (p.facing > 0) {
-                        frame = @intCast(76 - @divTrunc(@as(i32, p.aim) * 10, 39));
-                    } else {
-                        frame = @intCast(75 + @divTrunc(@as(i32, p.aim) * 10, 39));
-                    }
-                    frame = @min(111, frame);
-                    self.bitmap(assets.entries[1][(i * 112 + frame) * 396 ..][0..396], p.px() - 9, p.py() - 8, 18, 22, true);
-                    const d = sim.Game.direction(p);
-                    const cx = p.px() + @as(i32, @intFromFloat(d[0] * 22));
-                    const cy = p.py() + @as(i32, @intFromFloat(d[1] * 22));
-                    self.pixel(cx - 1, cy, colors[i]);
-                    self.pixel(cx + 1, cy, colors[i]);
-                    self.pixel(cx, cy - 1, colors[i]);
-                    self.pixel(cx, cy + 1, colors[i]);
-                }
-                const x = column * column_width;
-                self.box(x, 0, column_width, 27, 0);
-                self.number(assets, i + 1, x + 2, 1, colors[i]);
-                self.outline(x + 13, 0, 103, 6, colors[i]);
-                self.box(x + 15, 2, @intFromFloat(@max(0, p.health)), 2, 76);
-                const label = assets.weapons[p.weapons[p.slot].id].label();
-                self.text(assets, label[0..@min(label.len, @as(usize, @intCast(column_width - 4)) / 8)], x + 3, 10, colors[i]);
-                if (p.health <= 0) {
-                    self.text(assets, if (p.deaths < game.lives) "RESPAWNING" else "ELIMINATED", x + 3, 20, 25);
-                } else {
-                    self.number(assets, p.weapons[p.slot].ammo, x + 3, 20, 31);
-                    self.text(assets, ":", x + 28, 20, 20);
-                    self.number(assets, p.weapons[p.slot].clips, x + 38, 20, 24);
-                    if (p.reload > 0) {
-                        self.text(assets, "RELOAD", x + 68, 20, 40);
-                        const max = assets.weapons[p.weapons[p.slot].id].reload;
-                        const bar_width: u32 = @intCast(@min(60, column_width - 150));
-                        self.box(x + 120, 21, @intCast(@as(u32, p.reload) * bar_width / @max(1, max)), 3, colors[i]);
-                    }
-                }
-                self.number(assets, game.lives -| p.deaths, x + column_width - 22, 1, colors[i]);
-                column += 1;
-            }
+            self.drawHud(game);
         }
         switch (game.phase) {
             .menu => self.menu(game),
             .selection => self.selection(game),
             .paused => {
-                self.shade(175, 140, 290, 112);
+                self.shade(assets, 175, 140, 290, 112);
                 self.centered(assets, "PAUSED", 155, 31);
                 const labels = [_][]const u8{ "RESUME", "MAIN MENU", "QUIT" };
                 for (labels, 0..) |label, i| {
@@ -200,17 +299,17 @@ pub const Frame = struct {
                 }
             },
             .results => {
-                self.shade(135, 105, 370, 200);
+                self.shade(assets, 135, 105, 370, 200);
                 self.centered(assets, "MATCH RESULTS", 122, 31);
                 for (game.players, game.enabled, 0..) |p, enabled, i| {
                     if (!enabled) continue;
                     const y = 151 + @as(i32, @intCast(i)) * 25;
                     self.text(assets, "PLAYER", 160, y, 31);
-                    self.number(assets, i + 1, 218, y, 31);
+                    self.number(assets, i + 1, 232, y, 31);
                     self.text(assets, "KILLS", 256, y, 22);
-                    self.number(assets, p.kills, 310, y, 31);
+                    self.number(assets, p.kills, 318, y, 31);
                     self.text(assets, "DEATHS", 352, y, 22);
-                    self.number(assets, p.deaths, 412, y, 31);
+                    self.number(assets, p.deaths, 426, y, 31);
                 }
                 self.centered(assets, "PRESS ENTER", 283, 31);
             },
@@ -221,40 +320,50 @@ pub const Frame = struct {
     }
     fn menu(self: *Frame, game: *const sim.Game) void {
         const a = game.assets;
-        self.shade(111, 43, 418, 312);
-        self.centered(a, "MOLEZ V1.10", 59, 31);
-        const labels = [_][]const u8{ "NEW GAME", "REGENERATE LEVEL", "SCENE", "PLAYER 1", "PLAYER 2", "PLAYER 3", "PLAYER 4", "LIVES", "UNLIMITED CLIPS", "MUSIC", "CONTROLS", "QUIT" };
-        for (labels, 0..) |label, i| {
-            const y = 85 + @as(i32, @intCast(i)) * 21;
-            if (game.menu_index == i) self.outline(126, y - 4, 388, 17, 27);
-            self.text(a, label, 144, y, if (game.menu_index == i) 31 else 24);
-            if (i == 2) {
+        self.shade(a, 120, 50, 400, 250);
+        self.centered(a, "MOLEZ V1.10", 70, 31);
+        const labels = [_][]const u8{ "NEW GAME", "EXIT", "REGENERATE LEVEL", "INFO", "PLAYER1 (KBD1):", "PLAYER2 (KBD2):", "PLAYER3 (KBD3):", "PLAYER4:", "SCENE", "LIVES", "UNLIMITED CLIPS", "MUSIC" };
+        const top: usize = @min(4, game.menu_index -| 4);
+        var y: i32 = 130;
+        for (labels[top .. top + 8], top..) |label, i| {
+            if (i == 3 or i == 4) y += 14;
+            if (game.menu_index == i) {
+                self.outline(165, y - 4, 261, 17, 18);
+                self.outline(166, y - 3, 259, 15, 11);
+            }
+            if (i < 4) {
+                const width: i32 = @as(i32, @intCast(label.len)) * 11 - 1;
+                self.text(a, label, 294 - @divTrunc(width, 2), y, 30);
+            } else {
+                self.text(a, label, 210, y, 20);
+            }
+            if (i >= 4 and i <= 7) {
+                self.text(a, if (game.enabled[i - 4]) "ON" else "OFF", 448, y, 20);
+            } else if (i == 8) {
                 const name = a.scenes[game.scene_index].name();
-                self.text(a, name[0..@min(22, name.len)], 316, y, 31);
-            } else if (i >= 3 and i <= 6) {
-                self.text(a, if (game.enabled[i - 3]) "ON" else "OFF", 454, y, if (game.enabled[i - 3]) 31 else 12);
-            } else if (i == 7) self.number(a, game.lives, 454, y, 31) else if (i == 8) self.text(a, if (game.unlimited_clips) "ON" else "OFF", 454, y, 31) else if (i == 9) self.text(a, if (game.music) "ON" else "OFF", 454, y, 31);
+                self.text(a, name[0..@min(17, name.len)], 320, y, 25);
+            } else if (i == 9) self.number(a, game.lives, 448, y, 25) else if (i == 10) self.text(a, if (game.unlimited_clips) "ON" else "OFF", 448, y, 25) else if (i == 11) self.text(a, if (game.music) "ON" else "OFF", 448, y, 25);
+            y += 14;
         }
-        self.centered(a, "ARROWS AND ENTER TO SELECT", 376, 25);
     }
     fn selection(self: *Frame, game: *const sim.Game) void {
         const a = game.assets;
         var row: i32 = 0;
         for (game.players, game.enabled, 0..) |p, enabled, i| {
             if (!enabled) continue;
-            const y = 6 + row * 93;
-            self.shade(7, y, 626, 89);
-            self.text(a, "PLAYER", 15, y + 6, 25);
+            const y = 10 + row * 95;
+            self.shade(a, 20, y, 600, 90);
+            self.textWithFont(a, "PLAYER", 15, y + 6, 25, 17);
             self.number(a, i + 1, 72, y + 6, 31);
-            if (p.ready) self.text(a, "READY", 15, y + 30, 31);
+            if (p.ready) self.textWithFont(a, "READY", 15, y + 30, 31, 17);
             for (p.weapons, 0..) |slot, j| {
                 const x = 105 + @as(i32, @intCast(j)) * 173;
                 if (!p.ready and p.slot == j) self.outline(x - 3, y + 4, 168, 78, 31);
                 self.bitmap(a.entries[28][@as(usize, slot.id) * 5000 ..][0..5000], x + 30, y + 20, 100, 50, true);
                 const name = a.weapons[slot.id].label();
-                self.text(a, name, x + @divTrunc(162 - @as(i32, @intCast(name.len)) * 8, 2), y + 7, 31);
+                self.textWithFont(a, name, x + @divTrunc(162 - @as(i32, @intCast(name.len)) * 9, 2), y + 7, 31, 17);
                 self.number(a, a.weapons[slot.id].ammo, x + 55, y + 70, 26);
-                self.text(a, ":", x + 77, y + 70, 26);
+                self.textWithFont(a, ":", x + 77, y + 70, 26, 17);
                 self.number(a, a.weapons[slot.id].clips, x + 94, y + 70, 26);
             }
             row += 1;
@@ -263,7 +372,7 @@ pub const Frame = struct {
     }
     fn help(self: *Frame, game: *const sim.Game) void {
         const a = game.assets;
-        self.shade(35, 35, 570, 325);
+        self.shade(a, 35, 35, 570, 325);
         self.centered(a, "CONTROLS", 52, 31);
         const lines = [_][]const u8{
             "              PLAYER 1     PLAYER 2",    "MOVE          D AND G      LEFT RIGHT", "AIM           R AND F      UP DOWN",
