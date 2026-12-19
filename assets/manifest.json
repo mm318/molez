@@ -1,0 +1,202 @@
+{
+  "ALIVE.SFX": {
+    "bytes": 60834,
+    "sha256": "afe7605235da83521ecd5cef65ddeae5dad097ec6e7eb06062fcce8e31fe9d71"
+  },
+  "BEGIN.SFX": {
+    "bytes": 33330,
+    "sha256": "26070bb7131a20a312946d51400c701c06c0eaf1b3baea21953c7816e0c3ed87"
+  },
+  "BELTO.SCN": {
+    "bytes": 133339,
+    "sha256": "69458472aa656cc801d3abfb27f2d0c8daa4617733e614f60031568387ac28e2"
+  },
+  "BLASTER.SFX": {
+    "bytes": 24084,
+    "sha256": "01d7097f7c3458f42beb1b4ad2148a2299a32d6eb4066fe46ca0fe0f126d0f01"
+  },
+  "BUMP.SFX": {
+    "bytes": 2833,
+    "sha256": "8827c4a65f23b77b7aa7ddc1227d57446ef6dbfc3dcad6297581503eca220a0e"
+  },
+  "DEATH1.SFX": {
+    "bytes": 25341,
+    "sha256": "12a9e922b6feac34656b768cfa0a06e684891ac4bf9eef6d93dd975a9d15953a"
+  },
+  "DEATH2.SFX": {
+    "bytes": 21131,
+    "sha256": "6d992b7849a78530415bbfb0a439f79954c3417328796765bd87b8071030d2da"
+  },
+  "DEATH3.SFX": {
+    "bytes": 15037,
+    "sha256": "4a4abe10d6dd0f5177724c6d5b916a77c302b7626ef7a2bcfad8bd696fc0bcad"
+  },
+  "DIGGER.SFX": {
+    "bytes": 13363,
+    "sha256": "9d262385c929a53ff240ec025f4f217aea005c912801155d2d97057bde5ec9f3"
+  },
+  "DROPSHEL.SFX": {
+    "bytes": 8236,
+    "sha256": "6f3eed9eb993a95657d25dedd1b874b983dac4f2b1c5d0ad448329e37d847d06"
+  },
+  "EXP10.SFX": {
+    "bytes": 4586,
+    "sha256": "7cf59444c96a9d2041cae59a6835ffc2e70912da6b0cc225315e7b727c915848"
+  },
+  "EXP20.SFX": {
+    "bytes": 46655,
+    "sha256": "060ca1097c5fd130127a0007bbb2cf3ef24856d125bab77a1d786a5c39d4e018"
+  },
+  "EXP21.SFX": {
+    "bytes": 38979,
+    "sha256": "43b3a552ccb8d48ca5b6a84548af5fa677df995147d6e55b34da11c48e4fa7e0"
+  },
+  "EXP30.SFX": {
+    "bytes": 44931,
+    "sha256": "c4d2617e76571b2830de42ee9804100fcb70faffb635fe68303e6b5b62b57ec1"
+  },
+  "FLAMER.SFX": {
+    "bytes": 3008,
+    "sha256": "b45fdb589144b5ce11a38ed38bce894fc77129729be3d92cf65cfca8918e6a3a"
+  },
+  "GRENBUMP.SFX": {
+    "bytes": 6019,
+    "sha256": "188809b5a206295e6c8c9f9ccbb92876caae892c8c2c0dc778fb260cb7455298"
+  },
+  "HURT1.SFX": {
+    "bytes": 9318,
+    "sha256": "f7149360469ff452d10e3fcf8185370d541ca280523f7f2ed0a03a99615a36e6"
+  },
+  "HURT2.SFX": {
+    "bytes": 9523,
+    "sha256": "d8666e8074254c562f98eef2aaf370d954ab557dc7610968189721960ad41714"
+  },
+  "HURT3.SFX": {
+    "bytes": 6821,
+    "sha256": "178ba74264e4b48fa8fe826efa0a3dcf0f441bfb3efcdca01ecbf56a04f1002e"
+  },
+  "INFERNO2.SCN": {
+    "bytes": 71303,
+    "sha256": "ffae4a6757d2ff74b06bdf909eae80eee2f862a343c0abf10f7734d46c539782"
+  },
+  "INGAME1.WAV": {
+    "bytes": 4346728,
+    "sha256": "9cf6052020a8aff8cf41288a1fd61fc12198af01713618d19cae4da967e9bb32"
+  },
+  "INGAME2.WAV": {
+    "bytes": 4841302,
+    "sha256": "e0c41905f11846270b3561fc98076978ffcd6dbb9e5283ae63e2fd37b44a5376"
+  },
+  "INTRO.SFX": {
+    "bytes": 81764,
+    "sha256": "2840a46a8e56588efe47395976a9b26343b51d77f2a6e5e430ebc209509a9edd"
+  },
+  "LARPA.SFX": {
+    "bytes": 13356,
+    "sha256": "d102a7318d1cd8ad74398baf925ae798ed8df411f23c6b6742ce3aa7cb7b8c41"
+  },
+  "LAUNCHER.SFX": {
+    "bytes": 8354,
+    "sha256": "bfe7a12217a5b69053528cd3d5775b3ca38991eee2e2de8b048424a51d9fccc9"
+  },
+  "LUNAR.SCN": {
+    "bytes": 97071,
+    "sha256": "6a30098d6b83d76ba6b21b532728098966d84f34d6cfeb2c6c3f0921a40719df"
+  },
+  "MAIN.DAT": {
+    "bytes": 661969,
+    "sha256": "2013fa7aedc0349fb00d1302021286f284803156a00fad73e07b0889cb5b3617"
+  },
+  "MAIN.IDX": {
+    "bytes": 182,
+    "sha256": "77e420282681b96f7e58926069ac3fccd2caa71b638fafc251c85144184b1f19"
+  },
+  "MENU.WAV": {
+    "bytes": 1017080,
+    "sha256": "afc27c0177b617f8d38591ef7583253a190ee2c04dd74337ae8198d7f5d7fc2c"
+  },
+  "MISS_ACT.SFX": {
+    "bytes": 15180,
+    "sha256": "3b5fdfda9d5e0ae7d6e18b8a4714c825f93c2724056e32b6fff4cdce937beedb"
+  },
+  "MOVEDOWN.SFX": {
+    "bytes": 2158,
+    "sha256": "3c86086ff7c7d45b762e5095cf6ee2c545ae97283bbe0e93a56cf2ba4284401b"
+  },
+  "MOVEUP.SFX": {
+    "bytes": 2866,
+    "sha256": "9f6e63746273343ad1394e43facb238739403460fc55b79b48c352a0469631fa"
+  },
+  "PICKUP.SFX": {
+    "bytes": 2602,
+    "sha256": "d3970687877f7446cbe808f7b7a7fb763e77f8efcb003c51d18a8b069693c18c"
+  },
+  "PLASMA.SFX": {
+    "bytes": 20568,
+    "sha256": "8625ebcddf56e6594c51c8abd43a52d86ab54051d7866d8aa193a3a60dc0d71b"
+  },
+  "PULL.SFX": {
+    "bytes": 29077,
+    "sha256": "13ba3e6eda8d429d21331f847a756c7bdaef959142690454dcadd15a3960b0b2"
+  },
+  "README.md": {
+    "bytes": 931,
+    "sha256": "cca3eebf4fc73f45cd981cb425b8a8674db351f4c65e6731b3197f88ca0bb146"
+  },
+  "RELOADED.SFX": {
+    "bytes": 12963,
+    "sha256": "c937e2a55a2a9220263f6f38f9ac73e029fb2a0deeaac33dac8076e31c8bf27f"
+  },
+  "RIFLE.SFX": {
+    "bytes": 17318,
+    "sha256": "05987bea753884dbc3d1998e716a88f2b670c4b9eacee936fdfd3463c3c24054"
+  },
+  "ROCK.SCN": {
+    "bytes": 113455,
+    "sha256": "6ca8d3b54689e564d1b86eaf1d049901f7502f4d7ddcb0302de859df7e750111"
+  },
+  "ROCKET.SFX": {
+    "bytes": 15301,
+    "sha256": "402cf21236f7bbc553e5e3874c8a70a5f1f5cf7654b0e728fded82d9a7ba2289"
+  },
+  "SELECT.SFX": {
+    "bytes": 3213,
+    "sha256": "5650653c3071f07fad5d49b1c093e7d122ff43c6b2fa2a564af13b32b09b2dd1"
+  },
+  "SHOT.SFX": {
+    "bytes": 2790,
+    "sha256": "d24d0c086b4a88791f4945eaaf38eb2379e2dcc162ff726e56b07c83d4a39089"
+  },
+  "SHOTGUN.SFX": {
+    "bytes": 19381,
+    "sha256": "685f7da0668e33b1b750f3537487b0cde9ae45b95ccac9fda1e76650b5ad8c80"
+  },
+  "SSHOTGUN.SFX": {
+    "bytes": 23005,
+    "sha256": "f12242cd723ea4c498707eb28f8d3565c3fb41591030db9e46d88a350973de8d"
+  },
+  "SWAMP.SCN": {
+    "bytes": 93571,
+    "sha256": "5b542955a8ea430566bf246e6c305abef7945c4d0eeb99ca9946ea273e4bb940"
+  },
+  "THROW.SFX": {
+    "bytes": 3465,
+    "sha256": "957372c9522f4cc40cb8be646f74f05ee64b6c9670cc51e59feeb2defc0d4488"
+  },
+  "WASTELND.SCN": {
+    "bytes": 128571,
+    "sha256": "86831e5619269342e3d318d6cb928c2a635d2e26e7c4a2fb8497f390f44070e8"
+  },
+  "WEAPONS.CFG": {
+    "bytes": 1326,
+    "sha256": "344992c04bebd909675bf65c009ad67457cbd053693dfcb4a46b7d9a2aeee73e"
+  },
+  "WW2.SCN": {
+    "bytes": 107571,
+    "sha256": "117f0a6d9848eccb244e4b06f4e712798a471a390ee503947a5f76d931ece0ad"
+  },
+  "data.zig": {
+    "bytes": 1688,
+    "sha256": "ace2a840089277d8dfdcc0dadfb1757e3a5c2e7d4345c22fd64a8d76bd9046cb"
+  }
+}

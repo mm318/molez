@@ -1,0 +1,31 @@
+// © 2024 Carl Åstholm
+// SPDX-License-Identifier: MIT
+
+.{
+    .name = .molez,
+    .version = "0.1.0",
+    .fingerprint = 0x2d52963082a862e9,
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{
+        .sdl = .{
+            .url = "git+https://github.com/castholm/SDL.git#90c9a9dcfa4fb086d5d0f671dfc71d9bf2650352",
+            .hash = "sdl-0.6.2+3.4.22-SDL--knSqQHM1d7ZCdXNMmiDwu60a6WPrVQsdOg7CStx",
+        },
+        .emsdk = .{
+            .url = "git+https://github.com/emscripten-core/emsdk?ref=7.0.5#5ae2b4675db7bf3f066f9b2c74f6e45837e2c0dd",
+            .hash = "N-V-__8AACZ2CgDELfwqMdsmNQiAWpc8UdCvPgpEyiAdiPGf",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+        "assets",
+        "doc",
+        "web_assets",
+        "tools/prepare_port_assets.py",
+        "tools/smoke_port.py",
+        "tools/smoke_web.cjs",
+        "README.md",
+    },
+}
