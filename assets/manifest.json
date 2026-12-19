@@ -140,8 +140,8 @@
     "sha256": "13ba3e6eda8d429d21331f847a756c7bdaef959142690454dcadd15a3960b0b2"
   },
   "README.md": {
-    "bytes": 931,
-    "sha256": "cca3eebf4fc73f45cd981cb425b8a8674db351f4c65e6731b3197f88ca0bb146"
+    "bytes": 686,
+    "sha256": "afd4631626ee8d5e95fab6ed186fcfe74d669f6b68983120dd34b7cb8e9e7882"
   },
   "RELOADED.SFX": {
     "bytes": 12963,
@@ -196,7 +196,7 @@
     "sha256": "117f0a6d9848eccb244e4b06f4e712798a471a390ee503947a5f76d931ece0ad"
   },
   "data.zig": {
-    "bytes": 1688,
-    "sha256": "ace2a840089277d8dfdcc0dadfb1757e3a5c2e7d4345c22fd64a8d76bd9046cb"
+    "bytes": 1647,
+    "sha256": "a6b60aa89fe744eefff0293bf3f792b706963888387ede370765608d47d6a32b"
   }
 }

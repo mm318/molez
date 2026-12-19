@@ -21,11 +21,9 @@
         "build.zig.zon",
         "src",
         "assets",
-        "doc",
+        "tests",
         "web_assets",
-        "tools/prepare_port_assets.py",
-        "tools/smoke_port.py",
-        "tools/smoke_web.cjs",
         "README.md",
+        "THIRD_PARTY_NOTICES.md",
     },
 }

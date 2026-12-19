@@ -9,8 +9,10 @@ const emsdk_version = "7.0.5";
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
-    const tests_mod = b.createModule(.{ .root_source_file = b.path("src/tests.zig"), .target = target, .optimize = optimize });
-    addAssets(b, tests_mod);
+    const core_mod = b.createModule(.{ .root_source_file = b.path("src/lib.zig"), .target = target, .optimize = optimize });
+    addAssets(b, core_mod);
+    const tests_mod = b.createModule(.{ .root_source_file = b.path("tests/tests.zig"), .target = target, .optimize = optimize });
+    tests_mod.addImport("molez", core_mod);
     const tests = b.addTest(.{ .root_module = tests_mod });
     b.step("test", "Test asset formats and game simulation").dependOn(&b.addRunArtifact(tests).step);
     const emsdk = b.dependency("emsdk", .{});

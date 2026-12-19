@@ -1,5 +1,4 @@
-//! Platform-independent Molez simulation. Known original constants are cited in
-//! doc/PORTING.md; unrecovered special-weapon behavior is a port implementation.
+//! Platform-independent Molez simulation with fixed-point movement and terrain.
 const std = @import("std");
 pub const art = @import("assets.zig");
 pub const W = art.width;
@@ -159,8 +158,8 @@ pub const WeaponSpec = struct {
     sound: usize,
 };
 
-// Speed and pellet counts follow the dispatch at 0x15848. Damage, fuses and
-// special behavior are explicit port choices pending complete original traces.
+// Projectile motion, damage and special effects for the seventeen weapons.
+// Magazine sizes and firing/reload timings use the embedded configuration.
 pub const specs = [17]WeaponSpec{
     .{ .speed = 280, .damage = 8, .spread = 0.035, .sound = 6 },
     .{ .speed = 280, .pellets = 9, .spread = 0.18, .damage = 5, .sound = 5 },

@@ -1,7 +1,8 @@
 const std = @import("std");
-const assets = @import("assets.zig");
-const sim = @import("game.zig");
-const draw = @import("draw.zig");
+const molez = @import("molez");
+const assets = molez.assets;
+const sim = molez.game;
+const draw = molez.draw;
 
 test "original archive, palette, all scenes and weapon configuration" {
     var a = try assets.Assets.init(std.testing.allocator);
