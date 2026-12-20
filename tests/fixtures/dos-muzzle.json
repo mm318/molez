@@ -1,0 +1,50 @@
+[
+  {
+    "facing": 0,
+    "aim": 0,
+    "offset": 0,
+    "rng_after": 836760821
+  },
+  {
+    "facing": 0,
+    "aim": 67,
+    "offset": 8100,
+    "rng_after": 836760821
+  },
+  {
+    "facing": 0,
+    "aim": 90,
+    "offset": 16200,
+    "rng_after": 836760821
+  },
+  {
+    "facing": 0,
+    "aim": 134,
+    "offset": 24300,
+    "rng_after": 836760821
+  },
+  {
+    "facing": 1,
+    "aim": 0,
+    "offset": 32400,
+    "rng_after": 836760821
+  },
+  {
+    "facing": 1,
+    "aim": 67,
+    "offset": 40500,
+    "rng_after": 836760821
+  },
+  {
+    "facing": 1,
+    "aim": 90,
+    "offset": 48600,
+    "rng_after": 836760821
+  },
+  {
+    "facing": 1,
+    "aim": 134,
+    "offset": 56700,
+    "rng_after": 836760821
+  }
+]

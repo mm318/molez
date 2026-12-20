@@ -5,6 +5,10 @@
 Original game, artwork, fonts, scenes, sound effects and music:
 Copyright 1997–1998 FRACTiLE Games and credited contributors.
 
+## JUDAS tracker player
+
+The S3M player and tables use JUDAS 2.06y by Cadaver (Lasse Öörni) and Yehar (Olli Niemitalo), adapted for portable memory I/O and software mixing. See [the included license](vendor/judas/LICENSE.txt).
+
 ## Build and SDL integration
 
 The build setup, browser shell and SDL callback integration include adaptations

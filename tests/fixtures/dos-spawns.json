@@ -1,0 +1,530 @@
+[
+  {
+    "seed": 1,
+    "before": {
+      "x": 102400,
+      "y": 204800,
+      "vx": 0,
+      "vy": 0,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 5,
+          "ammo": 4,
+          "clips": 7
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "after": {
+      "x": 335872,
+      "y": 84992,
+      "vx": 0,
+      "vy": 0,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "respawn": 200,
+      "weapons": [
+        {
+          "id": 5,
+          "ammo": 4,
+          "clips": 7
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "rng": 2524885223,
+    "sprites": [
+      {
+        "slot": 0,
+        "kind": 28,
+        "x": 102400,
+        "y": 204800,
+        "vx": 1167,
+        "vy": -599,
+        "bitmap": "0x3ad338",
+        "mode": 1,
+        "width": 18,
+        "height": 22,
+        "period": 1,
+        "timer": 112,
+        "frame": 0,
+        "step": 0,
+        "frames": 200,
+        "gravity": 0,
+        "radius": 0,
+        "terrain_behavior": 0,
+        "point_color": 0,
+        "raw": "1c0000900100002003008f040000a9fdffff38d33a0001120016000100700000000000c80001000000000000000000000000000000000000000000000000000000000000000000000000000a000001000000"
+      }
+    ]
+  },
+  {
+    "seed": 2,
+    "before": {
+      "x": 102400,
+      "y": 204800,
+      "vx": 0,
+      "vy": 0,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 5,
+          "ammo": 4,
+          "clips": 7
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "after": {
+      "x": 36864,
+      "y": 276480,
+      "vx": 0,
+      "vy": 0,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "respawn": 200,
+      "weapons": [
+        {
+          "id": 5,
+          "ammo": 4,
+          "clips": 7
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "rng": 1495354192,
+    "sprites": [
+      {
+        "slot": 0,
+        "kind": 28,
+        "x": 102400,
+        "y": 204800,
+        "vx": -327,
+        "vy": 358,
+        "bitmap": "0x3ad338",
+        "mode": 1,
+        "width": 18,
+        "height": 22,
+        "period": 1,
+        "timer": 112,
+        "frame": 0,
+        "step": 0,
+        "frames": 200,
+        "gravity": 0,
+        "radius": 0,
+        "terrain_behavior": 0,
+        "point_color": 0,
+        "raw": "1c000090010000200300b9feffff6601000038d33a0001120016000100700000000000c80001000000000000000000000000000000000000000000000000000000000000000000000000000a000001000000"
+      }
+    ]
+  },
+  {
+    "seed": 17,
+    "before": {
+      "x": 102400,
+      "y": 204800,
+      "vx": 0,
+      "vy": 0,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 5,
+          "ammo": 4,
+          "clips": 7
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "after": {
+      "x": 472064,
+      "y": 205824,
+      "vx": 0,
+      "vy": 0,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "respawn": 200,
+      "weapons": [
+        {
+          "id": 5,
+          "ammo": 4,
+          "clips": 7
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "rng": 3232257911,
+    "sprites": [
+      {
+        "slot": 0,
+        "kind": 28,
+        "x": 102400,
+        "y": 204800,
+        "vx": 1848,
+        "vy": 5,
+        "bitmap": "0x3ad338",
+        "mode": 1,
+        "width": 18,
+        "height": 22,
+        "period": 1,
+        "timer": 112,
+        "frame": 0,
+        "step": 0,
+        "frames": 200,
+        "gravity": 0,
+        "radius": 0,
+        "terrain_behavior": 0,
+        "point_color": 0,
+        "raw": "1c000090010000200300380700000500000038d33a0001120016000100700000000000c80001000000000000000000000000000000000000000000000000000000000000000000000000000a000001000000"
+      }
+    ]
+  },
+  {
+    "seed": 12345,
+    "before": {
+      "x": 102400,
+      "y": 204800,
+      "vx": 0,
+      "vy": 0,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 5,
+          "ammo": 4,
+          "clips": 7
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "after": {
+      "x": 422912,
+      "y": 132096,
+      "vx": 0,
+      "vy": 0,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "respawn": 200,
+      "weapons": [
+        {
+          "id": 5,
+          "ammo": 4,
+          "clips": 7
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "rng": 2802067423,
+    "sprites": [
+      {
+        "slot": 0,
+        "kind": 28,
+        "x": 102400,
+        "y": 204800,
+        "vx": 1602,
+        "vy": -363,
+        "bitmap": "0x3ad338",
+        "mode": 1,
+        "width": 18,
+        "height": 22,
+        "period": 1,
+        "timer": 112,
+        "frame": 0,
+        "step": 0,
+        "frames": 200,
+        "gravity": 0,
+        "radius": 0,
+        "terrain_behavior": 0,
+        "point_color": 0,
+        "raw": "1c0000900100002003004206000095feffff38d33a0001120016000100700000000000c80001000000000000000000000000000000000000000000000000000000000000000000000000000a000001000000"
+      }
+    ]
+  },
+  {
+    "seed": 305419896,
+    "before": {
+      "x": 102400,
+      "y": 204800,
+      "vx": 0,
+      "vy": 0,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 5,
+          "ammo": 4,
+          "clips": 7
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "after": {
+      "x": 74752,
+      "y": 339968,
+      "vx": 0,
+      "vy": 0,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "respawn": 200,
+      "weapons": [
+        {
+          "id": 5,
+          "ammo": 4,
+          "clips": 7
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "rng": 1866972598,
+    "sprites": [
+      {
+        "slot": 0,
+        "kind": 28,
+        "x": 102400,
+        "y": 204800,
+        "vx": -138,
+        "vy": 675,
+        "bitmap": "0x3ad338",
+        "mode": 1,
+        "width": 18,
+        "height": 22,
+        "period": 1,
+        "timer": 112,
+        "frame": 0,
+        "step": 0,
+        "frames": 200,
+        "gravity": 0,
+        "radius": 0,
+        "terrain_behavior": 0,
+        "point_color": 0,
+        "raw": "1c00009001000020030076ffffffa302000038d33a0001120016000100700000000000c80001000000000000000000000000000000000000000000000000000000000000000000000000000a000001000000"
+      }
+    ]
+  },
+  {
+    "seed": 4294967295,
+    "before": {
+      "x": 102400,
+      "y": 204800,
+      "vx": 0,
+      "vy": 0,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 5,
+          "ammo": 4,
+          "clips": 7
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "after": {
+      "x": 318464,
+      "y": 69632,
+      "vx": 0,
+      "vy": 0,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "respawn": 200,
+      "weapons": [
+        {
+          "id": 5,
+          "ammo": 4,
+          "clips": 7
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "rng": 288979989,
+    "sprites": [
+      {
+        "slot": 0,
+        "kind": 28,
+        "x": 102400,
+        "y": 204800,
+        "vx": 1080,
+        "vy": -675,
+        "bitmap": "0x3ad338",
+        "mode": 1,
+        "width": 18,
+        "height": 22,
+        "period": 1,
+        "timer": 112,
+        "frame": 0,
+        "step": 0,
+        "frames": 200,
+        "gravity": 0,
+        "radius": 0,
+        "terrain_behavior": 0,
+        "point_color": 0,
+        "raw": "1c000090010000200300380400005dfdffff38d33a0001120016000100700000000000c80001000000000000000000000000000000000000000000000000000000000000000000000000000a000001000000"
+      }
+    ]
+  }
+]

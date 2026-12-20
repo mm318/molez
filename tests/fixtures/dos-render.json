@@ -382,14 +382,14 @@
         {
           "health": 100,
           "ammo": 25,
-          "deaths": 3,
+          "score": 3,
           "reload": 0,
           "weapon": 13
         },
         {
           "health": 37.5,
           "ammo": 3,
-          "deaths": 11,
+          "score": 11,
           "reload": 0,
           "weapon": 1
         }
@@ -409,14 +409,14 @@
         {
           "health": 100,
           "ammo": 25,
-          "deaths": 3,
+          "score": 3,
           "reload": 123,
           "weapon": 13
         },
         {
           "health": 37.5,
           "ammo": 3,
-          "deaths": 11,
+          "score": 11,
           "reload": 0,
           "weapon": 1
         }

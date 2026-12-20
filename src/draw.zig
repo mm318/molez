@@ -110,7 +110,7 @@ pub const Frame = struct {
         if (sprite.width == 0 or sprite.height == 0) return;
         const width: usize = sprite.width;
         const height: usize = sprite.height;
-        const offset = @as(usize, frame) * width * height;
+        const offset = (@as(usize, frame) + sprite.bank) * width * height;
         const data = assets.entries[sprite.entry];
         if (offset + width * height > data.len) return;
         const left = x - @as(i32, @intCast(width / 2));
@@ -170,7 +170,6 @@ pub const Frame = struct {
 
     pub fn drawPlayer(self: *Frame, assets: *const art.Assets, p: sim.Player, index: usize) void {
         if (p.health <= 0) return;
-        if (p.rope) self.line(p.px(), p.py(), p.anchor_x, p.anchor_y, 29);
         const frame: usize = if (p.walking > 0 or p.reload > 0)
             (if (p.facing > 0) @as(usize, 20) else 0) + p.animation % 20
         else if (p.facing > 0)
@@ -183,6 +182,18 @@ pub const Frame = struct {
         const cy: i32 = @intFromFloat(@as(f32, @floatFromInt(p.py() - 2)) + direction[1] * 20);
         self.bitmap(assets.entries[10], cx, cy, 5, 5, true);
         if (p.reload > 0) self.textWithFont(assets, "R", p.px() - 2, p.py() - 3, 28, 16);
+    }
+    pub fn muzzle(self: *Frame, game: *sim.Game, p: sim.Player, rng: *sim.Rng) void {
+        if (p.health <= 0 or p.muzzle == 0) return;
+        const angle: f64 = if (p.facing > 0) 36.0 - @as(f64, @floatFromInt(p.aim)) / 3.9 else 35.0 + @as(f64, @floatFromInt(p.aim)) / 3.9;
+        const frame: u16 = @intCast(@mod(@as(i32, @intFromFloat(angle + 0.5)) - 3 + @as(i32, @intCast(rng.below(7))), 72));
+        const d = sim.Game.direction(p);
+        const x: i32 = @intFromFloat(@as(f64, @floatFromInt(p.px() - 7)) + @as(f64, d[0]) * 16.0);
+        const y: i32 = @intFromFloat(@as(f64, @floatFromInt(p.py() - 5)) + @as(f64, d[1]) * 16.0);
+        self.drawSprite(game.assets, .{ .kind = 0, .entry = 33, .width = 14, .height = 12, .blend = 2 }, frame, x + 7, y + 6);
+        const lx: i32 = @intFromFloat(@as(f64, @floatFromInt(p.px())) + @as(f64, d[0]) * 8.0);
+        const ly: i32 = @intFromFloat(@as(f64, @floatFromInt(p.py())) + @as(f64, d[1]) * 8.0);
+        self.light(game.assets, &game.world, rng, lx, ly, 17, 0);
     }
     pub fn drawHud(self: *Frame, game: *const sim.Game) void {
         const colors = [_]u8{ 113, 75, 139, 254 };
@@ -199,11 +210,14 @@ pub const Frame = struct {
             self.box(x + 20, if (p.reload > 0) 5 else 4, ammo, if (p.reload > 0) 2 else 3, 54);
             if (p.reload > 0) self.textWithFont(game.assets, "R E L O A D I N G . .", x + 40, 3, 24, 16);
             var buf: [16]u8 = undefined;
-            const score = std.fmt.bufPrint(&buf, "{d}", .{p.deaths}) catch unreachable;
+            const score = std.fmt.bufPrint(&buf, "{d}", .{p.kills}) catch unreachable;
             self.textWithFont(game.assets, score, x + 3, 0, colors[i], 17);
         }
     }
     pub fn cloud(self: *Frame, assets: *const art.Assets, world: *const sim.World, x: i32, y: i32, base_radius: i32, age: u16) void {
+        self.cloudWithGame(assets, world, x, y, base_radius, age, null);
+    }
+    pub fn cloudWithGame(self: *Frame, assets: *const art.Assets, world: *const sim.World, x: i32, y: i32, base_radius: i32, age: u16, game: ?*const sim.Game) void {
         if (age >= 30) return;
         // The DOS x87 evaluates the stored 1.4 in extended precision. Its
         // truncation falls below the integer boundary at ages 7, 14, 21, 28.
@@ -211,16 +225,18 @@ pub const Frame = struct {
         const radius = base_radius - shrink;
         if (radius < 3) return;
         const diameter = radius * 2;
-        const texture = assets.entries[35][@as(usize, age) * 10000 ..][0..10000];
+        const texture = assets.entries[35];
         const blend = assets.entries[24];
         var yy = @max(0, y - radius);
         while (yy < @min(H, y + radius)) : (yy += 1) {
-            const sy: usize = @intCast(@divTrunc((yy - y + radius) * 100, diameter));
+            const sy: usize = if (game) |g| g.legacyScale(diameter, yy - y + radius) else @intCast(@divTrunc((yy - y + radius) * 100, diameter));
             var xx = @max(0, x - radius);
             while (xx < @min(W, x + radius)) : (xx += 1) {
                 if (world.at(xx, yy) == 2) continue;
-                const sx: usize = @intCast(@divTrunc((xx - x + radius) * 100, diameter));
-                const color = texture[sy * 100 + sx];
+                const sx: usize = if (game) |g| g.legacyScale(diameter, xx - x + radius) else @intCast(@divTrunc((xx - x + radius) * 100, diameter));
+                const source = @as(usize, age) * 10000 + sy * 100 + sx;
+                if (source >= texture.len) continue;
+                const color = texture[source];
                 if (color == 0) continue;
                 const at: usize = @intCast(yy * W + xx);
                 self.indexed[at] = blend[@as(usize, color) * 256 + self.indexed[at]];
@@ -247,14 +263,17 @@ pub const Frame = struct {
         }
         if (game.phase == .playing or game.phase == .paused or game.phase == .results) {
             for (game.players, game.enabled, 0..) |p, enabled, i| {
-                if (enabled) self.drawPlayer(assets, p, i);
+                if (enabled) {
+                    self.drawPlayer(assets, p, i);
+                    self.muzzle(game, p, &lighting_rng);
+                }
             }
             for (game.entities) |entity| {
                 if (!entity.active) continue;
                 const x = entity.x >> 10;
                 const y = entity.y >> 10;
                 if (entity.visual) |sprite| {
-                    if (sprite.kind == 256) self.cloud(assets, &game.world, x, y, sprite.radius, entity.frame) else self.drawSprite(assets, sprite, entity.frame, x, y);
+                    if (sprite.kind == 256) self.cloudWithGame(assets, &game.world, x, y, sprite.radius, entity.frame, game) else self.drawSprite(assets, sprite, entity.frame, x, y);
                     if (sprite.light > 0) self.light(assets, &game.world, &lighting_rng, x, y, sprite.light, sprite.light_color);
                     continue;
                 }
@@ -316,7 +335,7 @@ pub const Frame = struct {
             .help => self.help(game),
             else => {},
         }
-        for (&self.rgba, self.indexed) |*out, index| out.* = assets.palette[index];
+        for (&self.rgba, self.indexed) |*out, index| out.* = @import("presentation.zig").rgba(assets.entries[0][@as(usize, index) * 3 ..][0..3], game.flash);
     }
     fn menu(self: *Frame, game: *const sim.Game) void {
         const a = game.assets;

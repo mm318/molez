@@ -23,6 +23,7 @@
         "assets",
         "tests",
         "web_assets",
+        "vendor",
         "README.md",
         "THIRD_PARTY_NOTICES.md",
     },

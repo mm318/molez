@@ -1,0 +1,3707 @@
+{
+  "rectangles": [
+    [
+      0,
+      250,
+      640,
+      5,
+      1
+    ],
+    [
+      0,
+      120,
+      640,
+      1,
+      2
+    ],
+    [
+      401,
+      220,
+      1,
+      30,
+      1
+    ]
+  ],
+  "cases": [
+    {
+      "name": "fall",
+      "strict": false,
+      "initial": {
+        "x": 327680,
+        "y": 204800,
+        "vx": 123,
+        "vy": 0,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 0,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 0
+      },
+      "steps": [
+        {
+          "x": 327803,
+          "y": 204820,
+          "vx": 123,
+          "vy": 20,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327926,
+          "y": 204860,
+          "vx": 123,
+          "vy": 40,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 328049,
+          "y": 204920,
+          "vx": 123,
+          "vy": 60,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 328172,
+          "y": 205000,
+          "vx": 123,
+          "vy": 80,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 328295,
+          "y": 205100,
+          "vx": 123,
+          "vy": 100,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 328418,
+          "y": 205220,
+          "vx": 123,
+          "vy": 120,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 328541,
+          "y": 205360,
+          "vx": 123,
+          "vy": 140,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 328664,
+          "y": 205520,
+          "vx": 123,
+          "vy": 160,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "rise",
+      "strict": false,
+      "initial": {
+        "x": 327681,
+        "y": 205823,
+        "vx": -13,
+        "vy": -800,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 0,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 0
+      },
+      "steps": [
+        {
+          "x": 327668,
+          "y": 205044,
+          "vx": -13,
+          "vy": -779,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327655,
+          "y": 204286,
+          "vx": -13,
+          "vy": -758,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327642,
+          "y": 203549,
+          "vx": -13,
+          "vy": -737,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327629,
+          "y": 202833,
+          "vx": -13,
+          "vy": -716,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327616,
+          "y": 202138,
+          "vx": -13,
+          "vy": -695,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327603,
+          "y": 201464,
+          "vx": -13,
+          "vy": -674,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327590,
+          "y": 200811,
+          "vx": -13,
+          "vy": -653,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327577,
+          "y": 200179,
+          "vx": -13,
+          "vy": -632,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "terminal",
+      "strict": false,
+      "initial": {
+        "x": 327680,
+        "y": 204800,
+        "vx": 1123,
+        "vy": 2047,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 0,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 0
+      },
+      "steps": [
+        {
+          "x": 328803,
+          "y": 206867,
+          "vx": 1123,
+          "vy": 2067,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 329926,
+          "y": 208934,
+          "vx": 1123,
+          "vy": 2067,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 331049,
+          "y": 211001,
+          "vx": 1123,
+          "vy": 2067,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 332172,
+          "y": 213068,
+          "vx": 1123,
+          "vy": 2067,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 333295,
+          "y": 215135,
+          "vx": 1123,
+          "vy": 2067,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 334418,
+          "y": 217202,
+          "vx": 1123,
+          "vy": 2067,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 335541,
+          "y": 219269,
+          "vx": 1123,
+          "vy": 2067,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 336664,
+          "y": 221336,
+          "vx": 1123,
+          "vy": 2067,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "ground-positive",
+      "strict": false,
+      "initial": {
+        "x": 327680,
+        "y": 244736,
+        "vx": 600,
+        "vy": 100,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 0,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 0
+      },
+      "steps": [
+        {
+          "x": 328215,
+          "y": 244736,
+          "vx": 535,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 328692,
+          "y": 244736,
+          "vx": 477,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 329117,
+          "y": 244736,
+          "vx": 425,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 329496,
+          "y": 244736,
+          "vx": 379,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 329834,
+          "y": 244736,
+          "vx": 338,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 330135,
+          "y": 244736,
+          "vx": 301,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 330403,
+          "y": 244736,
+          "vx": 268,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 330642,
+          "y": 244736,
+          "vx": 239,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "ground-negative",
+      "strict": false,
+      "initial": {
+        "x": 327680,
+        "y": 244736,
+        "vx": -600,
+        "vy": 100,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 0,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 0
+      },
+      "steps": [
+        {
+          "x": 327145,
+          "y": 244736,
+          "vx": -535,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 326668,
+          "y": 244736,
+          "vx": -477,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 326243,
+          "y": 244736,
+          "vx": -425,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 325864,
+          "y": 244736,
+          "vx": -379,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 325526,
+          "y": 244736,
+          "vx": -338,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 325225,
+          "y": 244736,
+          "vx": -301,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 324957,
+          "y": 244736,
+          "vx": -268,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 324718,
+          "y": 244736,
+          "vx": -239,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "ground-one",
+      "strict": false,
+      "initial": {
+        "x": 327680,
+        "y": 244736,
+        "vx": 1,
+        "vy": 0,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 0,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 0
+      },
+      "steps": [
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "ground-minus-one",
+      "strict": false,
+      "initial": {
+        "x": 327680,
+        "y": 244736,
+        "vx": -1,
+        "vy": 0,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 0,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 0
+      },
+      "steps": [
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "walking",
+      "strict": false,
+      "initial": {
+        "x": 327680,
+        "y": 244736,
+        "vx": 600,
+        "vy": 0,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 3,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 19,
+        "walking": 3
+      },
+      "steps": [
+        {
+          "x": 328280,
+          "y": 244736,
+          "vx": 600,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 3
+        },
+        {
+          "x": 328880,
+          "y": 244736,
+          "vx": 600,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 3
+        },
+        {
+          "x": 329480,
+          "y": 244736,
+          "vx": 600,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 2,
+          "grounded": 1,
+          "walking": 3
+        },
+        {
+          "x": 330080,
+          "y": 244736,
+          "vx": 600,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 3,
+          "grounded": 1,
+          "walking": 3
+        },
+        {
+          "x": 330680,
+          "y": 244736,
+          "vx": 600,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 4,
+          "grounded": 1,
+          "walking": 3
+        },
+        {
+          "x": 331280,
+          "y": 244736,
+          "vx": 600,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 5,
+          "grounded": 1,
+          "walking": 3
+        },
+        {
+          "x": 331880,
+          "y": 244736,
+          "vx": 600,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 6,
+          "grounded": 1,
+          "walking": 3
+        },
+        {
+          "x": 332480,
+          "y": 244736,
+          "vx": 600,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 7,
+          "grounded": 1,
+          "walking": 3
+        }
+      ]
+    },
+    {
+      "name": "ceiling",
+      "strict": false,
+      "initial": {
+        "x": 327680,
+        "y": 131072,
+        "vx": 601,
+        "vy": -800,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 0,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 0
+      },
+      "steps": [
+        {
+          "x": 327980,
+          "y": 131092,
+          "vx": 300,
+          "vy": 20,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 328130,
+          "y": 131132,
+          "vx": 150,
+          "vy": 40,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 328205,
+          "y": 131192,
+          "vx": 75,
+          "vy": 60,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 328242,
+          "y": 131272,
+          "vx": 37,
+          "vy": 80,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 328260,
+          "y": 131372,
+          "vx": 18,
+          "vy": 100,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 328269,
+          "y": 131492,
+          "vx": 9,
+          "vy": 120,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 328273,
+          "y": 131632,
+          "vx": 4,
+          "vy": 140,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 328275,
+          "y": 131792,
+          "vx": 2,
+          "vy": 160,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "ceiling-negative",
+      "strict": false,
+      "initial": {
+        "x": 327680,
+        "y": 131072,
+        "vx": -601,
+        "vy": -800,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 0,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 0
+      },
+      "steps": [
+        {
+          "x": 327380,
+          "y": 131092,
+          "vx": -300,
+          "vy": 20,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327230,
+          "y": 131132,
+          "vx": -150,
+          "vy": 40,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327155,
+          "y": 131192,
+          "vx": -75,
+          "vy": 60,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327118,
+          "y": 131272,
+          "vx": -37,
+          "vy": 80,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327100,
+          "y": 131372,
+          "vx": -18,
+          "vy": 100,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327091,
+          "y": 131492,
+          "vx": -9,
+          "vy": 120,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327087,
+          "y": 131632,
+          "vx": -4,
+          "vy": 140,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327085,
+          "y": 131792,
+          "vx": -2,
+          "vy": 160,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "wall-right",
+      "strict": false,
+      "initial": {
+        "x": 409600,
+        "y": 244736,
+        "vx": 600,
+        "vy": 0,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 3,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 3
+      },
+      "steps": [
+        {
+          "x": 409600,
+          "y": 244736,
+          "vx": 600,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 409600,
+          "y": 244736,
+          "vx": 535,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 409600,
+          "y": 244736,
+          "vx": 477,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 409600,
+          "y": 244736,
+          "vx": 425,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 409600,
+          "y": 244736,
+          "vx": 379,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 409600,
+          "y": 244736,
+          "vx": 338,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 409600,
+          "y": 244736,
+          "vx": 301,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 409600,
+          "y": 244736,
+          "vx": 268,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "wall-left",
+      "strict": false,
+      "initial": {
+        "x": 411648,
+        "y": 244736,
+        "vx": -600,
+        "vy": 0,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 3,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 3
+      },
+      "steps": [
+        {
+          "x": 411648,
+          "y": 244736,
+          "vx": -600,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 411648,
+          "y": 244736,
+          "vx": -535,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 411648,
+          "y": 244736,
+          "vx": -477,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 411648,
+          "y": 244736,
+          "vx": -425,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 411648,
+          "y": 244736,
+          "vx": -379,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 411648,
+          "y": 244736,
+          "vx": -338,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 411648,
+          "y": 244736,
+          "vx": -301,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 411648,
+          "y": 244736,
+          "vx": -268,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "step-up",
+      "strict": false,
+      "initial": {
+        "x": 327680,
+        "y": 245760,
+        "vx": 600,
+        "vy": 0,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 0,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 0
+      },
+      "steps": [
+        {
+          "x": 328215,
+          "y": 244736,
+          "vx": 535,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 328692,
+          "y": 244736,
+          "vx": 477,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 329117,
+          "y": 244736,
+          "vx": 425,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 329496,
+          "y": 244736,
+          "vx": 379,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 329834,
+          "y": 244736,
+          "vx": 338,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 330135,
+          "y": 244736,
+          "vx": 301,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 330403,
+          "y": 244736,
+          "vx": 268,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 330642,
+          "y": 244736,
+          "vx": 239,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "left-boundary",
+      "strict": false,
+      "initial": {
+        "x": 5120,
+        "y": 204800,
+        "vx": -600,
+        "vy": 0,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 0,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 0
+      },
+      "steps": [
+        {
+          "x": 6144,
+          "y": 204820,
+          "vx": -600,
+          "vy": 20,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 6144,
+          "y": 204860,
+          "vx": -600,
+          "vy": 40,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 6144,
+          "y": 204920,
+          "vx": -600,
+          "vy": 60,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 6144,
+          "y": 205000,
+          "vx": -600,
+          "vy": 80,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 6144,
+          "y": 205100,
+          "vx": -600,
+          "vy": 100,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 6144,
+          "y": 205220,
+          "vx": -600,
+          "vy": 120,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 6144,
+          "y": 205360,
+          "vx": -600,
+          "vy": 140,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 6144,
+          "y": 205520,
+          "vx": -600,
+          "vy": 160,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "right-boundary",
+      "strict": false,
+      "initial": {
+        "x": 650240,
+        "y": 204800,
+        "vx": 600,
+        "vy": 0,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 0,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 0
+      },
+      "steps": [
+        {
+          "x": 649216,
+          "y": 204820,
+          "vx": 600,
+          "vy": 20,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 649216,
+          "y": 204860,
+          "vx": 600,
+          "vy": 40,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 649216,
+          "y": 204920,
+          "vx": 600,
+          "vy": 60,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 649216,
+          "y": 205000,
+          "vx": 600,
+          "vy": 80,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 649216,
+          "y": 205100,
+          "vx": 600,
+          "vy": 100,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 649216,
+          "y": 205220,
+          "vx": 600,
+          "vy": 120,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 649216,
+          "y": 205360,
+          "vx": 600,
+          "vy": 140,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 649216,
+          "y": 205520,
+          "vx": 600,
+          "vy": 160,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "top-boundary",
+      "strict": false,
+      "initial": {
+        "x": 327680,
+        "y": 8192,
+        "vx": 0,
+        "vy": -800,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 0,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 0
+      },
+      "steps": [
+        {
+          "x": 327680,
+          "y": 9216,
+          "vx": 0,
+          "vy": -779,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 9216,
+          "vx": 0,
+          "vy": -758,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 9216,
+          "vx": 0,
+          "vy": -737,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 9216,
+          "vx": 0,
+          "vy": -716,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 9216,
+          "vx": 0,
+          "vy": -695,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 9216,
+          "vx": 0,
+          "vy": -674,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 9216,
+          "vx": 0,
+          "vy": -653,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 9216,
+          "vx": 0,
+          "vy": -632,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "fall",
+      "strict": true,
+      "initial": {
+        "x": 327680,
+        "y": 204800,
+        "vx": 123,
+        "vy": 0,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 0,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 0
+      },
+      "steps": [
+        {
+          "x": 327803,
+          "y": 204820,
+          "vx": 123,
+          "vy": 20,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327926,
+          "y": 204860,
+          "vx": 123,
+          "vy": 40,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 328049,
+          "y": 204920,
+          "vx": 123,
+          "vy": 60,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 328172,
+          "y": 205000,
+          "vx": 123,
+          "vy": 80,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 328295,
+          "y": 205100,
+          "vx": 123,
+          "vy": 100,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 328418,
+          "y": 205220,
+          "vx": 123,
+          "vy": 120,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 328541,
+          "y": 205360,
+          "vx": 123,
+          "vy": 140,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 328664,
+          "y": 205520,
+          "vx": 123,
+          "vy": 160,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "rise",
+      "strict": true,
+      "initial": {
+        "x": 327681,
+        "y": 205823,
+        "vx": -13,
+        "vy": -800,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 0,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 0
+      },
+      "steps": [
+        {
+          "x": 327668,
+          "y": 205044,
+          "vx": -13,
+          "vy": -779,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327655,
+          "y": 204286,
+          "vx": -13,
+          "vy": -758,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327642,
+          "y": 203549,
+          "vx": -13,
+          "vy": -737,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327629,
+          "y": 202833,
+          "vx": -13,
+          "vy": -716,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327616,
+          "y": 202138,
+          "vx": -13,
+          "vy": -695,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327603,
+          "y": 201464,
+          "vx": -13,
+          "vy": -674,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327590,
+          "y": 200811,
+          "vx": -13,
+          "vy": -653,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327577,
+          "y": 200179,
+          "vx": -13,
+          "vy": -632,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "terminal",
+      "strict": true,
+      "initial": {
+        "x": 327680,
+        "y": 204800,
+        "vx": 1123,
+        "vy": 2047,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 0,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 0
+      },
+      "steps": [
+        {
+          "x": 328803,
+          "y": 206867,
+          "vx": 1123,
+          "vy": 2067,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 329926,
+          "y": 208934,
+          "vx": 1123,
+          "vy": 2067,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 331049,
+          "y": 211001,
+          "vx": 1123,
+          "vy": 2067,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 332172,
+          "y": 213068,
+          "vx": 1123,
+          "vy": 2067,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 333295,
+          "y": 215135,
+          "vx": 1123,
+          "vy": 2067,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 334418,
+          "y": 217202,
+          "vx": 1123,
+          "vy": 2067,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 335541,
+          "y": 219269,
+          "vx": 1123,
+          "vy": 2067,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 336664,
+          "y": 221336,
+          "vx": 1123,
+          "vy": 2067,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "ground-positive",
+      "strict": true,
+      "initial": {
+        "x": 327680,
+        "y": 244736,
+        "vx": 600,
+        "vy": 100,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 0,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 0
+      },
+      "steps": [
+        {
+          "x": 328215,
+          "y": 244736,
+          "vx": 535,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 328692,
+          "y": 244736,
+          "vx": 477,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 329117,
+          "y": 244736,
+          "vx": 425,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 329496,
+          "y": 244736,
+          "vx": 379,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 329834,
+          "y": 244736,
+          "vx": 338,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 330135,
+          "y": 244736,
+          "vx": 301,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 330403,
+          "y": 244736,
+          "vx": 268,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 330642,
+          "y": 244736,
+          "vx": 239,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "ground-negative",
+      "strict": true,
+      "initial": {
+        "x": 327680,
+        "y": 244736,
+        "vx": -600,
+        "vy": 100,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 0,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 0
+      },
+      "steps": [
+        {
+          "x": 327145,
+          "y": 244736,
+          "vx": -535,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 326668,
+          "y": 244736,
+          "vx": -477,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 326243,
+          "y": 244736,
+          "vx": -425,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 325864,
+          "y": 244736,
+          "vx": -379,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 325526,
+          "y": 244736,
+          "vx": -338,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 325225,
+          "y": 244736,
+          "vx": -301,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 324957,
+          "y": 244736,
+          "vx": -268,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 324718,
+          "y": 244736,
+          "vx": -239,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "ground-one",
+      "strict": true,
+      "initial": {
+        "x": 327680,
+        "y": 244736,
+        "vx": 1,
+        "vy": 0,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 0,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 0
+      },
+      "steps": [
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "ground-minus-one",
+      "strict": true,
+      "initial": {
+        "x": 327680,
+        "y": 244736,
+        "vx": -1,
+        "vy": 0,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 0,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 0
+      },
+      "steps": [
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 244736,
+          "vx": 0,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "walking",
+      "strict": true,
+      "initial": {
+        "x": 327680,
+        "y": 244736,
+        "vx": 600,
+        "vy": 0,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 3,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 19,
+        "walking": 3
+      },
+      "steps": [
+        {
+          "x": 328280,
+          "y": 244736,
+          "vx": 600,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 3
+        },
+        {
+          "x": 328880,
+          "y": 244736,
+          "vx": 600,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 3
+        },
+        {
+          "x": 329480,
+          "y": 244736,
+          "vx": 600,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 2,
+          "grounded": 1,
+          "walking": 3
+        },
+        {
+          "x": 330080,
+          "y": 244736,
+          "vx": 600,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 3,
+          "grounded": 1,
+          "walking": 3
+        },
+        {
+          "x": 330680,
+          "y": 244736,
+          "vx": 600,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 4,
+          "grounded": 1,
+          "walking": 3
+        },
+        {
+          "x": 331280,
+          "y": 244736,
+          "vx": 600,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 5,
+          "grounded": 1,
+          "walking": 3
+        },
+        {
+          "x": 331880,
+          "y": 244736,
+          "vx": 600,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 6,
+          "grounded": 1,
+          "walking": 3
+        },
+        {
+          "x": 332480,
+          "y": 244736,
+          "vx": 600,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 7,
+          "grounded": 1,
+          "walking": 3
+        }
+      ]
+    },
+    {
+      "name": "ceiling",
+      "strict": true,
+      "initial": {
+        "x": 327680,
+        "y": 131072,
+        "vx": 601,
+        "vy": -800,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 0,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 0
+      },
+      "steps": [
+        {
+          "x": 327980,
+          "y": 131092,
+          "vx": 300,
+          "vy": 20,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 328130,
+          "y": 131132,
+          "vx": 150,
+          "vy": 40,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 328205,
+          "y": 131192,
+          "vx": 75,
+          "vy": 60,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 328242,
+          "y": 131272,
+          "vx": 37,
+          "vy": 80,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 328260,
+          "y": 131372,
+          "vx": 18,
+          "vy": 100,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 328269,
+          "y": 131492,
+          "vx": 9,
+          "vy": 120,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 328273,
+          "y": 131632,
+          "vx": 4,
+          "vy": 140,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 328275,
+          "y": 131792,
+          "vx": 2,
+          "vy": 160,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "ceiling-negative",
+      "strict": true,
+      "initial": {
+        "x": 327680,
+        "y": 131072,
+        "vx": -601,
+        "vy": -800,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 0,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 0
+      },
+      "steps": [
+        {
+          "x": 327380,
+          "y": 131092,
+          "vx": -300,
+          "vy": 20,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327230,
+          "y": 131132,
+          "vx": -150,
+          "vy": 40,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327155,
+          "y": 131192,
+          "vx": -75,
+          "vy": 60,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327118,
+          "y": 131272,
+          "vx": -37,
+          "vy": 80,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327100,
+          "y": 131372,
+          "vx": -18,
+          "vy": 100,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327091,
+          "y": 131492,
+          "vx": -9,
+          "vy": 120,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327087,
+          "y": 131632,
+          "vx": -4,
+          "vy": 140,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327085,
+          "y": 131792,
+          "vx": -2,
+          "vy": 160,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "wall-right",
+      "strict": true,
+      "initial": {
+        "x": 409600,
+        "y": 244736,
+        "vx": 600,
+        "vy": 0,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 3,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 3
+      },
+      "steps": [
+        {
+          "x": 409600,
+          "y": 244736,
+          "vx": 600,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 409600,
+          "y": 244736,
+          "vx": 535,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 409600,
+          "y": 244736,
+          "vx": 477,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 409600,
+          "y": 244736,
+          "vx": 425,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 409600,
+          "y": 244736,
+          "vx": 379,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 409600,
+          "y": 244736,
+          "vx": 338,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 409600,
+          "y": 244736,
+          "vx": 301,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 409600,
+          "y": 244736,
+          "vx": 268,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "wall-left",
+      "strict": true,
+      "initial": {
+        "x": 411648,
+        "y": 244736,
+        "vx": -600,
+        "vy": 0,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 3,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 3
+      },
+      "steps": [
+        {
+          "x": 411648,
+          "y": 244736,
+          "vx": -600,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 411648,
+          "y": 244736,
+          "vx": -535,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 411648,
+          "y": 244736,
+          "vx": -477,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 411648,
+          "y": 244736,
+          "vx": -425,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 411648,
+          "y": 244736,
+          "vx": -379,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 411648,
+          "y": 244736,
+          "vx": -338,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 411648,
+          "y": 244736,
+          "vx": -301,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 411648,
+          "y": 244736,
+          "vx": -268,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 1,
+          "grounded": 1,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "step-up",
+      "strict": true,
+      "initial": {
+        "x": 327680,
+        "y": 245760,
+        "vx": 600,
+        "vy": 0,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 0,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 0
+      },
+      "steps": [
+        {
+          "x": 328215,
+          "y": 244736,
+          "vx": 535,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 328692,
+          "y": 244736,
+          "vx": 477,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 329117,
+          "y": 244736,
+          "vx": 425,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 329496,
+          "y": 244736,
+          "vx": 379,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 329834,
+          "y": 244736,
+          "vx": 338,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 330135,
+          "y": 244736,
+          "vx": 301,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 330403,
+          "y": 244736,
+          "vx": 268,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        },
+        {
+          "x": 330642,
+          "y": 244736,
+          "vx": 239,
+          "vy": 0,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 1,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "left-boundary",
+      "strict": true,
+      "initial": {
+        "x": 5120,
+        "y": 204800,
+        "vx": -600,
+        "vy": 0,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 0,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 0
+      },
+      "steps": [
+        {
+          "x": 6144,
+          "y": 204820,
+          "vx": -600,
+          "vy": 20,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 6144,
+          "y": 204860,
+          "vx": -600,
+          "vy": 40,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 6144,
+          "y": 204920,
+          "vx": -600,
+          "vy": 60,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 6144,
+          "y": 205000,
+          "vx": -600,
+          "vy": 80,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 6144,
+          "y": 205100,
+          "vx": -600,
+          "vy": 100,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 6144,
+          "y": 205220,
+          "vx": -600,
+          "vy": 120,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 6144,
+          "y": 205360,
+          "vx": -600,
+          "vy": 140,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 6144,
+          "y": 205520,
+          "vx": -600,
+          "vy": 160,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "right-boundary",
+      "strict": true,
+      "initial": {
+        "x": 650240,
+        "y": 204800,
+        "vx": 600,
+        "vy": 0,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 0,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 0
+      },
+      "steps": [
+        {
+          "x": 649216,
+          "y": 204820,
+          "vx": 600,
+          "vy": 20,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 649216,
+          "y": 204860,
+          "vx": 600,
+          "vy": 40,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 649216,
+          "y": 204920,
+          "vx": 600,
+          "vy": 60,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 649216,
+          "y": 205000,
+          "vx": 600,
+          "vy": 80,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 649216,
+          "y": 205100,
+          "vx": 600,
+          "vy": 100,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 649216,
+          "y": 205220,
+          "vx": 600,
+          "vy": 120,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 649216,
+          "y": 205360,
+          "vx": 600,
+          "vy": 140,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 649216,
+          "y": 205520,
+          "vx": 600,
+          "vy": 160,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        }
+      ]
+    },
+    {
+      "name": "top-boundary",
+      "strict": true,
+      "initial": {
+        "x": 327680,
+        "y": 8192,
+        "vx": 0,
+        "vy": -800,
+        "health": 100.0,
+        "aim": 67,
+        "facing": 1,
+        "slot": 0,
+        "moving": 0,
+        "cooldown": 0,
+        "respawn": 0,
+        "weapons": [
+          {
+            "id": 0,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          },
+          {
+            "id": 2,
+            "ammo": 1
+          }
+        ],
+        "frame": 0,
+        "walking": 0
+      },
+      "steps": [
+        {
+          "x": 327680,
+          "y": 9216,
+          "vx": 0,
+          "vy": -779,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 9216,
+          "vx": 0,
+          "vy": -758,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 9216,
+          "vx": 0,
+          "vy": -737,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 9216,
+          "vx": 0,
+          "vy": -716,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 9216,
+          "vx": 0,
+          "vy": -695,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 9216,
+          "vx": 0,
+          "vy": -674,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 9216,
+          "vx": 0,
+          "vy": -653,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        },
+        {
+          "x": 327680,
+          "y": 9216,
+          "vx": 0,
+          "vy": -632,
+          "health": 100.0,
+          "frame": 0,
+          "grounded": 0,
+          "walking": 0
+        }
+      ]
+    }
+  ]
+}

@@ -83,13 +83,13 @@
     "bytes": 71303,
     "sha256": "ffae4a6757d2ff74b06bdf909eae80eee2f862a343c0abf10f7734d46c539782"
   },
-  "INGAME1.WAV": {
-    "bytes": 4346728,
-    "sha256": "9cf6052020a8aff8cf41288a1fd61fc12198af01713618d19cae4da967e9bb32"
+  "INGAME1.MUS": {
+    "bytes": 287928,
+    "sha256": "97efcdd6e86755006ce8517962e6595b328790f55198c731840c5e9e7f8ef5cf"
   },
-  "INGAME2.WAV": {
-    "bytes": 4841302,
-    "sha256": "e0c41905f11846270b3561fc98076978ffcd6dbb9e5283ae63e2fd37b44a5376"
+  "INGAME2.MUS": {
+    "bytes": 345408,
+    "sha256": "8cc7c42fc37a4aa359d2f1ab9b883b07f2d1dddff7a5553e9615ca700df6d7c2"
   },
   "INTRO.SFX": {
     "bytes": 81764,
@@ -115,9 +115,9 @@
     "bytes": 182,
     "sha256": "77e420282681b96f7e58926069ac3fccd2caa71b638fafc251c85144184b1f19"
   },
-  "MENU.WAV": {
-    "bytes": 1017080,
-    "sha256": "afc27c0177b617f8d38591ef7583253a190ee2c04dd74337ae8198d7f5d7fc2c"
+  "MENU.MUS": {
+    "bytes": 184376,
+    "sha256": "755a04a7cf78d1d21e4b6f119dd9c754f187d7427fe06f84f5cef31669a9a97c"
   },
   "MISS_ACT.SFX": {
     "bytes": 15180,
@@ -148,8 +148,8 @@
     "sha256": "f070e4d246975cdf1a11d4655ecf76f373a495c03d8f673c013dc83b09dce009"
   },
   "README.md": {
-    "bytes": 842,
-    "sha256": "a6258224c14aa42d9ab5eb75276dddfc50ea724abb65dd8239f5bc7feb007b36"
+    "bytes": 850,
+    "sha256": "709a22e9df95e5a4dd45989e4bf77b18f8285ebba6cfd44273d80b67200291c3"
   },
   "RELOADED.SFX": {
     "bytes": 12963,
@@ -205,6 +205,6 @@
   },
   "data.zig": {
     "bytes": 1733,
-    "sha256": "4bbf67586c1242466f48c47b6d0cb4d222835ab85276579260ef17a7b7d2c22c"
+    "sha256": "8dcf203d33111b0f8fb827af3b97e389ea7a832deff819c8dcc0819ada509770"
   }
 }

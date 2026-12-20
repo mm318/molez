@@ -1,0 +1,236 @@
+[
+  {
+    "tick": 0,
+    "player": {
+      "x": 327680,
+      "y": 204800,
+      "vx": 0,
+      "vy": 0,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 50,
+      "reload": 400,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 5,
+          "ammo": 4,
+          "clips": 6
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    }
+  },
+  {
+    "tick": 1,
+    "player": {
+      "x": 327680,
+      "y": 204800,
+      "vx": 0,
+      "vy": 0,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 1,
+      "moving": 0,
+      "cooldown": 49,
+      "reload": 399,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 1,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 5,
+          "ammo": 4,
+          "clips": 6
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    }
+  },
+  {
+    "tick": 2,
+    "player": {
+      "x": 327680,
+      "y": 204800,
+      "vx": 0,
+      "vy": 0,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 1,
+      "moving": 0,
+      "cooldown": 48,
+      "reload": 398,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 1,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 5,
+          "ammo": 4,
+          "clips": 6
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    }
+  },
+  {
+    "tick": 50,
+    "player": {
+      "x": 327680,
+      "y": 204800,
+      "vx": 0,
+      "vy": 0,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 1,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 350,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 1,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 5,
+          "ammo": 4,
+          "clips": 6
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    }
+  },
+  {
+    "tick": 399,
+    "player": {
+      "x": 327680,
+      "y": 204800,
+      "vx": 0,
+      "vy": 0,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 1,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 1,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 1,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 5,
+          "ammo": 4,
+          "clips": 6
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    }
+  },
+  {
+    "tick": 400,
+    "player": {
+      "x": 327680,
+      "y": 204800,
+      "vx": 0,
+      "vy": 0,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 1,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 0,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 1,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 5,
+          "ammo": 4,
+          "clips": 6
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    }
+  }
+]

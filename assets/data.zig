@@ -52,7 +52,7 @@ pub const sounds = [_][]const u8{
     @embedFile("PLASMA.SFX"),
 };
 pub const music = [_][]const u8{
-    @embedFile("MENU.WAV"),
-    @embedFile("INGAME1.WAV"),
-    @embedFile("INGAME2.WAV"),
+    @embedFile("MENU.MUS"),
+    @embedFile("INGAME1.MUS"),
+    @embedFile("INGAME2.MUS"),
 };

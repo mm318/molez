@@ -11,6 +11,7 @@ pub fn build(b: *std.Build) void {
     const optimize = b.standardOptimizeOption(.{});
     const core_mod = b.createModule(.{ .root_source_file = b.path("src/lib.zig"), .target = target, .optimize = optimize });
     addAssets(b, core_mod);
+    addTracker(b, core_mod);
     const tests_mod = b.createModule(.{ .root_source_file = b.path("tests/tests.zig"), .target = target, .optimize = optimize });
     tests_mod.addImport("molez", core_mod);
     const tests = b.addTest(.{ .root_module = tests_mod });
@@ -33,6 +34,7 @@ pub fn build(b: *std.Build) void {
         .link_libc = true,
     });
     addAssets(b, app_mod);
+    addTracker(b, app_mod);
     const app_exe = b.addExecutable(.{
         .name = "molez",
         .root_module = app_mod,
@@ -84,6 +86,7 @@ fn buildWeb(b: *std.Build, emsdk: *std.Build.Dependency, target: std.Build.Resol
         .link_libc = true,
     });
     addAssets(b, app_mod);
+    addTracker(b, app_mod);
     const app_lib = b.addLibrary(.{
         .linkage = .static,
         .name = "molez",
@@ -203,4 +206,9 @@ fn sdkCommand(b: *std.Build, emsdk: *std.Build.Dependency) *std.Build.Step.Run {
     const run = b.addSystemCommand(&.{"bash"});
     run.addFileArg(emsdk.path("emsdk"));
     return run;
+}
+
+fn addTracker(_: *std.Build, module: *std.Build.Module) void {
+    module.link_libc = true;
+    module.addCSourceFiles(.{ .files = &.{ "vendor/judas/molez_audio.c", "vendor/judas/judastbl.c" }, .flags = &.{ "-std=c99", "-funsigned-char" } });
 }

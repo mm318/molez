@@ -1,8 +1,73 @@
+test "all DOS weapons preserve packed states and random order against terrain" {
+    try @import("runtime_parity.zig").weaponInteractions();
+}
+test "DOS immediate reload refill and global timer survive weapon switching" {
+    try @import("runtime_parity.zig").reloadBoundary();
+}
+test "DOS digging particles, contact damage and seeded match entry" {
+    try @import("runtime_parity.zig").diggingAndEntry();
+}
+test "DOS palette fades and muzzle flashes match every reference frame" {
+    try @import("runtime_parity.zig").presentation();
+}
+test "DOS complete control, entity, physics and timer tick ordering" {
+    try @import("runtime_parity.zig").ticks();
+}
+test "DOS death burst, dropped supplies and respawn share original random order" {
+    try @import("runtime_parity.zig").deaths();
+}
 const std = @import("std");
 const molez = @import("molez");
 const assets = molez.assets;
 const sim = molez.game;
 const draw = molez.draw;
+
+test "DOS seeded terrain, shadows and objects match all seven scenes" {
+    try @import("runtime_parity.zig").worlds();
+}
+
+test "DOS player gravity, collision, friction and rounding match step traces" {
+    try @import("runtime_parity.zig").movement();
+}
+
+test "DOS bouncing, seeker, hooks, blood and pickup interactions match state traces" {
+    try @import("runtime_parity.zig").entities();
+}
+
+test "DOS spawning and traveling ghost match seeded original states" {
+    try @import("runtime_parity.zig").spawns();
+}
+
+test "original tracker modules load and generate live music" {
+    defer molez.tracker.deinit();
+    for (assets.data.music) |music| {
+        try molez.tracker.load(music);
+        var samples: [4096]i16 = undefined;
+        var audible = false;
+        for (0..32) |_| {
+            molez.tracker.mix(&samples, true);
+            for (samples) |value| audible = audible or value != 0;
+        }
+        errdefer std.debug.print("Tracker state: {any}\n", .{molez.tracker.state()});
+        try std.testing.expect(audible);
+    }
+}
+
+test "live tracker sequences match original DOS channel states" {
+    try @import("runtime_parity.zig").music();
+}
+
+test "DOS explosion composition, material masks, impulses and random order" {
+    try @import("runtime_parity.zig").explosions();
+}
+
+test "live music and timed effects match original mixed PCM samples" {
+    try @import("runtime_parity.zig").pcm();
+}
+
+test "large DOS nuclear clouds preserve scaler quirks, lighting and clipping" {
+    try @import("runtime_parity.zig").largeClouds();
+}
 
 test "DOS renderer reference pixels: fonts, shade, HUD, aim, animation and clouds" {
     try @import("render_parity.zig").check();
@@ -40,6 +105,7 @@ test "recorded original grenade launcher transition and reload boundary" {
     defer std.testing.allocator.destroy(game);
     game.* = sim.Game.init(&a);
     game.startMatch();
+    for (0..201) |_| game.update(@splat(.{}));
     game.players[0].weapons[0] = .{ .id = 5, .ammo = 4, .clips = 7 };
     // DOSBox-X captures at 0x15848 / 0x158b6 recorded 4 -> 3, 0 -> 50.
     game.fire(0);
@@ -54,7 +120,8 @@ test "recorded original grenade launcher transition and reload boundary" {
     try std.testing.expectEqual(@as(u16, 6), game.players[0].weapons[0].clips);
     @memset(&game.entities, .{});
     for (0..399) |_| game.update(@splat(.{}));
-    try std.testing.expectEqual(@as(u16, 0), game.players[0].weapons[0].ammo);
+    try std.testing.expectEqual(@as(u16, 4), game.players[0].weapons[0].ammo);
+    try std.testing.expectEqual(@as(u16, 1), game.players[0].reload);
     game.update(@splat(.{}));
     try std.testing.expectEqual(@as(u16, 4), game.players[0].weapons[0].ammo);
 }
@@ -76,13 +143,14 @@ test "destruction preserves indestructible material and bounded entity pool" {
     try std.testing.expect(!game.spawn(.{ .active = true }));
 }
 
-test "switching retains reload, pause freezes physics, deaths determine results" {
+test "switching retains reload, pause freezes physics, scoring determines results" {
     var a = try assets.Assets.init(std.testing.allocator);
     defer a.deinit();
     const game = try std.testing.allocator.create(sim.Game);
     defer std.testing.allocator.destroy(game);
     game.* = sim.Game.init(&a);
     game.startMatch();
+    for (0..201) |_| game.update(@splat(.{}));
     const p = &game.players[0];
     p.weapons[0] = .{ .id = 5, .ammo = 0, .clips = 7 };
     game.beginReload(0);
@@ -90,8 +158,8 @@ test "switching retains reload, pause freezes physics, deaths determine results"
     inputs[0] = .{ .modifier = true, .right = true };
     game.update(inputs);
     try std.testing.expectEqual(@as(usize, 1), p.slot);
-    try std.testing.expectEqual(@as(u16, 399), p.weapons[0].reload_left);
-    try std.testing.expectEqual(@as(u16, 0), p.reload);
+    try std.testing.expectEqual(@as(u16, 4), p.weapons[0].ammo);
+    try std.testing.expectEqual(@as(u16, 399), p.reload);
     for (0..399) |_| game.update(@splat(.{}));
     try std.testing.expectEqual(@as(u16, 4), p.weapons[0].ammo);
     try std.testing.expectEqual(@as(u16, 6), p.weapons[0].clips);
@@ -105,6 +173,7 @@ test "switching retains reload, pause freezes physics, deaths determine results"
     game.back();
     game.lives = 1;
     game.hurt(1, 100, 0);
+    game.hurt(0, 100, 1);
     game.update(@splat(.{}));
     try std.testing.expectEqual(sim.Phase.results, game.phase);
     try std.testing.expectEqual(@as(usize, 0), game.winner);
@@ -127,8 +196,10 @@ test "all weapons, scenes and screens survive deterministic replay" {
             game.scene_index = scene;
             game.generate();
             game.startMatch();
+            for (0..201) |_| game.update(@splat(.{}));
             for (0..17) |id| {
                 game.startMatch();
+                for (0..201) |_| game.update(@splat(.{}));
                 for (&game.players) |*p| {
                     p.weapons[0] = .{ .id = @intCast(id), .ammo = a.weapons[id].ammo, .clips = a.weapons[id].clips };
                     p.slot = 0;
@@ -136,7 +207,7 @@ test "all weapons, scenes and screens survive deterministic replay" {
                     p.reload = 0;
                 }
                 game.fire(0);
-                try std.testing.expectEqual(a.weapons[id].ammo - 1, game.players[0].weapons[0].ammo);
+                try std.testing.expectEqual(if (a.weapons[id].ammo == 1) a.weapons[id].ammo else a.weapons[id].ammo - 1, game.players[0].weapons[0].ammo);
                 var spawned = false;
                 for (game.entities) |entity| if (entity.active and entity.weapon == id) {
                     spawned = true;

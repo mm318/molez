@@ -1,0 +1,86 @@
+[
+  {
+    "name": "MENU.MUS",
+    "offset": 0,
+    "frames": 4096,
+    "events": [
+      {
+        "chunk": 2,
+        "id": 6,
+        "x": 160,
+        "volume": 63,
+        "pitch": 1000
+      },
+      {
+        "chunk": 3,
+        "id": 0,
+        "x": 640,
+        "volume": 60,
+        "pitch": -1000
+      },
+      {
+        "chunk": 5,
+        "id": 5,
+        "x": 0,
+        "volume": 50,
+        "pitch": 0
+      }
+    ]
+  },
+  {
+    "name": "INGAME1.MUS",
+    "offset": 16384,
+    "frames": 4096,
+    "events": [
+      {
+        "chunk": 2,
+        "id": 6,
+        "x": 160,
+        "volume": 63,
+        "pitch": 1000
+      },
+      {
+        "chunk": 3,
+        "id": 0,
+        "x": 640,
+        "volume": 60,
+        "pitch": -1000
+      },
+      {
+        "chunk": 5,
+        "id": 5,
+        "x": 0,
+        "volume": 50,
+        "pitch": 0
+      }
+    ]
+  },
+  {
+    "name": "INGAME2.MUS",
+    "offset": 32768,
+    "frames": 4096,
+    "events": [
+      {
+        "chunk": 2,
+        "id": 6,
+        "x": 160,
+        "volume": 63,
+        "pitch": 1000
+      },
+      {
+        "chunk": 3,
+        "id": 0,
+        "x": 640,
+        "volume": 60,
+        "pitch": -1000
+      },
+      {
+        "chunk": 5,
+        "id": 5,
+        "x": 0,
+        "volume": 50,
+        "pitch": 0
+      }
+    ]
+  }
+]

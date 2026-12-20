@@ -19,7 +19,7 @@ pub const Input = struct {
     modifier: bool = false,
     dig: bool = false,
 };
-pub const Sound = struct { id: usize, x: i32, volume: f32 = 0.6 };
+pub const Sound = struct { id: usize, x: i32, volume: u8 = 63, pitch: i32 = 0 };
 pub const Rng = struct {
     state: u32,
     pub fn next(self: *Rng) u32 {
@@ -83,37 +83,82 @@ pub const World = struct {
         return count;
     }
     fn stamp(self: *World, bytes: []const u8, x: i32, y: i32, material: u8) void {
+        self.stampRect(bytes, x, y, material, 70);
+    }
+    fn stampRect(self: *World, bytes: []const u8, x: i32, y: i32, material: u8, width: usize) void {
         for (bytes, 0..) |pixel, i| {
             if (pixel == 0) continue;
-            const xx = x + @as(i32, @intCast(i % 70));
-            const yy = y + @as(i32, @intCast(i / 70));
-            if (xx < 2 or xx >= W - 2 or yy < 2 or yy >= H - 2) continue;
+            const xx = x + @as(i32, @intCast(i % width));
+            const yy = y + @as(i32, @intCast(i / width));
+            if (xx < 0 or xx >= W or yy < 0 or yy >= H) continue;
             const index: usize = @intCast(yy * W + xx);
             self.foreground[index] = pixel;
             if (self.material[index] != 2) self.material[index] = material;
         }
     }
-    pub fn generate(self: *World, scene: art.Scene, rng: *Rng) void {
-        var tiles: [20]usize = undefined;
-        for (&tiles) |*tile| tile.* = rng.below(@intCast(scene.soils));
+    fn shadow(self: *World, assets: *const art.Assets, bytes: []const u8, x: i32, y: i32) void {
+        const palette = assets.entries[15];
+        for (bytes, 0..) |pixel, i| {
+            if (pixel == 0) continue;
+            const xx = x + @as(i32, @intCast(i % 70));
+            const yy = y + @as(i32, @intCast(i / 70));
+            if (xx < 0 or xx >= W or yy < 0 or yy >= H) continue;
+            const index: usize = @intCast(yy * W + xx);
+            if (self.material[index] != 0) self.foreground[index] = palette[@as(usize, self.foreground[index]) * 32 + 5];
+        }
+    }
+    pub fn generate(self: *World, assets: *const art.Assets, scene: art.Scene, rng: *Rng) void {
+        const tile = scene.soil(rng.below(@intCast(scene.soils)));
         for (&self.material, &self.foreground, &self.background, 0..) |*m, *fg, *bg, i| {
             const x = i % W;
             const y = i / W;
-            const tile = scene.soil(tiles[(y / 128) * 5 + x / 128]);
             fg.* = tile[(y % 128) * 128 + x % 128];
             bg.* = scene.background()[(y % 128) * 128 + x % 128];
-            m.* = if (x < 2 or x >= W - 2 or y < 2 or y >= H - 2) 2 else 1;
+            m.* = if (x < 2 or x >= W - 2 or y < 2 or y >= H - 3) 2 else 1;
         }
-        var caves: usize = 0;
-        while (caves < 26) : (caves += 1) {
-            _ = self.carve(rng.range(20, W - 20), rng.range(20, H - 20), rng.range(9, 37));
+        const cavities = rng.below(10) + 10;
+        for (0..cavities) |_| {
+            const radius: u8 = @intCast(rng.below(28) + 12);
+            var y: i32 = @intCast(rng.below(360) + 20);
+            var x: i32 = @intCast(rng.below(600) + 20);
+            const n = rng.below(15) + 1;
+            const count = if (n > 10) 1 else n;
+            const dx = 10 - @as(i32, @intCast(rng.below(20)));
+            const dy = 10 - @as(i32, @intCast(rng.below(20)));
+            for (0..count) |_| {
+                _ = self.carveMask(assets, x, y, radius, @intCast(rng.below(6)));
+                x += dx;
+                y += dy;
+            }
         }
-        for (0..scene.objects * 2) |_| self.stamp(scene.object(rng.below(@intCast(scene.objects)), false), rng.range(2, W - 72), rng.range(2, H - 52), 1);
-        for (0..scene.blocks * 2) |_| self.stamp(scene.object(rng.below(@intCast(scene.blocks)), true), rng.range(2, W - 72), rng.range(2, H - 52), 2);
+        const spacing: i32 = @intCast(rng.below(100));
+        const stride = spacing + 90;
+        const jitter = spacing + 30;
+        var y: i32 = @intCast(rng.below(50));
+        var x: i32 = @intCast(rng.below(70));
+        var points: [190][2]i32 = undefined;
+        var count: usize = 0;
+        while (true) {
+            points[count] = .{ x - @divTrunc(jitter, 2) + @as(i32, @intCast(rng.below(@intCast(jitter)))), y - @divTrunc(jitter, 2) + @as(i32, @intCast(rng.below(@intCast(jitter)))) };
+            count += 1;
+            if (count == points.len) break;
+            x += stride;
+            if (x > W) {
+                x = @intCast(rng.below(70));
+                y += stride;
+                if (y > H) break;
+            }
+        }
+        for (points[0..count]) |point| {
+            const block = rng.below(3) != 0;
+            const bytes = scene.object(rng.below(@intCast(if (block) scene.blocks else scene.objects)), block);
+            self.shadow(assets, bytes, point[0] - 30, point[1] - 20);
+            self.stamp(bytes, point[0] - 35, point[1] - 25, if (block) 2 else 1);
+        }
     }
 };
 
-pub const Loadout = struct { id: u8, ammo: u16, clips: u16, reload_left: u16 = 0 };
+pub const Loadout = struct { id: u8, ammo: u16, clips: u16 };
 pub const Player = struct {
     x: i32 = 0,
     y: i32 = 0,
@@ -132,10 +177,8 @@ pub const Player = struct {
     animation: u32 = 0,
     walking: u8 = 0,
     grounded: bool = false,
+    muzzle: u8 = 0,
     ready: bool = false,
-    rope: bool = false,
-    anchor_x: i32 = 0,
-    anchor_y: i32 = 0,
 
     pub fn px(self: Player) i32 {
         return self.x >> 10;
@@ -149,6 +192,9 @@ pub const Style = enum { shot, blood, debris, spark, smoke, fire, gas, blast, pi
 pub const Entity = struct {
     visual: ?sprites.Sprite = null,
     frame: u16 = 0,
+    frame_clock: u16 = 0,
+    legacy_bounds: ?u32 = null,
+    emit_clock: u32 = 0,
     active: bool = false,
     style: Style = .shot,
     weapon: u8 = 0,
@@ -165,6 +211,54 @@ pub const Entity = struct {
     gravity: i32 = 0,
     bounce: bool = false,
     drag: bool = false,
+    pub fn originalBytes(self: Entity, assets: *const art.Assets) [82]u8 {
+        var bytes: [82]u8 = @splat(0);
+        const visual = self.visual orelse return bytes;
+        const bounds: u32 = self.legacy_bounds orelse if (visual.light != 0) visual.light else @max(visual.width, visual.height) / 2;
+        std.mem.writeInt(u32, bytes[0..4], bounds, .little);
+        std.mem.writeInt(u16, bytes[4..6], if (self.active) visual.kind else 0, .little);
+        std.mem.writeInt(i32, bytes[6..10], self.x, .little);
+        std.mem.writeInt(i32, bytes[10..14], self.y, .little);
+        std.mem.writeInt(i32, bytes[14..18], self.vx, .little);
+        std.mem.writeInt(i32, bytes[18..22], self.vy, .little);
+        if (visual.entry != 0) {
+            const relative = @intFromPtr(assets.entries[visual.entry].ptr) - @intFromPtr(assets.archive.ptr);
+            const pointer: u32 = @intCast(0x3ad038 + relative + @as(usize, visual.bank) * visual.width * visual.height);
+            std.mem.writeInt(u32, bytes[22..26], pointer, .little);
+        }
+        bytes[26] = visual.blend;
+        std.mem.writeInt(u16, bytes[27..29], visual.width, .little);
+        std.mem.writeInt(u16, bytes[29..31], visual.height, .little);
+        std.mem.writeInt(u16, bytes[31..33], visual.period, .little);
+        std.mem.writeInt(u16, bytes[33..35], visual.frames, .little);
+        std.mem.writeInt(u16, bytes[35..37], self.frame, .little);
+        std.mem.writeInt(u16, bytes[37..39], self.frame_clock, .little);
+        std.mem.writeInt(u16, bytes[39..41], self.life, .little);
+        std.mem.writeInt(u16, bytes[41..43], visual.death, .little);
+        std.mem.writeInt(i32, bytes[43..47], self.gravity, .little);
+        std.mem.writeInt(u32, bytes[47..51], visual.damage, .little);
+        bytes[51] = visual.radius;
+        bytes[52] = visual.impact_sound;
+        bytes[53] = @bitCast(visual.contact_y);
+        bytes[54] = visual.terrain;
+        bytes[55] = visual.contact;
+        bytes[56] = visual.emit;
+        bytes[57] = visual.bounce;
+        bytes[58] = visual.bounce_sound;
+        std.mem.writeInt(u32, bytes[59..63], self.emit_clock, .little);
+        std.mem.writeInt(u32, bytes[63..67], visual.emit_period, .little);
+        std.mem.writeInt(u32, bytes[67..71], visual.emit_jitter, .little);
+        bytes[71] = visual.burst_count;
+        bytes[72] = visual.burst_kind;
+        bytes[73] = visual.extra;
+        bytes[74] = visual.drag;
+        bytes[75] = visual.light;
+        bytes[76] = visual.light_color;
+        std.mem.writeInt(u16, bytes[77..79], visual.point, .little);
+        std.mem.writeInt(u16, bytes[79..81], visual.special, .little);
+        bytes[81] = @intCast(self.owner);
+        return bytes;
+    }
 };
 
 pub const WeaponSpec = struct {
@@ -205,12 +299,15 @@ pub const Game = struct {
     entities: [pool_size]Entity = @splat(.{}),
     rng: Rng = .{ .state = 0x4d4f4c45 },
     tick: u32 = 0,
+    flash: u32 = 0,
     previous: [4]Input = @splat(.{}),
     sounds: [64]Sound = undefined,
     sound_count: usize = 0,
     menu_index: usize = 0,
     lives: u16 = 12,
     music: bool = true,
+    music_track: u8 = 1,
+    strict_collision: bool = true,
     unlimited_clips: bool = false,
     winner: usize = 0,
     requested_quit: bool = false,
@@ -223,14 +320,17 @@ pub const Game = struct {
         return self;
     }
     pub fn sound(self: *Game, id: usize, x: i32) void {
+        self.soundWith(id, x, 63, 0);
+    }
+    pub fn soundWith(self: *Game, id: usize, x: i32, volume: u8, pitch: i32) void {
         if (self.sound_count < self.sounds.len) {
-            self.sounds[self.sound_count] = .{ .id = id, .x = x };
+            self.sounds[self.sound_count] = .{ .id = id, .x = x, .volume = volume, .pitch = pitch };
             self.sound_count += 1;
         }
     }
     pub fn generate(self: *Game) void {
-        self.world.generate(self.assets.scenes[self.scene_index], &self.rng);
-        @memset(&self.entities, .{});
+        self.world.generate(self.assets, self.assets.scenes[self.scene_index], &self.rng);
+        for (&self.entities) |*entity| entity.active = false;
     }
     fn resetLoadouts(self: *Game) void {
         for (&self.players) |*p| {
@@ -250,51 +350,84 @@ pub const Game = struct {
     pub fn startMatch(self: *Game) void {
         self.phase = .playing;
         self.tick = 0;
-        @memset(&self.entities, .{});
-        for (&self.players, 0..) |*p, i| {
+        for (&self.entities) |*entity| entity.active = false;
+        self.flash = 0;
+        var count: usize = 0;
+        for (self.enabled, 0..) |enabled, i| if (enabled) {
+            count = i + 1;
+        };
+        for (self.players[0..count], 0..) |_, i| {
+            const p = &self.players[i];
             p.deaths = 0;
             p.kills = 0;
-            self.respawnPlayer(i);
+            p.aim = @intCast(self.rng.below(135));
+            p.vx = 0;
+            p.vy = 0;
+            p.x = @intCast((300 + self.rng.below(40)) * scale);
+            p.y = @intCast((180 + self.rng.below(40)) * scale);
+            p.facing = if (self.rng.below(2) == 0) -1 else 1;
+            p.health = 0;
+            p.cooldown = 0;
+            p.reload = 0;
+            p.muzzle = 0;
+            p.respawn = 200;
+            p.slot = 0;
+            if (self.enabled[i]) self.chooseSpawn(i);
         }
+        self.music_track = @intCast(1 + self.rng.below(2));
         self.previous = @splat(.{});
         self.sound(26, 320);
     }
+    pub fn chooseSpawn(self: *Game, index: usize) void {
+        const p = &self.players[index];
+        const old_x = p.x;
+        const old_y = p.y;
+        p.respawn = 200;
+        while (true) {
+            const x: i32 = @intCast(20 + self.rng.below(600));
+            const y: i32 = @intCast(20 + self.rng.below(360));
+            var blocked = false;
+            for (0..10) |offset| {
+                if (self.world.at(x, y - 5 + @as(i32, @intCast(offset))) == 2) {
+                    blocked = true;
+                    break;
+                }
+            }
+            if (blocked) continue;
+            p.x = x * scale;
+            p.y = y * scale;
+            _ = self.spawnKind(28, .{ .owner = index }, @divTrunc(p.x - old_x, 200), @divTrunc(p.y - old_y, 200), old_x >> 10, old_y >> 10, 0);
+            return;
+        }
+    }
     pub fn respawnPlayer(self: *Game, index: usize) void {
         const p = &self.players[index];
-        var x: i32 = 0;
-        var y: i32 = 0;
-        for (0..80) |_| {
-            x = self.rng.range(28, W - 28);
-            y = self.rng.range(30, H - 35);
-            if (self.world.at(x, y) != 2 and self.world.at(x - 10, y) != 2 and self.world.at(x + 10, y) != 2) break;
-        }
-        _ = self.world.carve(x, y, 17);
-        p.x = x * scale;
-        p.y = y * scale;
+        _ = self.world.carveMask(self.assets, p.px(), p.py(), 16, @intCast(self.rng.below(6)));
         p.vx = 0;
         p.vy = 0;
         p.health = 100;
-        p.rope = false;
         p.respawn = 0;
-        p.cooldown = 0;
         p.reload = 0;
-        p.walking = 0;
         for (&p.weapons) |*slot| {
             slot.ammo = self.assets.weapons[slot.id].ammo;
             slot.clips = self.assets.weapons[slot.id].clips;
-            slot.reload_left = 0;
         }
-        self.sound(10, x);
+        self.sound(10, p.px());
     }
     pub fn back(self: *Game) void {
-        self.phase = switch (self.phase) {
-            .title => .menu,
-            .menu => .title,
-            .selection, .results, .help => .menu,
-            .playing => .paused,
-            .paused => .playing,
-        };
-        self.previous = @splat(.{});
+        switch (self.phase) {
+            .title, .menu => self.requested_quit = true,
+            .playing => {
+                self.phase = .paused;
+                self.menu_index = 0;
+            },
+            .paused => self.phase = .playing,
+            .selection, .results, .help => {
+                self.phase = .menu;
+                self.menu_index = 0;
+            },
+        }
+        self.sound(15, 320);
     }
     pub fn navigate(self: *Game, delta: i32) void {
         if (self.phase == .menu or self.phase == .paused) {
@@ -372,105 +505,92 @@ pub const Game = struct {
             return;
         }
         if (self.phase != .playing) return;
+        for (self.players, self.enabled, 0..) |p, enabled, i| {
+            if (enabled and p.health <= 0 and p.respawn == 0 and p.kills < self.lives) self.respawnPlayer(i);
+        }
         for (&self.players, inputs, self.previous, self.enabled, 0..) |*p, input, prev, enabled, i| {
-            if (!enabled) continue;
-            if (p.cooldown > 0) p.cooldown -= 1;
+            if (!enabled or p.health <= 0) continue;
+            if (input.modifier) p.walking = 0;
+            if (input.up) p.aim = @max(0, p.aim - @as(i16, if (input.modifier) 1 else 2));
+            if (input.down) p.aim = @min(134, p.aim + @as(i16, if (input.modifier) 1 else 2));
             if (p.walking > 0) p.walking -= 1;
-            for (&p.weapons) |*slot| {
-                if (slot.reload_left > 0) {
-                    slot.reload_left -= 1;
-                    if (slot.reload_left == 0) {
-                        slot.ammo = self.assets.weapons[slot.id].ammo;
-                        self.sound(22, p.px());
-                    }
-                }
-            }
-            p.reload = p.weapons[p.slot].reload_left;
-            if (p.health <= 0) {
-                if (p.respawn > 0) p.respawn -= 1;
-                if (p.respawn == 0 and p.deaths < self.lives) self.respawnPlayer(i);
-                continue;
-            }
             if (input.modifier) {
-                if ((input.left and !prev.left) or (input.right and !prev.right)) {
-                    p.slot = (p.slot + @as(usize, if (input.right) 1 else 2)) % 3;
-                    p.reload = p.weapons[p.slot].reload_left;
-                }
-                if (input.jump and !prev.jump) self.toggleRope(i);
+                if (input.right and !prev.right) p.slot = (p.slot + 1) % 3;
+                if (input.left and !prev.left) p.slot = (p.slot + 2) % 3;
             } else {
-                if (input.up) p.aim = @max(0, p.aim - 2);
-                if (input.down) p.aim = @min(134, p.aim + 2);
                 if (input.right) {
-                    p.vx = @min(600, p.vx + 40);
+                    if (p.vx < 600) p.vx += 40;
                     p.facing = 1;
                     p.walking = 4;
                 }
                 if (input.left) {
-                    p.vx = @max(-600, p.vx - 40);
+                    if (p.vx > -600) p.vx -= 40;
                     p.facing = -1;
                     p.walking = 4;
                 }
-                if (input.jump and !prev.jump and p.grounded) {
-                    p.vy = -800;
-                    self.sound(16, p.px());
-                }
-                if (input.fire) self.fire(i);
             }
-            if (input.dig or (input.fire and input.modifier)) {
-                if (p.cooldown == 0) {
-                    _ = self.world.carve(p.px() + p.facing * 11, p.py() + 2, 11);
-                    p.cooldown = 15;
-                    self.sound(32, p.px());
-                }
+            if (input.jump and !prev.jump and !input.modifier and p.grounded) p.vy = -800;
+            if (input.jump and !prev.jump and input.modifier and p.reload == 0) self.toggleRope(i);
+            if (input.fire and !input.modifier) self.fire(i);
+            if ((input.dig or (input.fire and input.modifier)) and p.reload == 0) {
+                self.dig(i);
+                p.vx = p.facing * 350;
+                p.walking = 1;
             }
-            if (p.rope) {
-                p.vx += @divTrunc(p.anchor_x * scale - p.x, 130);
-                p.vy += @divTrunc(p.anchor_y * scale - p.y, 130);
-                p.vx = std.math.clamp(p.vx, -2100, 2100);
-                p.vy = std.math.clamp(p.vy, -2100, 2100);
-            }
-            self.movePlayer(i, input.left or input.right);
         }
         self.updateEntities();
-        var contestants: usize = 0;
+        for (&self.players, self.enabled, 0..) |*p, enabled, i| {
+            if (!enabled) continue;
+            p.respawn -|= 1;
+            p.muzzle -|= 1;
+            p.cooldown -|= 1;
+            if (p.health <= 0) continue;
+            if (p.reload > 0) {
+                p.reload -= 1;
+                if (p.reload == 0) self.sound(22, p.px());
+            }
+            self.movePlayer(i, false);
+        }
+        self.flash -|= 1;
         for (self.players, self.enabled, 0..) |p, enabled, i| {
-            if (enabled and p.deaths < self.lives) {
-                contestants += 1;
+            if (enabled and p.kills >= self.lives and p.health <= 0) {
                 self.winner = i;
+                self.phase = .results;
+                break;
             }
         }
-        if (contestants < 2 and std.mem.count(bool, &self.enabled, &.{true}) > 1) self.phase = .results;
     }
-    fn movePlayer(self: *Game, i: usize, moving: bool) void {
+    pub fn movePlayer(self: *Game, i: usize, _: bool) void {
         const p = &self.players[i];
         const x = p.px();
         const y = p.py();
-        p.grounded = self.world.at(x - 3, y + 11) != 0 or self.world.at(x + 3, y + 11) != 0;
-        if (p.grounded and p.vy > 0) p.vy = 0;
-        if (!p.grounded) p.vy = @min(2048, p.vy + 20);
-        if (!moving and p.grounded) p.vx = @intFromFloat(@as(f64, @floatFromInt(p.vx)) / 1.12);
-        if (p.vy < 0 and self.world.at(x, y - 8) != 0) {
-            p.vy = 0;
+        if (self.world.at(x, y - 8) != 0) {
+            if (p.vy < 0) p.vy = 0;
             p.vx = @divTrunc(p.vx, 2);
         }
-        const nx = (p.x + p.vx) >> 10;
-        const side = nx + @as(i32, if (p.vx < 0) -5 else 5);
-        var blocked = false;
-        var yy = y - 6;
-        while (yy < y + 9) : (yy += 1) if (self.world.at(side, yy) != 0) {
-            blocked = true;
-            break;
-        };
-        if (!blocked) p.x += p.vx else if (self.world.at(side, y - 1) == 0 and self.world.at(side, y + 6) == 0) {
-            p.y -= scale;
-            p.x += p.vx;
+        p.grounded = self.world.at(x, y + 11) != 0;
+        if (!p.grounded) {
+            if (p.vy < 2048) p.vy = @intFromFloat(@as(f64, @floatFromInt(p.vy)) + 20.48);
         } else {
-            p.vx = 0;
+            if (p.vy > 512) self.sound(14, x);
+            if (p.vy > 0) p.vy = 0;
         }
+        if (p.walking != 0) {
+            p.animation = (p.animation + 1) % 20;
+        } else if (p.grounded) p.vx = @intFromFloat(@as(f64, @floatFromInt(p.vx)) / 1.12);
+        if (self.world.at(x, y + 10) != 0 and self.world.at(x, y - 8) == 0) p.y -= scale;
+        const side = x + @as(i32, if (p.vx > 0) 1 else -1);
+        var blocked = false;
+        if (self.strict_collision) {
+            var yy = y - 7;
+            while (yy < y + 9) : (yy += 1) {
+                if (self.world.at(side, yy) != 0) blocked = true;
+            }
+        } else blocked = self.world.at(side, y + 8) != 0 or self.world.at(side, y - 7) != 0 or self.world.at(side, y) != 0;
+        if (!blocked) p.x += p.vx else p.walking = 0;
         p.y += p.vy;
         p.x = std.math.clamp(p.x, 6 * scale, 634 * scale);
         p.y = std.math.clamp(p.y, 9 * scale, 392 * scale);
-        if (p.walking > 0) p.animation = (p.animation + 1) % 20;
     }
     pub fn direction(p: Player) [2]f32 {
         const angle: usize = @intCast(@mod(270 + p.aim * p.facing, 360));
@@ -479,40 +599,24 @@ pub const Game = struct {
         const dy = std.mem.readInt(i16, art.data.angles[at + 2 ..][0..2], .little);
         return .{ @as(f32, @floatFromInt(dx)) / 1024.0, @as(f32, @floatFromInt(dy)) / 1024.0 };
     }
-    fn toggleRope(self: *Game, i: usize) void {
-        const p = &self.players[i];
-        if (p.rope) {
-            p.rope = false;
-            return;
-        }
-        const d = direction(p.*);
-        for (12..300) |distance| {
-            const f: f32 = @floatFromInt(distance);
-            const x = p.px() + @as(i32, @intFromFloat(d[0] * f));
-            const y = p.py() + @as(i32, @intFromFloat(d[1] * f));
-            if (self.world.at(x, y) != 0) {
-                p.rope = true;
-                p.anchor_x = x;
-                p.anchor_y = y;
-                self.sound(7, x);
-                break;
-            }
-        }
+    pub fn toggleRope(self: *Game, i: usize) void {
+        const p = self.players[i];
+        const d = direction(p);
+        const vx: i32 = @as(i32, @intFromFloat(d[0] * 1024)) * 3;
+        const vy: i32 = @as(i32, @intFromFloat(d[1] * 1024)) * 3;
+        _ = self.spawnKind(10, .{ .owner = i }, vx, vy, (p.x + vx * 3) >> 10, (p.y + vy * 3) >> 10, 0);
+        self.soundWith(9, p.px(), 63, 30);
     }
     pub fn fire(self: *Game, i: usize) void {
         const p = &self.players[i];
         if (p.cooldown != 0 or p.reload != 0 or p.health <= 0) return;
         const slot = &p.weapons[p.slot];
         const w = self.assets.weapons[slot.id];
-        if (slot.ammo == 0) {
-            self.beginReload(i);
-            return;
-        }
+        if (slot.ammo == 0) return;
         slot.ammo -= 1;
         p.walking = 0;
         p.cooldown = w.delay;
         const spec = specs[slot.id];
-        const sprite = sprites.weapons[slot.id];
         const dir = direction(p.*);
         const raw_dx: i32 = @intFromFloat(dir[0] * 1024);
         const raw_dy: i32 = @intFromFloat(dir[1] * 1024);
@@ -521,10 +625,21 @@ pub const Game = struct {
             const vy = self.velocitySpread(@divTrunc(raw_dy * spec.speed, 100), spec.spread_percent);
             const x = ((p.x + @divTrunc(vx * spec.muzzle_percent, 100)) >> 10) * scale;
             const y = ((p.y + @divTrunc(vy * spec.muzzle_percent, 100)) >> 10) * scale;
-            _ = self.spawn(.{ .active = true, .weapon = slot.id, .owner = i, .x = x, .y = y, .vx = vx, .vy = vy, .visual = sprite, .life = if (sprite.life == 0) 65535 else sprite.life, .damage = @as(f32, @floatFromInt(sprite.damage)) / 10.0, .radius = sprite.radius, .gravity = sprite.gravity, .bounce = sprite.bounce != 0 });
+            _ = self.spawnKind(@intCast(sprites.weapons[slot.id].kind), .{ .weapon = slot.id, .owner = i }, vx, vy, x >> 10, y >> 10, 0);
         }
         self.sound(spec.sound, p.px());
-        if (slot.ammo == 0) self.beginReload(i);
+        const shells = [_]i8{ -6, 1, 1, 0, 0, 1, 0, 0, 0, 1, 0, 1, 2, 0, 1, 0, 0 };
+        const attempts: usize = if (shells[slot.id] < 0) @intFromBool(self.rng.below(6) == 0) else @intCast(shells[slot.id]);
+        // DOS passes fixed coordinates to its pixel-based casing allocator.
+        // Allocation fails, but both jitter draws still happen.
+        for (0..attempts * 2) |_| _ = self.rng.next();
+        const recoil = [_]u16{ 480, 4000, 500, 0, 0, 0, 0, 0, 8000, 12000, 0, 0, 10000, 0, 0, 8000, 0 };
+        const magnitude: f128 = @as(f32, @as(f32, @floatFromInt(recoil[slot.id])) / 100.0);
+        p.vx = @intFromFloat(extended(@as(f128, @floatFromInt(p.vx)) - extended(extended(@as(f128, @floatFromInt(raw_dx)) * magnitude) / 100.0)));
+        p.vy = @intFromFloat(extended(@as(f128, @floatFromInt(p.vy)) - extended(extended(@as(f128, @floatFromInt(raw_dy)) * magnitude) / 100.0)));
+        const flashes = [_]u8{ 0, 0, 0, 0, 10, 0, 12, 0, 20, 0, 10, 0, 10, 4, 0, 0, 0 };
+        p.muzzle = flashes[slot.id];
+        if (slot.ammo == 0 and slot.clips > 0) self.beginReload(i);
     }
     fn velocitySpread(self: *Game, velocity: i32, percent: u16) i32 {
         const half = (@as(f32, @floatFromInt(percent)) / 100.0) * 1024.0;
@@ -534,8 +649,31 @@ pub const Game = struct {
         const random = self.rng.below(@intFromFloat(half * 2));
         return @intFromFloat(@as(f64, @floatFromInt(velocity)) + @as(f64, @floatFromInt(random)) - @as(f64, half));
     }
+    pub fn spawnKind(self: *Game, kind: u8, parent: Entity, vx: i32, vy: i32, x: i32, y: i32, parameter: u16) bool {
+        if (x < 0 or x >= W or y < 0 or y >= H) return false;
+        var available = false;
+        var points: usize = 0;
+        for (self.entities) |entity| {
+            if (!entity.active) available = true else if (entity.visual != null and entity.visual.?.point != 0) {
+                points += 1;
+            }
+        }
+        if (!available or ((kind == 5 or kind == 15 or kind == 20) and points > 150)) return false;
+        var visual = sprites.effect(kind) orelse return false;
+        if (kind == 8) {
+            visual.period = @intCast(self.rng.below(3) + 1);
+            visual.bank = @intCast(self.rng.below(3) * 36);
+            visual.emit_period = self.rng.below(10) + 6;
+        }
+        if (kind == 27) visual.emit_period = 20 + self.rng.below(6);
+        if (kind == 15) visual.point = parameter +% 1;
+        if (kind == 22) visual.extra = @truncate(parameter +% 1);
+        if (kind == 22 or kind == 32) visual.life = @intCast(1000 + self.rng.below(600));
+        if (kind == 28) visual.bank = @intCast(parent.owner * 112);
+        return self.spawn(.{ .active = true, .visual = visual, .owner = parent.owner, .weapon = parent.weapon, .x = x * scale, .y = y * scale, .vx = if (kind == 13 or kind == 11) 0 else vx, .vy = if (kind == 13 or kind == 11) 0 else vy, .gravity = visual.gravity, .damage = @as(f32, @floatFromInt(visual.damage)) / 10.0, .radius = visual.radius, .life = visual.life });
+    }
     fn particle(self: *Game, visual: sprites.Sprite, parent: Entity, vx: i32, vy: i32, x: i32, y: i32) void {
-        _ = self.spawn(.{ .active = true, .visual = visual, .owner = parent.owner, .weapon = parent.weapon, .style = if (visual.kind == 13 or visual.kind == 31) .smoke else if (visual.kind == 24) .gas else if (visual.kind == 15) .debris else .shot, .x = x * scale, .y = y * scale, .vx = if (visual.kind == 13) 0 else vx, .vy = if (visual.kind == 13) 0 else vy, .gravity = visual.gravity, .damage = @as(f32, @floatFromInt(visual.damage)) / 10.0, .radius = visual.radius, .life = if (visual.life == 0) 65535 else visual.life, .bounce = visual.bounce != 0 });
+        _ = self.spawnKind(@intCast(visual.kind), parent, vx, vy, x, y, if (visual.kind == 15) visual.point - 1 else 0);
     }
     fn emitParticle(self: *Game, parent: Entity, visual: sprites.Sprite) void {
         const child = sprites.effect(visual.emit) orelse return;
@@ -547,84 +685,208 @@ pub const Game = struct {
     pub fn beginReload(self: *Game, i: usize) void {
         const p = &self.players[i];
         const slot = &p.weapons[p.slot];
-        if (slot.reload_left != 0 or (slot.clips == 0 and !self.unlimited_clips)) return;
+        if (p.reload != 0 or (slot.clips == 0 and !self.unlimited_clips)) return;
         if (!self.unlimited_clips) slot.clips -= 1;
         p.reload = self.assets.weapons[slot.id].reload;
-        slot.reload_left = p.reload;
-        self.sound(21, p.px());
+        slot.ammo = self.assets.weapons[slot.id].ammo;
     }
     pub fn spawn(self: *Game, entity: Entity) bool {
         for (&self.entities) |*slot| if (!slot.active) {
             slot.* = entity;
+            if (slot.legacy_bounds == null) if (slot.visual) |v| {
+                slot.legacy_bounds = if (v.light != 0) v.light else @max(v.width, v.height) / 2;
+            };
             return true;
         };
         return false;
+    }
+    fn randomScalar(self: *Game, strength: f32) f64 {
+        const half: f32 = strength * scale;
+        return @as(f64, @floatFromInt(self.rng.below(@intFromFloat(half * 2)))) - @as(f64, half);
+    }
+    pub fn dig(self: *Game, i: usize) void {
+        const p = &self.players[i];
+        if (p.cooldown != 0) return;
+        const x = p.px();
+        const y = p.py();
+        for (0..100) |_| {
+            const vy: i32 = @intFromFloat(self.randomScalar(0.8));
+            const vx: i32 = if (p.facing > 0) -600 else @intFromFloat(@as(f32, @floatCast(self.randomScalar(0.3) + 600.0)));
+            const px = x - 11 + @as(i32, @intCast(self.rng.below(22)));
+            const py = y - 10 + @as(i32, @intCast(self.rng.below(20)));
+            if (self.world.at(px, py) != 0 and px >= 0 and px < W and py >= 0 and py < H) {
+                _ = self.spawnKind(15, .{ .owner = i }, vx, vy, px, py, self.world.foreground[@intCast(py * W + px)]);
+            }
+        }
+        const d = direction(p.*);
+        const dx: i32 = @intFromFloat(d[0] * 3);
+        const dy: i32 = @intFromFloat(d[1] * 4);
+        _ = self.world.carveMask(self.assets, x + dx, y + dy + 1, 12, @intCast(self.rng.below(6)));
+        const pitch = 3000 - @as(i32, @intCast(self.rng.below(6000)));
+        self.soundWith(32, x, 63, pitch);
+        p.cooldown = 50;
+        for (self.players, self.enabled, 0..) |other, enabled, j| {
+            if (!enabled or j == i) continue;
+            const ox: f64 = @floatFromInt(other.px() - x);
+            const oy: f64 = @floatFromInt(other.py() - y);
+            if (@as(i32, @intFromFloat(@sqrt(ox * ox + oy * oy))) >= 12) continue;
+            for (0..16) |_| {
+                const vy: i32 = @intFromFloat(self.randomScalar(0.8));
+                const vx: i32 = if (p.facing > 0) 800 else @intFromFloat(@as(f32, @floatCast(self.randomScalar(0.2) + 800.0)));
+                const px: i32 = @intFromFloat(self.randomScalar(6) + @as(f32, @floatFromInt(other.x)));
+                const py: i32 = @intFromFloat(self.randomScalar(6) + @as(f32, @floatFromInt(other.y)));
+                _ = self.spawnKind(9, .{ .owner = i }, vx, vy, px >> 10, py >> 10, 0);
+            }
+            self.hurt(j, 30, i);
+            self.sound(18 + self.rng.below(3), x);
+        }
     }
     pub fn hurt(self: *Game, index: usize, amount: f32, owner: usize) void {
         const p = &self.players[index];
         if (p.health <= 0 or !self.enabled[index]) return;
         p.health -= amount;
-        const count: usize = @intFromFloat(@min(22, amount));
-        for (0..count) |_| _ = self.spawn(.{ .active = true, .style = .blood, .owner = owner, .x = p.x, .y = p.y, .vx = self.rng.range(-1100, 1100), .vy = self.rng.range(-1000, 200), .life = 160, .color = @intCast(self.rng.range(32, 42)), .gravity = 20 });
         if (p.health <= 0) {
             p.health = 0;
+            const x = p.px();
+            const y = p.py();
+            const parent: Entity = .{ .owner = index };
+            _ = self.world.carveMask(self.assets, x, y, 20, @intCast(self.rng.below(6)));
+            const kinds = [_]u8{ 8, 5, 9 };
+            const counts = [_]usize{ 22, 20, 20 };
+            const strengths = [_]f32{ 1.6, 1.9, 1.6 };
+            const offsets = [_]i32{ 3, 1, 2 };
+            for (kinds, counts, strengths, offsets) |kind, count, strength, offset| {
+                for (0..count) |_| {
+                    const vx = self.randomVelocity(0, strength * scale);
+                    const vy = self.randomVelocity(0, strength * scale);
+                    _ = self.spawnKind(kind, parent, vx, vy, x + @divTrunc(vx * offset, scale), y + @divTrunc(vy * offset, scale), 0);
+                }
+            }
+            const pitch = 3000 - @as(i32, @intCast(self.rng.below(6000)));
+            self.soundWith(11 + self.rng.below(3), x, 63, pitch);
+            if (!self.unlimited_clips) for (p.weapons) |slot| {
+                const vx = self.randomVelocity(0, @as(f32, 1.2) * scale);
+                const vy = self.randomVelocity(0, @as(f32, 1.2) * scale);
+                _ = self.spawnKind(22, parent, vx, vy, x, y, slot.id);
+            };
+            const vx = self.randomVelocity(0, @as(f32, 1.2) * scale);
+            const vy = self.randomVelocity(0, @as(f32, 1.2) * scale);
+            _ = self.spawnKind(32, parent, vx, vy, x, y, 0);
             p.deaths += 1;
-            p.respawn = 200;
-            p.rope = false;
             if (index != owner) self.players[owner].kills += 1 else p.kills -= 1;
-            self.sound(11 + self.rng.below(3), p.px());
-        } else self.sound(18 + self.rng.below(3), p.px());
+            self.chooseSpawn(index);
+        }
     }
     pub fn explode(self: *Game, entity: Entity) void {
         const x = entity.x >> 10;
         const y = entity.y >> 10;
-        _ = self.world.carveMask(self.assets, x, y, @intCast(entity.radius), @intCast(self.rng.below(6)));
+        const dust_count = 6 + self.rng.below(8);
+        for (0..dust_count) |_| {
+            const vx = self.randomVelocity(0, 1024.0);
+            const vy = self.randomVelocity(0, 1024.0);
+            const px = x + self.rng.range(-5, 5);
+            const py = y + self.rng.range(-5, 5);
+            if (self.world.at(px, py) == 0) {
+                const color = self.world.foreground[@intCast(py * W + px)];
+                _ = self.spawnKind(15, entity, vx, vy, px, py, color);
+            }
+        }
+        const flat = (@as(i64, entity.y) * W + entity.x) >> 10;
+        const material = if (flat >= 0 and flat < art.pixels) self.world.material[@intCast(flat)] else 0;
+        const offset: i32 = if (material == 0) -1000 else if (material == 2) 4000 else 0;
+        const pitch = offset + 1000 - @as(i32, @intCast(self.rng.below(2000)));
+        const mask: u8 = @intCast(self.rng.below(6));
+        const cut_radius: u8 = @intFromFloat(extended(@as(f128, @floatFromInt(entity.radius)) * @as(f128, @as(f64, 0.9))));
+        _ = self.world.carveMask(self.assets, x, y, cut_radius, mask);
+        if (entity.radius > 28) {
+            self.soundWith(4, x, 64, pitch);
+            self.soundWith(4, x, 64, pitch);
+            self.flash +|= @intCast(entity.radius * 2);
+        } else {
+            const volume: u8 = @intCast(50 + self.rng.below(14));
+            const id = if (entity.radius > 12) 1 + self.rng.below(3) else 0;
+            self.soundWith(id, x, volume, pitch);
+            if (entity.radius > 12) self.flash +|= @intCast(@divTrunc(entity.radius, 2));
+        }
         if (entity.visual) |visual| {
-            if (sprites.effect(visual.burst_kind)) |fragment| {
+            if (visual.burst_kind > 0) {
                 for (0..visual.burst_count) |_| {
                     const vx = self.randomVelocity(0, 1.6 * 1024.0);
                     const vy = self.randomVelocity(0, 1.6 * 1024.0);
                     const px = x + self.rng.range(-5, 5);
                     const py = y + self.rng.range(-5, 5);
-                    if (self.world.at(px, py) == 0) self.particle(fragment, entity, vx, vy, px, py);
+                    if (self.world.at(px, py) == 0) _ = self.spawnKind(visual.burst_kind, entity, vx, vy, px, py, 0);
                 }
             }
         }
-        const reach = @as(f32, @floatFromInt(entity.radius)) * 1.6;
+        const radius: u8 = @intCast(@divTrunc(entity.radius * 3, 2));
+        const cloud: sprites.Sprite = .{ .kind = 256, .width = @as(u16, radius) * 2, .height = @as(u16, radius) * 2, .radius = radius, .frames = 30, .period = 1, .life = 30, .death = 1, .light = if (radius == 0) 0 else @intCast(@divTrunc(@as(u16, radius) * 6 - 1, 5)) };
+        _ = self.spawn(.{ .active = true, .style = .blast, .visual = cloud, .owner = entity.owner, .weapon = entity.weapon, .x = x * scale, .y = y * scale, .life = 30, .radius = radius });
+        const reach = extended(@as(f128, @floatFromInt(entity.radius)) * @as(f128, @as(f64, 1.6)));
         for (self.players, self.enabled, 0..) |p, enabled, i| {
-            if (!enabled or p.health <= 0) continue;
-            const dx: f32 = @floatFromInt(p.px() - x);
-            const dy: f32 = @floatFromInt(p.py() - y);
+            if (!enabled) continue;
+            const dx: f64 = @floatFromInt(p.px() - x);
+            const dy: f64 = @floatFromInt(p.py() - y);
             const distance: i32 = @intFromFloat(@sqrt(dx * dx + dy * dy));
-            if (@as(f32, @floatFromInt(distance)) < reach) {
-                self.hurt(i, @as(f32, @floatFromInt(entity.radius)) * 0.5, entity.owner);
+            if (@as(f128, @floatFromInt(distance)) < reach) {
                 self.players[i].vx += @divTrunc(p.x - entity.x, distance + 5);
                 self.players[i].vy += @divTrunc(p.y - entity.y, distance + 5);
+                self.hurt(i, @as(f32, @floatFromInt(entity.radius)) * 0.5, entity.owner);
             }
         }
-        const radius: u8 = @intCast(@divTrunc(entity.radius * 3, 2));
-        const cloud: sprites.Sprite = .{ .kind = 256, .radius = radius, .frames = 30, .period = 1, .life = 30, .light = @intFromFloat(@as(f64, @floatFromInt(radius)) * 1.2) };
-        _ = self.spawn(.{ .active = true, .style = .blast, .visual = cloud, .owner = entity.owner, .weapon = entity.weapon, .x = entity.x, .y = entity.y, .life = 30, .radius = radius });
-        for (0..6 + self.rng.below(6)) |_| {
-            var dust = sprites.effect_15;
-            if (x >= 0 and x < W and y >= 0 and y < H) dust.point = @as(u16, self.world.foreground[@intCast(y * W + x)]) + 1;
-            const vx = self.randomVelocity(0, 1.0 * 1024.0);
-            const vy = self.randomVelocity(0, 1.0 * 1024.0);
-            self.particle(dust, entity, vx, vy, x, y);
-        }
-        self.sound(if (entity.radius > 30) 4 else if (entity.radius > 12) 1 else 0, x);
     }
-    fn updateSprite(self: *Game, e: *Entity) bool {
+    pub fn legacyScale(self: *const Game, diameter: i32, offset: i32) u8 {
+        if (diameter < 100) return @intCast(@divTrunc(offset * 100, diameter));
+        // The DOS scaler's rows >=100 overlap the packed sprite pool.
+        const address: usize = @intCast(diameter * 100 + offset - 10000);
+        const slot = address / 82;
+        if (slot >= self.entities.len) return 0;
+        const bytes = self.entities[slot].originalBytes(self.assets);
+        return bytes[address % 82];
+    }
+    pub fn impactStamp(self: *Game, entity: Entity) void {
+        const visual = entity.visual.?;
+        const x = entity.x >> 10;
+        const y = entity.y >> 10;
+        if (visual.point != 0) {
+            if (x >= 0 and x < W and y >= 0 and y < H) self.world.foreground[@intCast(y * W + x)] = @truncate(visual.point);
+        } else if (visual.width != 0 and visual.height != 0) {
+            const count = @as(usize, visual.width) * visual.height;
+            const at = (@as(usize, entity.frame) + visual.bank) * count;
+            const data = self.assets.entries[visual.entry];
+            if (at + count <= data.len) self.world.stampRect(data[at..][0..count], x - @as(i32, visual.width / 2), y - @as(i32, visual.height / 2), 1, visual.width);
+        }
+        if (visual.impact_sound != 0) self.sound(visual.impact_sound, x);
+    }
+    fn bounceVelocity(self: *Game, velocity: i32, base: u32, divisor: u8) i32 {
+        const multiplier = self.rng.below(3) + base;
+        const ratio = extended(@as(f128, @floatFromInt(divisor)) / @as(f128, @floatFromInt(multiplier)));
+        return @intFromFloat(extended(@as(f128, @floatFromInt(velocity)) / ratio));
+    }
+    fn extended(value: f128) f128 {
+        // Round the software quad result to the x87's 64-bit significand.
+        // This also preserves integer-boundary truncation on WebAssembly.
+        const bits: u128 = @bitCast(value);
+        const unit: u128 = @as(u128, 1) << 49;
+        const low = bits & (unit - 1);
+        var rounded = bits & ~(unit - 1);
+        if (low > unit / 2 or (low == unit / 2 and rounded & unit != 0)) rounded += unit;
+        return @bitCast(rounded);
+    }
+    fn updateSprite(self: *Game, index: usize) void {
+        const e = &self.entities[index];
         var visual = e.visual.?;
         const x = e.x >> 10;
         const y = e.y >> 10;
-        if (x < 0 or x >= W or y < 0 or y >= H) return false;
-        // DOS checks the old pixel before applying this tick's velocity.
+        if (x < 0 or x >= W or y < 0 or y >= H) {
+            e.active = false;
+            return;
+        }
         if (self.world.at(x, y) != 0) {
             switch (visual.terrain) {
                 1 => {
                     self.explode(e.*);
-                    return false;
+                    e.active = false;
                 },
                 2 => {
                     e.vx = 0;
@@ -632,48 +894,138 @@ pub const Game = struct {
                     visual.frames = 0;
                     e.visual = visual;
                 },
-                5 => return false,
+                3 => {
+                    self.impactStamp(e.*);
+                    e.active = false;
+                },
+                4 => {
+                    const p = &self.players[e.owner];
+                    p.vx = @divTrunc(p.vx + @divTrunc(e.x - p.x, 50), 2);
+                    p.vy = @divTrunc(p.vy + @divTrunc(e.y - p.y, 50), 2);
+                    self.sound(7, x);
+                    e.active = false;
+                },
+                5 => e.active = false,
                 6 => {
                     e.vx = 0;
                     e.vy = 0;
                 },
                 else => {},
             }
-            if (visual.bounce != 0) {
-                if (self.world.at((e.x - e.vx) >> 10, y) == 0) {
-                    e.x -= e.vx;
-                    e.vx = -@divTrunc(e.vx * 3, 5);
-                }
-                if (self.world.at(x, (e.y - e.vy) >> 10) == 0) {
-                    e.y -= e.vy;
-                    e.vy = -@divTrunc(e.vy * 3, 5);
-                }
+        }
+        if (visual.bounce != 0) {
+            var bounced = false;
+            if (self.world.at(x - 1, y) != 0 or self.world.at(x + 1, y) != 0) {
+                e.x -= e.vx;
+                e.vx = -e.vx;
+                e.vx = self.bounceVelocity(e.vx, 5, visual.bounce);
+                e.vy = self.bounceVelocity(e.vy, 10, visual.bounce);
+                bounced = true;
+            }
+            if (self.world.at(x, y - 1) != 0 or self.world.at(x, y + 1) != 0) {
+                e.y -= e.vy;
+                e.vy = -e.vy;
+                e.vx = self.bounceVelocity(e.vx, 10, visual.bounce);
+                e.vy = self.bounceVelocity(e.vy, 5, visual.bounce);
+                bounced = true;
+            }
+            if (bounced) {
+                if (@abs(e.vx) > 200 or @abs(e.vy) > 200) self.soundWith(visual.bounce_sound, x, @intCast(30 + self.rng.below(30)), 0);
+                visual.period +%= visual.bounce >> 3;
+                e.visual = visual;
             }
         }
         if (visual.contact != 0) {
             for (self.players, self.enabled, 0..) |p, enabled, i| {
-                if (!enabled or p.health <= 0 or (visual.kind == 18 and i == e.owner)) continue;
+                if (!enabled or p.health <= 0) continue;
                 const dx = p.px() - x;
-                const dy = p.py() - y;
-                if (dx * dx + dy * dy < 64) {
-                    if (visual.contact == 2) {
-                        self.explode(e.*);
-                    } else {
+                const dy = p.py() - (y + visual.contact_y);
+                if (dx * dx + dy * dy >= 64) continue;
+                if (visual.kind == 18 and i == e.owner) break;
+                switch (visual.contact) {
+                    1 => {
+                        const count = self.rng.below(4) + 1;
+                        for (0..count) |_| {
+                            const vx: i32 = @intFromFloat(@as(f64, @floatFromInt(e.vx)) / (@as(f64, @floatFromInt(self.rng.below(30))) / 10.0 + 1.0));
+                            const vy: i32 = @intFromFloat(@as(f64, @floatFromInt(e.vy)) / (@as(f64, @floatFromInt(self.rng.below(30))) / 10.0 + 1.0));
+                            const kind: u8 = if (self.rng.below(10) == 1) 8 else 9;
+                            _ = self.spawnKind(kind, e.*, vx, vy, x, y, 0);
+                        }
                         self.hurt(i, e.damage, e.owner);
                         self.players[i].vx = @divTrunc(p.vx * 3 + e.vx, 4);
                         self.players[i].vy = @divTrunc(p.vy * 3 + e.vy, 4);
-                    }
-                    return false;
+                        if (self.rng.below(3) == 1) {
+                            const pitch = 3000 - @as(i32, @intCast(self.rng.below(6000)));
+                            const sound_id = self.rng.below(3) + 18;
+                            self.soundWith(sound_id, x, 60, pitch);
+                        }
+                        e.active = false;
+                    },
+                    2 => {
+                        self.explode(e.*);
+                        e.active = false;
+                    },
+                    3 => {
+                        if (visual.extra >= 100) {
+                            self.players[i].health = @min(100, p.health + @as(f32, @floatFromInt(self.rng.below(20) + 10)));
+                            self.soundWith(28, x, 60, 0);
+                            e.active = false;
+                        } else for (&self.players[i].weapons) |*slot| {
+                            if (@as(u16, slot.id) + 1 == visual.extra) {
+                                slot.clips +%= @intCast(self.rng.below(8) + 2);
+                                self.soundWith(28, x, 60, 0);
+                                e.active = false;
+                            }
+                        }
+                    },
+                    4 => {
+                        const owner = &self.players[e.owner];
+                        const fx = @divTrunc(p.x - owner.x, 50);
+                        const fy = @divTrunc(p.y - owner.y, 50);
+                        owner.vx = @divTrunc(owner.vx + fx, 2);
+                        owner.vy = @divTrunc(owner.vy + fy, 2);
+                        self.players[i].vx = @divTrunc(self.players[i].vx - fx, 2);
+                        self.players[i].vy = @divTrunc(self.players[i].vy - fy, 2);
+                        self.soundWith(7, x, 60, 0);
+                        e.active = false;
+                    },
+                    else => {},
                 }
             }
         }
         e.age +|= 1;
-        if (visual.emit > 0 and @as(u32, e.age) % (visual.emit_period + 1) == 0) self.emitParticle(e.*, visual);
-        if (visual.life != 0 and e.life > 0) {
+        if (visual.emit > 0) {
+            e.emit_clock +%= 1;
+            if (e.emit_clock > visual.emit_period) {
+                e.emit_clock = 0;
+                self.emitParticle(e.*, visual);
+            }
+        }
+        visual = e.visual.?;
+        if (e.life > 0) {
             e.life -= 1;
             if (e.life == 0) {
-                if (visual.death == 2) self.explode(e.*);
-                return false;
+                if (visual.death == 2) self.explode(e.*) else if (visual.death == 3) self.impactStamp(e.*);
+                e.active = false;
+            }
+        }
+        if (visual.special == 1) {
+            for (self.players, self.enabled, 0..) |p, enabled, i| {
+                if (!enabled or p.health <= 0 or i == e.owner or @abs(p.y - e.y) >= 3072 or @abs(p.x - e.x) >= 122880) continue;
+                e.vy = 0;
+                e.vx = if (p.x < e.x) -4096 else 4096;
+                e.frame = if (p.x < e.x) 17 else 0;
+                e.gravity = 0;
+                visual.gravity = 0;
+                visual.drag = 0;
+                visual.terrain = 1;
+                visual.emit = 13;
+                visual.emit_period = 5;
+                visual.special = 0;
+                visual.frames = 0;
+                e.x += e.vx;
+                e.visual = visual;
+                self.soundWith(29, e.x >> 10, 60, 0);
             }
         }
         if (self.world.at(x, y) == 0 and e.vy < 2048) e.vy += e.gravity;
@@ -681,15 +1033,21 @@ pub const Game = struct {
         e.vy = @divTrunc(e.vy * (8192 - @as(i32, visual.drag)), 8192);
         e.x += e.vx;
         e.y += e.vy;
-        if (visual.frames > 0) e.frame = @intCast((@as(u32, e.age) / (@as(u32, visual.period) + 1)) % visual.frames);
-        return true;
+        if (visual.frames > 0) {
+            e.frame_clock +%= 1;
+            if (e.frame_clock > visual.period) {
+                e.frame_clock = 0;
+                e.frame = (e.frame + 1) % visual.frames;
+                if (visual.special == 10) e.frame = @intCast(self.rng.below(112));
+            }
+        }
     }
     pub fn updateEntities(self: *Game) void {
         for (0..pool_size) |index| {
             if (!self.entities[index].active) continue;
             var e = self.entities[index];
             if (e.visual != null) {
-                if (self.updateSprite(&e)) self.entities[index] = e else self.entities[index].active = false;
+                self.updateSprite(index);
                 continue;
             }
             e.age +|= 1;

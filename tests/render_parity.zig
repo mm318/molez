@@ -5,7 +5,7 @@ const sim = molez.game;
 const draw = molez.draw;
 
 const Sprite = struct { kind: u16, x: i32, y: i32, width: u16, height: u16, entry: u8, frame: u16, blend: u8, point: u16, light: u8 = 0, light_color: u8 = 0 };
-const Player = struct { health: f32, ammo: u16, deaths: u16, reload: u16, weapon: u8 };
+const Player = struct { health: f32, ammo: u16, score: i16, reload: u16, weapon: u8 };
 const Case = struct {
     name: []const u8,
     kind: []const u8,
@@ -80,7 +80,7 @@ pub fn check() !void {
             for (case.players, 0..) |config, i| {
                 const p = &game.players[i];
                 p.health = config.health;
-                p.deaths = config.deaths;
+                p.kills = config.score;
                 p.reload = config.reload;
                 p.weapons[0] = .{ .id = config.weapon, .ammo = config.ammo, .clips = 0 };
                 p.slot = 0;
@@ -117,10 +117,12 @@ pub fn check() !void {
 
 pub fn checkFire() !void {
     const allocator = std.testing.allocator;
-    const Projectile = struct { kind: u16, x: i32, y: i32, vx: i32, vy: i32, gravity: i32 };
+    const Projectile = struct { kind: u16, x: i32, y: i32, vx: i32, vy: i32, gravity: i32, raw: []const u8 };
     const Shot = struct {
         weapon: u8,
         seed_before: u32,
+        seed_after: u32,
+        after: struct { vx: i32, vy: i32 },
         before: struct { x: i32, y: i32, aim: i16, facing: i32 },
         initial: []const Projectile,
     };
@@ -151,9 +153,16 @@ pub fn checkFire() !void {
             try std.testing.expectEqual(original.vx, entity.vx);
             try std.testing.expectEqual(original.vy, entity.vy);
             try std.testing.expectEqual(original.gravity, entity.gravity);
+            var raw: [82]u8 = undefined;
+            _ = try std.fmt.hexToBytes(&raw, original.raw);
+            const encoded = entity.originalBytes(&assets);
+            try std.testing.expectEqualSlices(u8, raw[0..78], encoded[4..82]);
             count += 1;
         }
         try std.testing.expectEqual(shot.initial.len, count);
+        try std.testing.expectEqual(shot.seed_after, game.rng.state);
+        try std.testing.expectEqual(shot.after.vx, p.vx);
+        try std.testing.expectEqual(shot.after.vy, p.vy);
     }
 }
 

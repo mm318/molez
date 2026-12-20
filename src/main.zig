@@ -6,6 +6,7 @@ const art = @import("assets.zig");
 const sim = @import("game.zig");
 const draw = @import("draw.zig");
 const mixer = @import("audio.zig");
+const presentation = @import("presentation.zig");
 // Emscripten owns heap growth and must refresh its JavaScript memory views.
 // A raw Wasm page allocator bypasses that bookkeeping and breaks SDL calls.
 const allocator = std.heap.c_allocator;
@@ -23,6 +24,9 @@ const App = struct {
     last_ns: u64 = 0,
     accumulator: f64 = 0,
     frames: u32 = 0,
+    palette: presentation.Palette = .{},
+    shown_phase: sim.Phase = .title,
+    fading_out: bool = false,
     smoke_frames: u32 = 0,
     autoplay: bool = false,
 };
@@ -68,6 +72,9 @@ fn sdlAppInit(appstate: *?*anyopaque, _: [][*:0]u8) !c.SDL_AppResult {
         app.game.?.generate();
         app.game.?.startMatch();
     }
+    app.shown_phase = app.game.?.phase;
+    app.frame.?.render(app.game.?);
+    app.palette.fadeTo(assets.entries[if (app.shown_phase == .title) 21 else 0]);
     app.last_ns = c.SDL_GetTicksNS();
     std.log.info("Molez ready: SDL {d}, video {s}, renderer {s}", .{ c.SDL_GetVersion(), c.SDL_GetCurrentVideoDriver(), c.SDL_GetRendererName(app.renderer) });
     return c.SDL_APP_CONTINUE;
@@ -94,12 +101,26 @@ fn inputFor(app: *App) [4]sim.Input {
     return inputs;
 }
 
+fn syncPhase(app: *App) void {
+    const game = app.game.?;
+    if (app.palette.remaining == 0 and app.shown_phase != game.phase) {
+        const pausing = (app.shown_phase == .playing and game.phase == .paused) or (app.shown_phase == .paused and game.phase == .playing);
+        if (pausing) {
+            app.shown_phase = game.phase;
+        } else {
+            app.fading_out = true;
+            app.palette.fadeTo(&@as([768]u8, @splat(0)));
+        }
+    }
+}
+
 fn sdlAppIterate(state: ?*anyopaque) !c.SDL_AppResult {
     const app: *App = @ptrCast(@alignCast(state.?));
     const game = app.game.?;
     const now = c.SDL_GetTicksNS();
     app.accumulator += @min(0.2, @as(f64, @floatFromInt(now - app.last_ns)) / 1e9);
     app.last_ns = now;
+    syncPhase(app);
     const step = 1.0 / @as(f64, sim.tick_rate);
     while (app.accumulator >= step) : (app.accumulator -= step) {
         var inputs = inputFor(app);
@@ -107,10 +128,25 @@ fn sdlAppIterate(state: ?*anyopaque) !c.SDL_AppResult {
             inputs[0] = .{ .right = game.tick % 400 < 190, .left = game.tick % 400 >= 200, .fire = true, .jump = game.tick % 80 == 0, .up = game.tick % 240 < 60, .down = game.tick % 240 >= 180, .dig = game.tick % 130 < 15 };
             inputs[1] = .{ .left = game.tick % 260 < 130, .right = game.tick % 260 >= 130, .fire = true, .jump = game.tick % 61 == 0 };
         }
-        game.update(inputs);
+        syncPhase(app);
+        if (app.palette.remaining > 0) {
+            app.palette.step();
+            if (app.palette.remaining == 0 and app.fading_out) {
+                app.fading_out = false;
+                app.shown_phase = game.phase;
+                app.palette.fadeTo(app.assets.?.entries[if (game.phase == .title) 21 else 0]);
+            }
+        } else game.update(inputs);
     }
+    syncPhase(app);
     app.audio.update(game);
-    app.frame.?.render(game);
+    if (!app.fading_out) {
+        if (app.palette.remaining > 0 and game.phase == .playing) {
+            // DOS fades in the bare level before the first match frame.
+            for (&app.frame.?.indexed, game.world.material, game.world.foreground, game.world.background) |*pixel, material, fg, bg| pixel.* = if (material == 0) bg else fg;
+        } else app.frame.?.render(game);
+    }
+    app.palette.apply(&app.frame.?.indexed, &app.frame.?.rgba, game.flash);
     var pixels: ?*anyopaque = null;
     var pitch: c_int = 0;
     try errify(c.SDL_LockTexture(app.texture, null, &pixels, &pitch));
@@ -143,7 +179,7 @@ fn sdlAppEvent(state: ?*anyopaque, event: *c.SDL_Event) !c.SDL_AppResult {
         c.SDL_EVENT_KEY_DOWN, c.SDL_EVENT_KEY_UP => {
             const scan = event.key.scancode;
             if (scan >= 0 and scan < app.keys.len) app.keys[@intCast(scan)] = event.key.down;
-            if (!event.key.down or event.key.repeat) return c.SDL_APP_CONTINUE;
+            if (!event.key.down or event.key.repeat or app.palette.remaining > 0) return c.SDL_APP_CONTINUE;
             if (scan == c.SDL_SCANCODE_F11) {
                 try errify(c.SDL_SetWindowFullscreen(app.window, (c.SDL_GetWindowFlags(app.window) & c.SDL_WINDOW_FULLSCREEN) == 0));
             } else if (scan == c.SDL_SCANCODE_M) {
