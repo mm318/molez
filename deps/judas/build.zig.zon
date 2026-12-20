@@ -1,0 +1,13 @@
+.{
+    .name = .judas,
+    .fingerprint = 0xb375d1c36a5ae48a,
+    .version = "2.10.0+d",
+    .minimum_zig_version = "0.17.1",
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+        "README.md",
+        "LICENSE.md",
+    },
+}

@@ -9,15 +9,19 @@ const emsdk_version = "7.0.5";
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
+    const emsdk = b.dependency("emsdk", .{});
+    const system_include_path: ?std.Build.LazyPath = if (target.result.os.tag == .emscripten)
+        b.option(std.Build.LazyPath, "system_include_path", "System header search path for cross-compiling") orelse
+            emsdk.path("upstream/emscripten/cache/sysroot/include")
+    else
+        null;
     const core_mod = b.createModule(.{ .root_source_file = b.path("src/lib.zig"), .target = target, .optimize = optimize });
     addAssets(b, core_mod);
-    addTracker(b, core_mod);
+    addTracker(b, core_mod, target, optimize, system_include_path);
     const tests_mod = b.createModule(.{ .root_source_file = b.path("tests/tests.zig"), .target = target, .optimize = optimize });
     tests_mod.addImport("molez", core_mod);
     const tests = b.addTest(.{ .root_module = tests_mod });
     b.step("test", "Test asset formats and game simulation").dependOn(&b.addRunArtifact(tests).step);
-    const emsdk = b.dependency("emsdk", .{});
-
     const install_sdk = sdkCommand(b, emsdk);
     install_sdk.addArgs(&.{ "install", emsdk_version });
     const activate_sdk = sdkCommand(b, emsdk);
@@ -25,7 +29,7 @@ pub fn build(b: *std.Build) void {
     activate_sdk.step.dependOn(&install_sdk.step);
     b.step("install-emsdk", "Install Emscripten " ++ emsdk_version).dependOn(&activate_sdk.step);
 
-    if (target.result.os.tag == .emscripten) return buildWeb(b, emsdk, target, optimize);
+    if (target.result.os.tag == .emscripten) return buildWeb(b, emsdk, target, optimize, system_include_path.?);
 
     const app_mod = b.createModule(.{
         .root_source_file = b.path("src/main.zig"),
@@ -34,7 +38,7 @@ pub fn build(b: *std.Build) void {
         .link_libc = true,
     });
     addAssets(b, app_mod);
-    addTracker(b, app_mod);
+    addTracker(b, app_mod, target, optimize, system_include_path);
     const app_exe = b.addExecutable(.{
         .name = "molez",
         .root_module = app_mod,
@@ -71,12 +75,7 @@ pub fn build(b: *std.Build) void {
     run.dependOn(&run_app.step);
 }
 
-fn buildWeb(b: *std.Build, emsdk: *std.Build.Dependency, target: std.Build.ResolvedTarget, optimize: std.builtin.OptimizeMode) void {
-    const system_include_path = b.option(
-        std.Build.LazyPath,
-        "system_include_path",
-        "System header search path for cross-compiling",
-    ) orelse emsdk.path("upstream/emscripten/cache/sysroot/include");
+fn buildWeb(b: *std.Build, emsdk: *std.Build.Dependency, target: std.Build.ResolvedTarget, optimize: std.builtin.OptimizeMode, system_include_path: std.Build.LazyPath) void {
     const lto: ?std.zig.LtoMode = if (optimize != .debug) .full else null;
 
     const app_mod = b.createModule(.{
@@ -86,7 +85,7 @@ fn buildWeb(b: *std.Build, emsdk: *std.Build.Dependency, target: std.Build.Resol
         .link_libc = true,
     });
     addAssets(b, app_mod);
-    addTracker(b, app_mod);
+    addTracker(b, app_mod, target, optimize, system_include_path);
     const app_lib = b.addLibrary(.{
         .linkage = .static,
         .name = "molez",
@@ -208,7 +207,13 @@ fn sdkCommand(b: *std.Build, emsdk: *std.Build.Dependency) *std.Build.Step.Run {
     return run;
 }
 
-fn addTracker(_: *std.Build, module: *std.Build.Module) void {
-    module.link_libc = true;
-    module.addCSourceFiles(.{ .files = &.{ "vendor/judas/molez_audio.c", "vendor/judas/judastbl.c" }, .flags = &.{ "-std=c99", "-funsigned-char" } });
+fn addTracker(b: *std.Build, module: *std.Build.Module, target: std.Build.ResolvedTarget, optimize: std.builtin.OptimizeMode, system_include_path: ?std.Build.LazyPath) void {
+    const lto: ?std.zig.LtoMode = if (target.result.os.tag == .emscripten and optimize != .debug) .full else null;
+    const judas = b.dependency("judas", .{
+        .target = target,
+        .optimize = optimize,
+        .system_include_path = system_include_path,
+        .lto = lto,
+    });
+    module.addImport("judas", judas.module("judas"));
 }

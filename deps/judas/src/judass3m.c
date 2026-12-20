@@ -35,6 +35,10 @@
 #include "judas.h"
 #include "judastbl.h"
 
+#ifdef __DJGPP__
+#define HANDLE_PRAGMA_PACK_PUSH_POP 1
+#endif
+
 #define S3M_MAXCHANNELS 32
 #define S3M_MAXPATTERNS 100
 #define S3M_MAXINSTRUMENTS 100
@@ -44,7 +48,7 @@
 #define S3M_LEFT 64
 #define S3M_RIGHT 191
 
-#pragma pack (push, 1)
+#pragma pack(push,1)
 typedef struct
 {
         unsigned char songname[28];
@@ -99,7 +103,7 @@ typedef struct
         unsigned char effect;
         unsigned char effectdata;
 } NOTE;
-#pragma pack (pop)
+#pragma pack(pop)
 
 typedef struct
 {
@@ -190,7 +194,7 @@ static S3M_HEADER header;
 static char s3m_loaded = 0;
 static char s3mplayer_firsttime = 1;
 static char s3m_channels;
-static char s3m_chpanning[S3M_MAXCHANNELS];
+static unsigned char s3m_chpanning[S3M_MAXCHANNELS];
 static unsigned char s3m_order[S3M_MAXORDER];
 static char s3m_poshasbeenplayed[S3M_MAXORDER];
 static unsigned short instparapointers[S3M_MAXINSTRUMENTS];
@@ -291,9 +295,9 @@ int judas_loads3m(char *name)
                         chconverttable[count] = s3m_channels;
                         /* Stereo may be disabled */
                         if (header.mastermult & 128) {
-                                if (header.chsettings[count] & 8) s3m_chpanning[s3m_channels] = S3M_RIGHT;
-                                else s3m_chpanning[s3m_channels] = S3M_LEFT;
-                        } else s3m_chpanning[s3m_channels] = MIDDLE;
+                                if (header.chsettings[count] & 8) s3m_chpanning[(unsigned char)s3m_channels] = S3M_RIGHT;
+                                else s3m_chpanning[(unsigned char)s3m_channels] = S3M_LEFT;
+                        } else s3m_chpanning[(unsigned char)s3m_channels] = MIDDLE;
                         s3m_channels++;
                 }
         }
@@ -1673,7 +1677,7 @@ static void extendedcommand(TRACK *tptr, CHANNEL *chptr)
                 if ((s3m_tickcount == tptr->nybble2) && (tptr->nybble2))
                 {
                         tptr->notevol = 0;
-                        tptr->vol = 0; 
+                        tptr->vol = 0;
                 }
                 break;
 

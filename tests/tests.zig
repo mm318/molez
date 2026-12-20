@@ -69,6 +69,40 @@ test "live tracker sequences match original DOS channel states" {
     try @import("runtime_parity.zig").music();
 }
 
+test "tracker rejects incomplete headers and oversized module tables, then reloads" {
+    defer molez.tracker.deinit();
+    const music = assets.data.music[0];
+    try std.testing.expectError(error.InvalidModule, molez.tracker.load(music[0..95]));
+    var invalid: [96]u8 = music[0..96].*;
+    invalid[44] = 0;
+    try std.testing.expectError(error.InvalidModule, molez.tracker.load(&invalid));
+    for ([_]usize{ 32, 34, 36 }) |offset| {
+        invalid = music[0..96].*;
+        std.mem.writeInt(u16, invalid[offset..][0..2], if (offset == 32) 257 else 101, .little);
+        try std.testing.expectError(error.InvalidModule, molez.tracker.load(&invalid));
+    }
+    try molez.tracker.load(music);
+    var samples: [4096]i16 = undefined;
+    molez.tracker.mix(&samples, true);
+    try std.testing.expect(std.mem.indexOfNone(i16, &samples, &.{0}) != null);
+}
+
+test "muted music advances sequencing while sound effects remain audible" {
+    defer molez.tracker.deinit();
+    try molez.tracker.load(assets.data.music[0]);
+    const before = molez.tracker.state();
+    var samples: [4096]i16 = undefined;
+    molez.tracker.mix(&samples, false);
+    try std.testing.expectEqualSlices(i16, &@as([4096]i16, @splat(0)), &samples);
+    try std.testing.expect(!std.mem.eql(u32, &before, &molez.tracker.state()));
+    molez.tracker.effect(assets.data.sounds[0], 22050, 64, 128);
+    molez.tracker.mix(&samples, false);
+    try std.testing.expect(std.mem.indexOfNone(i16, &samples, &.{0}) != null);
+    molez.tracker.deinit();
+    molez.tracker.mix(&samples, true);
+    try std.testing.expectEqualSlices(i16, &@as([4096]i16, @splat(0)), &samples);
+}
+
 test "DOS explosion composition, material masks, impulses and random order" {
     try @import("runtime_parity.zig").explosions();
 }

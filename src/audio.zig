@@ -3,7 +3,7 @@ const std = @import("std");
 const c = @import("c");
 const data = @import("data");
 const sim = @import("game.zig");
-const tracker = @import("tracker.zig");
+const tracker = @import("judas_compat.zig");
 const spec: c.SDL_AudioSpec = .{ .format = c.SDL_AUDIO_S16, .channels = 2, .freq = 22050 };
 
 pub const Audio = struct {

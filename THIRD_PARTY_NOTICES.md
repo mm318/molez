@@ -7,7 +7,7 @@ Copyright 1997–1998 FRACTiLE Games and credited contributors.
 
 ## JUDAS tracker player
 
-The S3M player and tables use JUDAS 2.06y by Cadaver (Lasse Öörni) and Yehar (Olli Niemitalo), adapted for portable memory I/O and software mixing. See [the included license](vendor/judas/LICENSE.txt).
+The S3M player and tables come from JUDAS 2.10d by Cadaver (Lasse Öörni), Yehar (Olli Niemitalo), and Black Spider. The vendored subset excludes DOS hardware drivers and assembly; portable memory I/O and mixing are implemented in Zig. See [the upstream license and licensing notes](deps/judas/LICENSE.md).
 
 ## Build and SDL integration
 

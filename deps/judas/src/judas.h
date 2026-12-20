@@ -1,4 +1,9 @@
 #pragma once
+
+#ifdef __DJGPP__
+#define HANDLE_PRAGMA_PACK_PUSH_POP 1
+#endif
+
 /*
  * JUDAS main header file
  */
@@ -27,7 +32,9 @@
 #define DEV_SBPRO 2
 #define DEV_SB16 3
 #define DEV_GUS 4
-#define DEV_FILE 5
+#define DEV_AC97 5
+#define DEV_HDA 6
+#define DEV_FILE 7
 
 /*
  * Voicemode bits
@@ -61,7 +68,7 @@ typedef struct
 /*
  * Channel structure
  */
-#pragma pack (push, 1)
+#pragma pack(push,1)
 typedef struct
 {
         char *volatile pos;             /* Position which is currently played */
@@ -83,7 +90,7 @@ typedef struct
         volatile int smoothvoll;        /* Final volume. Smoothly slided towards given volume */
         volatile int smoothvolr;
 } CHANNEL;
-#pragma pack (pop)
+#pragma pack(pop)
 
 /*
  * General functions
@@ -113,6 +120,7 @@ float judas_getvumeter(unsigned chnum); /* Returns 0..1 */
  */
 SAMPLE *judas_loadrawsample(char *name, int repeat, int end, unsigned char voicemode);
 SAMPLE *judas_loadwav(char *name);
+void judas_setwavlib(char *name);
 
 /*
  * WAV writer functions
@@ -185,6 +193,10 @@ int judas_memlock(void *start, unsigned size);
 int judas_memunlock(void *start, unsigned size);
 void *locked_malloc(int size);
 void locked_free(void *address);
+void *dos_malloc(int size);
+void dos_free(void *address);
+int DPMI_MapMemory (unsigned long *physaddress, unsigned long *linaddress, unsigned long size);
+int DPMI_UnmapMemory (unsigned long *linaddress);
 
 /*
  * Sound configuration (may be changed anytime, used only by judas_init())
@@ -253,3 +265,4 @@ extern SAMPLE fakesample;
  * Does not give values in range 1..63.
  */
 extern volatile char judas_clipped;
+

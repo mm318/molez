@@ -7,8 +7,9 @@
     .fingerprint = 0x2d52963082a862e9,
     .minimum_zig_version = "0.17.1",
     .dependencies = .{
+        .judas = .{ .path = "deps/judas" },
         .sdl = .{
-            .url = "git+https://github.com/castholm/SDL.git#90c9a9dcfa4fb086d5d0f671dfc71d9bf2650352",
+            .url = "git+https://github.com/mm318/SDL-zig.git#90c9a9dcfa4fb086d5d0f671dfc71d9bf2650352",
             .hash = "sdl-0.6.2+3.4.22-SDL--knSqQHM1d7ZCdXNMmiDwu60a6WPrVQsdOg7CStx",
         },
         .emsdk = .{
@@ -23,7 +24,7 @@
         "assets",
         "tests",
         "web_assets",
-        "vendor",
+        "deps",
         "README.md",
         "THIRD_PARTY_NOTICES.md",
     },
