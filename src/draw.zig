@@ -7,6 +7,11 @@ const W = art.width;
 const H = art.height;
 const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ\x8f\x8e\x991234567890.,:\"?-!()";
 
+fn textWidth(string: []const u8) i32 {
+    const glyphs = string.len - 2 * std.mem.count(u8, string, "∞");
+    return @as(i32, @intCast(glyphs)) * 11 - 1;
+}
+
 pub const Frame = struct {
     indexed: [art.pixels]u8 = undefined,
     rgba: [art.pixels]u32 = undefined,
@@ -71,7 +76,16 @@ pub const Frame = struct {
         const width: usize = font[0];
         const height: usize = font[1];
 
-        for (string) |raw| {
+        var at: usize = 0;
+        while (at < string.len) : (xx += @as(i32, @intCast(width)) + 1) {
+            if (std.mem.startsWith(u8, string[at..], "∞")) {
+                self.infinityGlyph(xx, y, width, height, color);
+                at += "∞".len;
+                continue;
+            }
+
+            const raw = string[at];
+            at += 1;
             const ch = std.ascii.toUpper(raw);
 
             if (std.mem.indexOfScalar(u8, chars, ch)) |index| {
@@ -83,8 +97,25 @@ pub const Frame = struct {
                     color,
                 );
             }
+        }
+    }
 
-            xx += @as(i32, @intCast(width)) + 1;
+    fn infinityGlyph(self: *Frame, x: i32, y: i32, width: usize, height: usize, color: u8) void {
+        const glyph = [_]u10{
+            0,            0,            0,
+            0b0110000110, 0b1001001001, 0b1000110001,
+            0b1001001001, 0b0110000110, 0,
+            0,
+        };
+
+        for (0..height) |row| {
+            const bits = glyph[row * glyph.len / height];
+            for (0..width) |column| {
+                const shift: u4 = @intCast(9 - column * 10 / width);
+                if (bits & (@as(u10, 1) << shift) != 0) {
+                    self.pixel(x + @as(i32, @intCast(column)), y + @as(i32, @intCast(row)), color);
+                }
+            }
         }
     }
 
@@ -97,7 +128,7 @@ pub const Frame = struct {
     }
 
     fn centeredAt(self: *Frame, assets: *const art.Assets, string: []const u8, center: i32, y: i32, color: u8) void {
-        const width = @as(i32, @intCast(string.len)) * 11 - 1;
+        const width = textWidth(string);
         self.text(assets, string, @divTrunc(center * 2 - width, 2), y, color);
     }
 
@@ -114,6 +145,18 @@ pub const Frame = struct {
         const left = @divTrunc(W - width, 2);
         self.outline(left, y - padding, width, height, color);
         if (inner_color) |inner| self.outline(left + 1, y - padding + 1, width - 2, height - 2, inner);
+    }
+
+    fn menuPanel(
+        self: *Frame,
+        assets: *const art.Assets,
+        width: i32,
+        height: i32,
+        content_height: i32,
+    ) i32 {
+        const top = @divTrunc(H - height, 2);
+        self.shade(assets, @divTrunc(W - width, 2), top, width, height);
+        return top + @divTrunc(height - content_height, 2);
     }
 
     fn number(self: *Frame, assets: *const art.Assets, n: anytype, x: i32, y: i32, color: u8) void {
@@ -314,7 +357,7 @@ pub const Frame = struct {
             const slot = p.weapons[p.slot];
             const weapon = game.assets.weapons[slot.id];
             const current: f32 = @floatFromInt(if (p.reload > 0) p.reload else slot.ammo);
-            const maximum: f32 = @floatFromInt(@max(1, if (p.reload > 0) weapon.reload else weapon.ammo));
+            const maximum: f32 = @floatFromInt(@max(1, if (p.reload > 0) game.reloadTicks(slot.id) else weapon.ammo));
             const ammo: i32 = @intFromFloat(std.math.clamp(current / maximum * 120.0, 0, 120));
             self.box(x + 20, if (p.reload > 0) 5 else 4, ammo, if (p.reload > 0) 2 else 3, 54);
             if (p.reload > 0) self.textWithFont(game.assets, "R E L O A D I N G . .", x + 40, 3, 24, 16);
@@ -409,10 +452,7 @@ pub const Frame = struct {
         ) |*out, m, fg, bg|
             out.* = if (m == 0) bg else fg;
 
-        if (game.phase == .menu) {
-            self.centered(assets, assets.scenes[game.scene_index].name(), 3, 0);
-            self.centered(assets, assets.scenes[game.scene_index].name(), 2, 30);
-        } else if (game.phase != .playing and game.phase != .paused and
+        if (game.phase != .playing and game.phase != .paused and
             game.phase != .results and game.phase != .selection)
         {
             self.text(assets, assets.scenes[game.scene_index].name(), 3, 3, 0);
@@ -483,33 +523,39 @@ pub const Frame = struct {
             .menu => self.menu(game),
             .selection => self.selection(game, &lighting_rng),
             .paused => {
-                self.shade(assets, 175, 140, 290, 112);
-                self.centered(assets, "PAUSED", 155, 31);
                 const labels = [_][]const u8{ "RESUME", "MAIN MENU", "QUIT" };
+                const rows_height: i32 = @intCast((labels.len - 1) * 20);
+                const content_height = 26 + rows_height + assets.entries[18][1];
+                const top = self.menuPanel(assets, 290, 112, content_height);
+                self.centered(assets, "PAUSED", top, 31);
 
                 for (labels, 0..) |label, i| {
-                    const y = 181 + @as(i32, @intCast(i)) * 20;
+                    const y = top + 26 + @as(i32, @intCast(i)) * 20;
                     if (game.menu_index % 3 == i) self.menuOutline(assets, y, 240, 28, null);
                     self.centered(assets, label, y, 31);
                 }
             },
             .results => {
-                self.shade(assets, 135, 105, 370, 200);
-                self.centered(assets, "MATCH RESULTS", 122, 31);
+                const count: i32 = @intCast(std.mem.count(bool, &game.enabled, &.{true}));
+                const rows_height = if (count > 0) 29 + (count - 1) * 25 else 0;
+                const footer = rows_height + 32;
+                const top = self.menuPanel(assets, 370, 200, footer + assets.entries[18][1]);
+                self.centered(assets, "MATCH RESULTS", top, 31);
+                var y = top + 29;
 
                 for (game.players, game.enabled, 0..) |p, enabled, i| {
                     if (!enabled) continue;
 
-                    const y = 151 + @as(i32, @intCast(i)) * 25;
                     self.text(assets, "PLAYER", 160, y, 31);
                     self.number(assets, i + 1, 232, y, 31);
                     self.text(assets, "KILLS", 256, y, 22);
                     self.number(assets, p.kills, 318, y, 31);
                     self.text(assets, "DEATHS", 352, y, 22);
                     self.number(assets, p.deaths, 426, y, 31);
+                    y += 25;
                 }
 
-                self.centered(assets, "PRESS ENTER", 283, 31);
+                self.centered(assets, "PRESS ENTER", top + footer, 31);
             },
             .help => self.help(game),
             else => {},
@@ -524,8 +570,6 @@ pub const Frame = struct {
         var scene_chars: usize = "RANDOM".len;
         for (a.scenes) |scene| scene_chars = @max(scene_chars, scene.typeName().len);
         const scene_width = @as(i32, @intCast("SCENE:".len + 1 + scene_chars)) * 11 - 1;
-        self.shade(a, 120, 50, 400, 290);
-        self.centered(a, "MOLEZ V1.10", 70, 31);
         const labels = [_][]const u8{
             "NEW GAME",
             "SCENE:",
@@ -537,10 +581,15 @@ pub const Frame = struct {
             "PLAYER3 (GAMEPAD1):",
             "PLAYER4 (GAMEPAD2):",
             "LIVES:",
+            "RELOAD SPEED:",
             "UNLIMITED CLIPS:",
             "MUSIC:",
         };
-        var y: i32 = 100;
+        const rows_height: i32 = @intCast((labels.len - 1 + 4) * 14);
+        const content_height = 30 + rows_height + a.entries[18][1];
+        const top = self.menuPanel(a, 400, content_height + 40, content_height);
+        self.centered(a, "MOLEZ V1.10", top, 31);
+        var y = top + 30;
 
         for (std.enums.values(sim.MenuItem), labels) |item, label| {
             const row_width = if (item == .scene) scene_width else 270;
@@ -563,14 +612,15 @@ pub const Frame = struct {
                     const player = @backingInt(item) - @backingInt(sim.MenuItem.player1);
                     break :blk if (game.enabled[player]) "ON" else "OFF";
                 },
-                .lives => std.fmt.bufPrint(&buffer, "{d}", .{game.lives}) catch unreachable,
+                .lives => if (game.lives) |limit| std.fmt.bufPrint(&buffer, "{d}", .{limit}) catch unreachable else "∞",
+                .reload_speed => game.reload_speed.label(),
                 .unlimited_clips => if (game.unlimited_clips) "ON" else "OFF",
                 .music => if (game.music) "ON" else "OFF",
                 else => null,
             };
 
             if (value) |text_value| {
-                const value_width = @as(i32, @intCast(text_value.len)) * 11 - 1;
+                const value_width = textWidth(text_value);
                 self.text(a, label, left, y, 20);
                 self.text(a, text_value, right - value_width, y, 25);
             } else {
@@ -583,49 +633,63 @@ pub const Frame = struct {
 
     pub fn selection(self: *Frame, game: *const sim.Game, rng: *sim.Rng) void {
         const a = game.assets;
-        const time: usize = game.selection_tick;
+        const count: i32 = @intCast(std.mem.count(bool, &game.enabled, &.{true}));
+        if (count == 0) return;
+        const height = count * 95 - 5;
+        var y = @divTrunc(H - height, 2);
 
         for (game.players, game.enabled, 0..) |p, enabled, i| {
             if (!enabled) continue;
 
-            const y: i32 = 10 + @as(i32, @intCast(i)) * 95;
             self.shade(a, 20, y, 600, 90);
+            // Ready rows contain only the weapon images and their label.
+            // Editing rows also include the name, animation and ammunition.
+            self.drawLoadout(game, rng, i, y + @as(i32, if (p.ready) 2 else -4));
+            y += 95;
+        }
+    }
 
-            for (p.weapons, 0..) |slot, j| {
-                const x: i32 = 200 + @as(i32, @intCast(j)) * 120;
-                self.bitmap(a.entries[28][@as(usize, slot.id) * 5000 ..][0..5000], x, y + 18, 100, 50, true);
-                if (!p.ready and p.slot == j) self.outline(x, y + 14, 101, 59, @intCast(15 + rng.below(10)));
-            }
+    pub fn drawLoadout(self: *Frame, game: *const sim.Game, rng: *sim.Rng, player: usize, y: i32) void {
+        const a = game.assets;
+        const p = game.players[player];
+        const time: usize = game.selection_tick;
 
-            if (p.ready) {
-                self.text(a, "READY!", 46, y + 58, 29);
-            } else {
-                const weapon = &a.weapons[p.weapons[p.slot].id];
-                self.textWithFont(a, weapon.label(), 30, y + 10, 28, 17);
-                const icon = (time * 36 / 100) * 96;
-                self.bitmap(a.entries[31][icon..][0..96], 30, y + 80, 12, 8, true);
-                const animation = (@as(usize, weapon.id) * 48 + time * 48 / 100) * 408;
-                self.bitmap(a.entries[11][animation..][0..408], 40, y + 48, 34, 12, true);
-                var buffer: [32]u8 = undefined;
-                const stock = if (game.unlimited_clips)
-                    "UNLIMITED!"
-                else
-                    std.fmt.bufPrint(&buffer, "{d} X {d}", .{ weapon.ammo, weapon.clips }) catch unreachable;
-                self.textWithFont(a, stock, 50, y + 82, 28, 16);
-            }
+        for (p.weapons, 0..) |slot, j| {
+            const x: i32 = 200 + @as(i32, @intCast(j)) * 120;
+            self.bitmap(a.entries[28][@as(usize, slot.id) * 5000 ..][0..5000], x, y + 18, 100, 50, true);
+            if (!p.ready and p.slot == j) self.outline(x, y + 14, 101, 59, @intCast(15 + rng.below(10)));
+        }
+
+        if (p.ready) {
+            self.text(a, "READY!", 46, y + 58, 29);
+        } else {
+            const weapon = &a.weapons[p.weapons[p.slot].id];
+            self.textWithFont(a, weapon.label(), 30, y + 10, 28, 17);
+            const icon = (time * 36 / 100) * 96;
+            self.bitmap(a.entries[31][icon..][0..96], 30, y + 80, 12, 8, true);
+            const animation = (@as(usize, weapon.id) * 48 + time * 48 / 100) * 408;
+            self.bitmap(a.entries[11][animation..][0..408], 40, y + 48, 34, 12, true);
+            var buffer: [32]u8 = undefined;
+            const stock = if (game.unlimited_clips)
+                "UNLIMITED!"
+            else
+                std.fmt.bufPrint(&buffer, "{d} X {d}", .{ weapon.ammo, weapon.clips }) catch unreachable;
+            self.textWithFont(a, stock, 50, y + 82, 28, 16);
         }
     }
 
     fn help(self: *Frame, game: *const sim.Game) void {
         const a = game.assets;
-        self.shade(a, 35, 35, 570, 325);
-        self.centered(a, "PLAYER CONTROLS", 52, 31);
+        const rows_height: i32 = @intCast((controls.actions.len - 1) * 22);
+        const content_height = 62 + rows_height + a.entries[18][1];
+        const top = self.menuPanel(a, 570, content_height + 76, content_height);
+        self.centered(a, "PLAYER CONTROLS", top, 31);
 
-        self.centeredAt(a, "PLAYER 1", 310, 84, 31);
-        self.centeredAt(a, "PLAYER 2", 490, 84, 31);
+        self.centeredAt(a, "PLAYER 1", 310, top + 32, 31);
+        self.centeredAt(a, "PLAYER 2", 490, top + 32, 31);
 
         for (controls.actions, 0..) |action, row| {
-            const y: i32 = 114 + @as(i32, @intCast(row)) * 22;
+            const y: i32 = top + 62 + @as(i32, @intCast(row)) * 22;
             var buffer: [16]u8 = undefined;
             const label = std.fmt.bufPrint(&buffer, "{s}:", .{action.label()}) catch unreachable;
             self.text(a, label, 60, y, 27);

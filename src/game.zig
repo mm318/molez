@@ -23,8 +23,23 @@ pub const MenuItem = enum {
     player3,
     player4,
     lives,
+    reload_speed,
     unlimited_clips,
     music,
+};
+
+pub const ReloadSpeed = enum(u3) {
+    normal = 1,
+    double = 2,
+    quadruple = 4,
+
+    pub fn label(self: ReloadSpeed) []const u8 {
+        return switch (self) {
+            .normal => "NORMAL",
+            .double => "2X",
+            .quadruple => "4X",
+        };
+    }
 };
 
 pub const Input = struct {
@@ -437,7 +452,8 @@ pub const Game = struct {
     sounds: [64]Sound = undefined,
     sound_count: usize = 0,
     menu_index: usize = 0,
-    lives: u16 = 12,
+    lives: ?u16 = null,
+    reload_speed: ReloadSpeed = .double,
     music: bool = true,
     music_track: u8 = 1,
     strict_collision: bool = true,
@@ -645,10 +661,17 @@ pub const Game = struct {
                 if (std.mem.count(bool, &self.enabled, &.{true}) == 0) self.enabled[i] = true;
             },
             .lives => {
-                const choices = [_]u16{ 12, 5, 1 };
-                const current = std.mem.indexOfScalar(u16, &choices, self.lives) orelse 0;
+                const choices = [_]?u16{ 1, 5, 12, null };
+                const current = std.mem.indexOfScalar(?u16, &choices, self.lives) orelse 0;
                 const next: usize = @intCast(@mod(@as(i32, @intCast(current)) + delta, @as(i32, choices.len)));
                 self.lives = choices[next];
+            },
+            .reload_speed => {
+                const choices = std.enums.values(ReloadSpeed);
+                const current = std.mem.indexOfScalar(ReloadSpeed, choices, self.reload_speed).?;
+                const count: i32 = @intCast(choices.len);
+                const next: usize = @intCast(@mod(@as(i32, @intCast(current)) + delta, count));
+                self.reload_speed = choices[next];
             },
             .unlimited_clips => self.unlimited_clips = !self.unlimited_clips,
             .music => self.music = !self.music,
@@ -738,7 +761,8 @@ pub const Game = struct {
         if (self.phase != .playing) return;
 
         for (self.players, self.enabled, 0..) |p, enabled, i| {
-            if (enabled and p.health <= 0 and p.respawn == 0 and p.kills < self.lives) self.respawnPlayer(i);
+            const can_respawn = if (self.lives) |limit| p.kills < limit else true;
+            if (enabled and p.health <= 0 and p.respawn == 0 and can_respawn) self.respawnPlayer(i);
         }
 
         for (&self.players, inputs, self.previous, self.enabled, 0..) |*p, input, prev, enabled, i| {
@@ -799,11 +823,13 @@ pub const Game = struct {
 
         self.flash -|= 1;
 
-        for (self.players, self.enabled, 0..) |p, enabled, i| {
-            if (enabled and p.kills >= self.lives and p.health <= 0) {
-                self.winner = i;
-                self.phase = .results;
-                break;
+        if (self.lives) |limit| {
+            for (self.players, self.enabled, 0..) |p, enabled, i| {
+                if (enabled and p.kills >= limit and p.health <= 0) {
+                    self.winner = i;
+                    self.phase = .results;
+                    break;
+                }
             }
         }
     }
@@ -1007,13 +1033,19 @@ pub const Game = struct {
         self.particle(child, parent, vx, vy, parent.x >> 10, parent.y >> 10);
     }
 
+    pub fn reloadTicks(self: *const Game, weapon: u8) u16 {
+        const divisor: u32 = @backingInt(self.reload_speed);
+        const duration: u32 = self.assets.weapons[weapon].reload;
+        return @intCast((duration + divisor - 1) / divisor);
+    }
+
     pub fn beginReload(self: *Game, i: usize) void {
         const p = &self.players[i];
         const slot = &p.weapons[p.slot];
         if (p.reload != 0 or (slot.clips == 0 and !self.unlimited_clips)) return;
 
         if (!self.unlimited_clips) slot.clips -= 1;
-        p.reload = self.assets.weapons[slot.id].reload;
+        p.reload = self.reloadTicks(slot.id);
         slot.ammo = self.assets.weapons[slot.id].ammo;
     }
 

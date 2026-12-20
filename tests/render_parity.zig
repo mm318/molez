@@ -1,5 +1,6 @@
 const std = @import("std");
 const molez = @import("molez");
+const original_game = @import("reference_game.zig");
 
 const art = molez.assets;
 const sim = molez.game;
@@ -70,7 +71,7 @@ pub fn check() !void {
     var different_cases: usize = 0;
 
     for (fixture.value.cases) |case| {
-        game.* = sim.Game.init(&assets);
+        game.* = original_game.init(&assets);
         @memset(&frame.indexed, 0);
         @memset(&game.world.material, 0);
         const x: usize = @intCast(case.rect[0]);
@@ -214,7 +215,7 @@ pub fn checkFire() !void {
     defer allocator.destroy(game);
 
     for (captured.value) |shot| {
-        game.* = sim.Game.init(&assets);
+        game.* = original_game.init(&assets);
         const p = &game.players[0];
         p.x = shot.before.x;
         p.y = shot.before.y;
@@ -288,7 +289,7 @@ pub fn checkEffects() !void {
     defer allocator.destroy(game);
 
     for (captured.value) |sample| {
-        game.* = sim.Game.init(&assets);
+        game.* = original_game.init(&assets);
         game.enabled = @splat(false);
         @memset(&game.world.material, 0);
         const initial = sample.initial[0];
@@ -366,7 +367,7 @@ pub fn checkHits() !void {
     defer allocator.destroy(game);
 
     for (captured.value) |hit| {
-        game.* = sim.Game.init(&assets);
+        game.* = original_game.init(&assets);
         @memset(&game.world.material, 0);
         game.enabled = .{ false, true, false, false };
         const p = &game.players[1];

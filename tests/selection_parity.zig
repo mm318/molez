@@ -1,5 +1,6 @@
 const std = @import("std");
 const molez = @import("molez");
+const original_game = @import("reference_game.zig");
 
 pub fn rendering() !void {
     const allocator = std.testing.allocator;
@@ -26,7 +27,7 @@ pub fn rendering() !void {
     defer allocator.destroy(frame);
 
     for (cases.value) |case| {
-        game.* = molez.game.Game.init(&assets);
+        game.* = original_game.init(&assets);
         game.phase = .selection;
         @memset(&game.world.material, 1);
         @memcpy(&game.world.foreground, pixels[0..256000]);
@@ -46,7 +47,16 @@ pub fn rendering() !void {
             };
         }
 
-        frame.render(game);
+        // Keep the captured DOS coordinates for artwork comparisons. The live
+        // selection screen centers these rows for the enabled player count.
+        @memcpy(&frame.indexed, &game.world.foreground);
+
+        for (game.enabled, 0..) |enabled, i| {
+            if (!enabled) continue;
+            const y: i32 = 10 + @as(i32, @intCast(i)) * 95;
+            frame.shade(&assets, 20, y, 600, 90);
+            frame.drawLoadout(game, &game.rng, i, y);
+        }
         var differences: usize = 0;
 
         for (frame.indexed, pixels[case.offset..][0..256000], 0..) |actual, expected, i| {
@@ -91,7 +101,7 @@ pub fn controls() !void {
     defer assets.deinit();
     const game = try allocator.create(molez.game.Game);
     defer allocator.destroy(game);
-    game.* = molez.game.Game.init(&assets);
+    game.* = original_game.init(&assets);
     game.phase = .selection;
 
     for (0..2) |i| for ([_]u8{ 5, 0, 13 }, 0..) |id, j| {

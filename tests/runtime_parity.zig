@@ -1,5 +1,6 @@
 const std = @import("std");
 const molez = @import("molez");
+const original_game = @import("reference_game.zig");
 
 const Particle = struct {
     slot: usize,
@@ -188,7 +189,7 @@ pub fn entities() !void {
     defer allocator.destroy(game);
 
     for (fixture.value) |case| {
-        game.* = molez.game.Game.init(&assets);
+        game.* = original_game.init(&assets);
         @memset(&game.entities, .{});
         @memset(&game.world.material, 0);
         @memset(&game.world.foreground, 12);
@@ -309,7 +310,7 @@ pub fn movement() !void {
     defer allocator.destroy(game);
 
     for (fixture.value.cases) |case| {
-        game.* = molez.game.Game.init(&assets);
+        game.* = original_game.init(&assets);
         game.strict_collision = case.strict;
         @memset(&game.world.material, 0);
 
@@ -370,7 +371,7 @@ pub fn spawns() !void {
     defer allocator.destroy(game);
 
     for (fixture.value) |sample| {
-        game.* = molez.game.Game.init(&assets);
+        game.* = original_game.init(&assets);
         @memset(&game.world.material, 0);
         @memset(game.world.material[250 * 640 .. 255 * 640], 1);
 
@@ -449,7 +450,7 @@ pub fn explosions() !void {
     defer allocator.destroy(game);
 
     for (fixture.value) |sample| {
-        game.* = molez.game.Game.init(&assets);
+        game.* = original_game.init(&assets);
         @memset(&game.world.material, sample.terrain);
         @memset(&game.world.foreground, 12);
         configurePlayers(game, sample.players);
@@ -565,7 +566,7 @@ pub fn largeClouds() !void {
     defer allocator.destroy(frame);
 
     for (fixture.value) |case| {
-        game.* = molez.game.Game.init(&assets);
+        game.* = original_game.init(&assets);
         @memset(&game.world.material, 0);
         @memset(&game.entities, .{});
         game.entities[0] = try particle(case.inactive, &assets);
@@ -661,7 +662,7 @@ pub fn deaths() !void {
     defer allocator.destroy(game);
 
     for (fixture.value) |case| {
-        game.* = molez.game.Game.init(&assets);
+        game.* = original_game.init(&assets);
         @memset(&game.entities, .{});
         @memset(&game.world.material, case.soil);
         @memset(&game.world.foreground, 12);
@@ -732,7 +733,7 @@ pub fn ticks() !void {
     defer assets.deinit();
     const game = try allocator.create(molez.game.Game);
     defer allocator.destroy(game);
-    game.* = molez.game.Game.init(&assets);
+    game.* = original_game.init(&assets);
     game.phase = .playing;
     @memset(&game.entities, .{});
     @memset(&game.world.material, 0);
@@ -845,7 +846,7 @@ pub fn presentation() !void {
     defer allocator.destroy(frame);
 
     for (cases.value) |case| {
-        game.* = molez.game.Game.init(&assets);
+        game.* = original_game.init(&assets);
         @memset(&game.world.material, 0);
         const p = &game.players[0];
         p.x = 320 * 1024;
@@ -910,7 +911,7 @@ pub fn diggingAndEntry() !void {
     defer allocator.destroy(game);
 
     for (cases.value) |case| {
-        game.* = molez.game.Game.init(&assets);
+        game.* = original_game.init(&assets);
         @memset(&game.entities, .{});
         @memset(&game.world.material, case.soil);
         @memset(&game.world.foreground, 12);
@@ -942,7 +943,7 @@ pub fn diggingAndEntry() !void {
     defer entries.deinit();
 
     for (entries.value) |entry| {
-        game.* = molez.game.Game.init(&assets);
+        game.* = original_game.init(&assets);
         @memset(&game.entities, .{});
         @memset(&game.world.material, 1);
         configurePlayers(game, entry.players);
@@ -985,7 +986,7 @@ pub fn reloadBoundary() !void {
     defer assets.deinit();
     const game = try allocator.create(molez.game.Game);
     defer allocator.destroy(game);
-    game.* = molez.game.Game.init(&assets);
+    game.* = original_game.init(&assets);
     game.phase = .playing;
     game.enabled = .{ true, false, false, false };
     const p = &game.players[0];
@@ -1042,7 +1043,7 @@ pub fn weaponInteractions() !void {
     defer allocator.destroy(game);
 
     for (cases.value) |case| {
-        game.* = molez.game.Game.init(&assets);
+        game.* = original_game.init(&assets);
         @memset(&game.entities, .{});
         @memset(&game.world.material, 0);
         @memset(&game.world.foreground, 12);
@@ -1107,7 +1108,7 @@ pub fn bleeding() !void {
     defer allocator.destroy(game);
 
     for (cases.value) |case| {
-        game.* = molez.game.Game.init(&assets);
+        game.* = original_game.init(&assets);
         @memset(&game.entities, .{});
         @memset(&game.world.material, 0);
         @memset(game.world.material[250 * 640 .. 255 * 640], 1);
@@ -1167,7 +1168,7 @@ pub fn reloadRates() !void {
     defer allocator.destroy(game);
 
     for (cases.value) |case| {
-        game.* = molez.game.Game.init(&assets);
+        game.* = original_game.init(&assets);
         game.phase = .playing;
         game.enabled = .{ true, false, false, false };
         game.players[0].weapons[0] = .{ .id = case.weapon, .ammo = 0, .clips = assets.weapons[case.weapon].clips };

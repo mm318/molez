@@ -23,6 +23,7 @@ pub fn controls() !void {
         .player3,
         .player4,
         .lives,
+        .reload_speed,
         .unlimited_clips,
         .music,
     };
@@ -67,10 +68,31 @@ pub fn controls() !void {
     try std.testing.expect(game.enabled[1]);
 
     game.menu_index = @backingInt(sim.MenuItem.lives);
-    game.adjustOption(1);
-    try std.testing.expectEqual(@as(u16, 5), game.lives);
+    try std.testing.expect(game.lives == null);
     game.adjustOption(-1);
-    try std.testing.expectEqual(@as(u16, 12), game.lives);
+    try std.testing.expectEqual(@as(?u16, 12), game.lives);
+    game.adjustOption(1);
+    try std.testing.expect(game.lives == null);
+
+    for ([_]?u16{ 1, 5, 12, null }) |lives| {
+        game.adjustOption(1);
+        try std.testing.expectEqual(lives, game.lives);
+    }
+
+    for ([_]?u16{ 12, 5, 1, null }) |lives| {
+        game.adjustOption(-1);
+        try std.testing.expectEqual(lives, game.lives);
+    }
+
+    try std.testing.expect(game.lives == null);
+    game.menu_index = @backingInt(sim.MenuItem.reload_speed);
+    try std.testing.expectEqual(sim.ReloadSpeed.double, game.reload_speed);
+    game.adjustOption(1);
+    try std.testing.expectEqual(sim.ReloadSpeed.quadruple, game.reload_speed);
+    game.adjustOption(1);
+    try std.testing.expectEqual(sim.ReloadSpeed.normal, game.reload_speed);
+    game.adjustOption(-1);
+    try std.testing.expectEqual(sim.ReloadSpeed.quadruple, game.reload_speed);
     game.menu_index = @backingInt(sim.MenuItem.unlimited_clips);
     game.activate();
     try std.testing.expect(game.unlimited_clips);
@@ -150,21 +172,25 @@ pub fn rendering() !void {
         value: ?[]const u8 = null,
     };
     const rows = [_]Row{
-        .{ .label = "NEW GAME", .y = 100 },
-        .{ .label = "SCENE:", .y = 128, .value = "RANDOM" },
-        .{ .label = "REGENERATE LEVEL", .y = 142 },
-        .{ .label = "INFO", .y = 170 },
-        .{ .label = "QUIT", .y = 198 },
-        .{ .label = "PLAYER1 (KEYBOARD1):", .y = 226, .value = "OFF" },
-        .{ .label = "PLAYER2 (KEYBOARD2):", .y = 240, .value = "OFF" },
-        .{ .label = "PLAYER3 (GAMEPAD1):", .y = 254, .value = "OFF" },
-        .{ .label = "PLAYER4 (GAMEPAD2):", .y = 268, .value = "OFF" },
-        .{ .label = "LIVES:", .y = 282, .value = "12" },
-        .{ .label = "UNLIMITED CLIPS:", .y = 296, .value = "OFF" },
-        .{ .label = "MUSIC:", .y = 310, .value = "ON" },
+        .{ .label = "NEW GAME", .y = 98 },
+        .{ .label = "SCENE:", .y = 126, .value = "RANDOM" },
+        .{ .label = "REGENERATE LEVEL", .y = 140 },
+        .{ .label = "INFO", .y = 168 },
+        .{ .label = "QUIT", .y = 196 },
+        .{ .label = "PLAYER1 (KEYBOARD1):", .y = 224, .value = "OFF" },
+        .{ .label = "PLAYER2 (KEYBOARD2):", .y = 238, .value = "OFF" },
+        .{ .label = "PLAYER3 (GAMEPAD1):", .y = 252, .value = "OFF" },
+        .{ .label = "PLAYER4 (GAMEPAD2):", .y = 266, .value = "OFF" },
+        .{ .label = "LIVES:", .y = 280, .value = "∞" },
+        .{ .label = "RELOAD SPEED:", .y = 294, .value = "2X" },
+        .{ .label = "UNLIMITED CLIPS:", .y = 308, .value = "OFF" },
+        .{ .label = "MUSIC:", .y = 322, .value = "ON" },
     };
 
     actual.render(game);
+    expected.text(&assets, "Lunar Playground", 3, 3, 0);
+    expected.text(&assets, "Lunar Playground", 2, 2, 30);
+    try std.testing.expectEqualSlices(u8, expected.indexed[0 .. 14 * 640], actual.indexed[0 .. 14 * 640]);
 
     for (rows, 0..) |row, index| {
         if (row.value) |value| {
@@ -194,7 +220,7 @@ pub fn rendering() !void {
         try expectRow(actual, expected, row.y);
     }
 
-    for ([_]usize{ 114, 156, 184, 212 }) |y| {
+    for ([_]usize{ 112, 154, 182, 210 }) |y| {
         try expectRow(actual, expected, y);
     }
 
@@ -202,15 +228,42 @@ pub fn rendering() !void {
         game.scene_choice = choice;
         actual.render(game);
         @memset(&expected.indexed, 0);
-        expected.text(&assets, "SCENE:", 194, 128, 20);
+        expected.text(&assets, "SCENE:", 194, 126, 20);
         const value = if (choice == 0) "Lunar Playground" else "World War 2";
-        expected.text(&assets, value, 446 - textWidth(value), 128, 25);
-        try expectRow(actual, expected, 128);
+        expected.text(&assets, value, 446 - textWidth(value), 126, 25);
+        try expectRow(actual, expected, 126);
     }
 }
 
+pub fn infinityGlyph() !void {
+    const allocator = std.testing.allocator;
+    var assets = try molez.assets.Assets.init(allocator);
+    defer assets.deinit();
+    const frame = try allocator.create(draw.Frame);
+    defer allocator.destroy(frame);
+    const expected = try allocator.create(draw.Frame);
+    defer allocator.destroy(expected);
+    @memset(&frame.indexed, 0);
+    @memset(&expected.indexed, 0);
+    frame.text(&assets, "∞X", 0, 0, 25);
+    expected.text(&assets, "X", 11, 0, 25);
+    var visible = false;
+
+    for (0..10) |row| {
+        visible = visible or std.mem.indexOfScalar(u8, frame.indexed[row * 640 ..][0..10], 25) != null;
+        try std.testing.expectEqual(@as(u8, 0), frame.indexed[row * 640 + 10]);
+        try std.testing.expectEqualSlices(
+            u8,
+            expected.indexed[row * 640 + 11 ..][0 .. 640 - 11],
+            frame.indexed[row * 640 + 11 ..][0 .. 640 - 11],
+        );
+    }
+
+    try std.testing.expect(visible);
+}
+
 fn textWidth(text: []const u8) i32 {
-    return @as(i32, @intCast(text.len)) * 11 - 1;
+    return @as(i32, @intCast(if (std.mem.eql(u8, text, "∞")) 1 else text.len)) * 11 - 1;
 }
 
 fn expectRow(actual: *const draw.Frame, expected: *const draw.Frame, y: usize) !void {
@@ -240,9 +293,9 @@ pub fn playerControls() !void {
     @memset(&expected.indexed, 0);
     actual.render(game);
 
-    expected.text(&assets, "PLAYER CONTROLS", 238, 52, 31);
-    expected.text(&assets, "PLAYER 1", 266, 84, 31);
-    expected.text(&assets, "PLAYER 2", 446, 84, 31);
+    expected.text(&assets, "PLAYER CONTROLS", 238, 76, 31);
+    expected.text(&assets, "PLAYER 1", 266, 108, 31);
+    expected.text(&assets, "PLAYER 2", 446, 108, 31);
     const rows = [_][3][]const u8{
         .{ "LEFT:", "F", "LEFT ARROW" },
         .{ "RIGHT:", "H", "RIGHT ARROW" },
@@ -256,7 +309,7 @@ pub fn playerControls() !void {
     };
 
     for (rows, 0..) |row, i| {
-        const y: i32 = 114 + @as(i32, @intCast(i)) * 22;
+        const y: i32 = 138 + @as(i32, @intCast(i)) * 22;
         expected.text(&assets, row[0], 60, y, 27);
         expected.text(&assets, row[1], @divTrunc(620 - textWidth(row[1]), 2), y, 27);
         expected.text(&assets, row[2], @divTrunc(980 - textWidth(row[2]), 2), y, 27);
@@ -266,8 +319,8 @@ pub fn playerControls() !void {
     // player 3/4, pause and mute instructions have been removed.
     try std.testing.expectEqualSlices(
         u8,
-        expected.indexed[35 * 640 .. 360 * 640],
-        actual.indexed[35 * 640 .. 360 * 640],
+        expected.indexed[38 * 640 .. 362 * 640],
+        actual.indexed[38 * 640 .. 362 * 640],
     );
 }
 
@@ -290,14 +343,14 @@ pub fn pausedRendering() !void {
     const labels = [_][]const u8{ "RESUME", "MAIN MENU", "QUIT" };
 
     for (labels, 0..) |label, i| {
-        const y = 181 + i * 20;
+        const y = 188 + i * 20;
         expected.text(&assets, label, @divTrunc(640 - textWidth(label), 2), @intCast(y), 31);
     }
 
     for (labels, 0..) |_, i| {
         game.menu_index = i;
         actual.render(game);
-        const top = 177 + i * 20;
+        const top = 184 + i * 20;
 
         for ([_]usize{ top, top + 17 }) |y| {
             for (actual.indexed[y * 640 + 200 ..][0..240]) |pixel| {
@@ -311,7 +364,7 @@ pub fn pausedRendering() !void {
         }
 
         for (labels, 0..) |_, row| {
-            const y = 181 + row * 20;
+            const y = 188 + row * 20;
             for (y..y + 10) |at| {
                 try std.testing.expectEqualSlices(
                     u8,
@@ -319,6 +372,94 @@ pub fn pausedRendering() !void {
                     actual.indexed[at * 640 + 201 ..][0..238],
                 );
             }
+        }
+    }
+}
+
+pub fn verticalAlignment() !void {
+    const allocator = std.testing.allocator;
+    var assets = try molez.assets.Assets.init(allocator);
+    defer assets.deinit();
+    const game = try allocator.create(sim.Game);
+    defer allocator.destroy(game);
+    game.* = sim.Game.init(&assets);
+    @memset(&game.world.material, 0);
+    @memset(&game.world.background, 100);
+    const frame = try allocator.create(draw.Frame);
+    defer allocator.destroy(frame);
+    const palette = assets.entries[0];
+    const shade: u8 = @intCast((@as(u16, palette[300]) + palette[301] + palette[302]) >> 4);
+
+    const Panel = struct {
+        phase: sim.Phase,
+        left: usize,
+        width: usize,
+        top: usize,
+        height: usize,
+        colors: []const u8,
+    };
+    const panels = [_]Panel{
+        .{ .phase = .menu, .left = 120, .width = 400, .top = 48, .height = 304, .colors = &.{ 20, 25, 30, 31 } },
+        .{ .phase = .help, .left = 35, .width = 570, .top = 38, .height = 324, .colors = &.{ 27, 31 } },
+        .{ .phase = .paused, .left = 175, .width = 290, .top = 144, .height = 112, .colors = &.{31} },
+        .{ .phase = .results, .left = 135, .width = 370, .top = 100, .height = 200, .colors = &.{ 22, 31 } },
+    };
+
+    for (panels) |panel| {
+        game.phase = panel.phase;
+
+        for (1..5) |count| {
+            game.enabled = @splat(false);
+            @memset(game.enabled[0..count], true);
+            frame.render(game);
+            try std.testing.expectEqual(@as(usize, 400), panel.top * 2 + panel.height);
+
+            // The theme label and gameplay HUD occupy the top fourteen rows.
+            for (14..400) |y| {
+                const expected: u8 = if (y >= panel.top and y < panel.top + panel.height) shade else 100;
+                try std.testing.expectEqual(expected, frame.indexed[y * 640 + panel.left]);
+            }
+
+            var first: usize = 400;
+            var last: usize = 0;
+
+            for (panel.top..panel.top + panel.height) |y| {
+                for (frame.indexed[y * 640 + panel.left ..][0..panel.width]) |pixel| {
+                    if (std.mem.indexOfScalar(u8, panel.colors, pixel) == null) continue;
+                    first = @min(first, y);
+                    last = y;
+                }
+            }
+
+            try std.testing.expect(first <= last);
+            const above = first - panel.top;
+            const below = panel.top + panel.height - last - 1;
+            errdefer std.debug.print("{s}, {d} players: text padding {d}/{d}\n", .{
+                @tagName(panel.phase), count, above, below,
+            });
+            try std.testing.expect(@max(above, below) - @min(above, below) <= 1);
+        }
+    }
+
+    game.phase = .selection;
+    const player_sets = [_][4]bool{
+        .{ true, false, false, false },
+        .{ true, true, false, false },
+        .{ true, true, true, false },
+        .{ true, true, true, true },
+        .{ false, true, false, true },
+    };
+
+    for (player_sets) |enabled| {
+        game.enabled = enabled;
+        frame.render(game);
+        const count = std.mem.count(bool, &enabled, &.{true});
+        const height = count * 95 - 5;
+        const top = (400 - height) / 2;
+
+        for (0..400) |y| {
+            const within_panel = y >= top and y < top + height and (y - top) % 95 < 90;
+            try std.testing.expectEqual(@as(u8, if (within_panel) shade else 100), frame.indexed[y * 640 + 20]);
         }
     }
 }

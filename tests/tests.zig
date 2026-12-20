@@ -10,7 +10,7 @@ test "DOS selection axes, shared repeat timer and ready toggle match controls" {
     try @import("selection_parity.zig").controls();
 }
 
-test "DOS weapon selection layout, animations and flashing highlights match pixels" {
+test "DOS weapon selection artwork, animations and flashing highlights match pixels" {
     try @import("selection_parity.zig").rendering();
 }
 
@@ -55,6 +55,26 @@ test "random scenes vary on regeneration and named scene themes stay selected" {
 
 test "menu text is centered with blank rows and aligned option values" {
     try @import("menu.zig").rendering();
+}
+
+test "menu panels and their text are vertically centered for every player count" {
+    try @import("menu.zig").verticalAlignment();
+}
+
+test "reload speeds scale all weapons and preserve clips, HUD and firing boundaries" {
+    try @import("settings.zig").reloadSpeeds();
+}
+
+test "infinite lives is the default and keeps respawning beyond finite limits" {
+    try @import("settings.zig").infiniteLives();
+}
+
+test "suicides subtract one frag, deaths cannot score twice and opponent kills add one" {
+    try @import("settings.zig").suicideScoring();
+}
+
+test "infinity renders as one visible font cell beside ordinary text" {
+    try @import("menu.zig").infinityGlyph();
 }
 
 test "pause menu uses a constant outline centered around each text row" {
@@ -195,6 +215,7 @@ test "recorded original grenade launcher transition and reload boundary" {
     const game = try std.testing.allocator.create(sim.Game);
     defer std.testing.allocator.destroy(game);
     game.* = sim.Game.init(&a);
+    game.reload_speed = .normal;
     game.startMatch();
 
     for (0..201) |_| game.update(@splat(.{}));
@@ -243,6 +264,7 @@ test "switching retains reload, pause freezes physics, scoring determines result
     const game = try std.testing.allocator.create(sim.Game);
     defer std.testing.allocator.destroy(game);
     game.* = sim.Game.init(&a);
+    game.reload_speed = .normal;
     game.startMatch();
 
     for (0..201) |_| game.update(@splat(.{}));
