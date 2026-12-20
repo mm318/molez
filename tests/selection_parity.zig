@@ -3,7 +3,18 @@ const molez = @import("molez");
 
 pub fn rendering() !void {
     const allocator = std.testing.allocator;
-    const Case = struct { name: []const u8, tick: u8, slots: [4]usize, enabled: [4]bool, unlimited: bool, weapons: [4][3]u8, offset: usize, rng_after: u32 };
+
+    const Case = struct {
+        name: []const u8,
+        tick: u8,
+        slots: [4]usize,
+        enabled: [4]bool,
+        unlimited: bool,
+        weapons: [4][3]u8,
+        offset: usize,
+        rng_after: u32,
+    };
+
     const cases = try std.json.parseFromSlice([]const Case, allocator, @embedFile("fixtures/dos-selection.json"), .{});
     defer cases.deinit();
     const pixels = @embedFile("fixtures/dos-selection.bin");
@@ -13,6 +24,7 @@ pub fn rendering() !void {
     defer allocator.destroy(game);
     const frame = try allocator.create(molez.draw.Frame);
     defer allocator.destroy(frame);
+
     for (cases.value) |case| {
         game.* = molez.game.Game.init(&assets);
         game.phase = .selection;
@@ -22,31 +34,58 @@ pub fn rendering() !void {
         game.unlimited_clips = case.unlimited;
         game.selection_tick = case.tick;
         game.rng.state = 1;
+
         for (&game.players, case.weapons, case.slots) |*p, weapons, slot| {
             p.ready = slot == 3;
             p.slot = if (slot == 3) 0 else slot;
-            for (&p.weapons, weapons) |*w, id| w.* = .{ .id = id, .ammo = assets.weapons[id].ammo, .clips = assets.weapons[id].clips };
+
+            for (&p.weapons, weapons) |*w, id| w.* = .{
+                .id = id,
+                .ammo = assets.weapons[id].ammo,
+                .clips = assets.weapons[id].clips,
+            };
         }
+
         frame.render(game);
         var differences: usize = 0;
+
         for (frame.indexed, pixels[case.offset..][0..256000], 0..) |actual, expected, i| {
             if (actual != expected) {
-                if (differences < 6) std.debug.print("Selection {s} pixel {d},{d}: expected {d}, got {d}\n", .{ case.name, i % 640, i / 640, expected, actual });
+                if (differences < 6) std.debug.print(
+                    "Selection {s} pixel {d},{d}: expected {d}, got {d}\n",
+                    .{ case.name, i % 640, i / 640, expected, actual },
+                );
                 differences += 1;
             }
         }
+
         if (differences > 0) {
             std.debug.print("Selection {s}: {d} different pixels\n", .{ case.name, differences });
+
             return error.SelectionParity;
         }
+
         try std.testing.expectEqual(case.rng_after, game.rng.state);
     }
 }
 
 pub fn controls() !void {
     const allocator = std.testing.allocator;
-    const Step = struct { input: molez.game.Input, slots: [2]usize, timers: [2]u8, tick: u8, weapons: [2][3]u8 };
-    const steps = try std.json.parseFromSlice([]const Step, allocator, @embedFile("fixtures/dos-selection-controls.json"), .{});
+
+    const Step = struct {
+        input: molez.game.Input,
+        slots: [2]usize,
+        timers: [2]u8,
+        tick: u8,
+        weapons: [2][3]u8,
+    };
+
+    const steps = try std.json.parseFromSlice(
+        []const Step,
+        allocator,
+        @embedFile("fixtures/dos-selection-controls.json"),
+        .{},
+    );
     defer steps.deinit();
     var assets = try molez.assets.Assets.init(allocator);
     defer assets.deinit();
@@ -54,17 +93,26 @@ pub fn controls() !void {
     defer allocator.destroy(game);
     game.* = molez.game.Game.init(&assets);
     game.phase = .selection;
+
     for (0..2) |i| for ([_]u8{ 5, 0, 13 }, 0..) |id, j| {
         game.players[i].weapons[j] = .{ .id = id, .ammo = assets.weapons[id].ammo, .clips = assets.weapons[id].clips };
     };
+
     for (steps.value, 0..) |step, tick| {
-        game.update(.{ step.input, .{}, .{}, .{} });
+        game.update(.{
+            step.input,
+            .{},
+            .{},
+            .{},
+        });
         errdefer std.debug.print("Selection controls tick {d}\n", .{tick + 1});
         try std.testing.expectEqual(molez.game.Phase.selection, game.phase);
         try std.testing.expectEqual(step.tick, game.selection_tick);
+
         for (game.players[0..2], step.slots, step.timers, step.weapons, 0..) |p, slot, timer, weapons, i| {
             try std.testing.expectEqual(slot, if (p.ready) @as(usize, 3) else p.slot);
             try std.testing.expectEqual(timer, game.selection_repeat[i]);
+
             for (p.weapons, weapons) |w, id| try std.testing.expectEqual(id, w.id);
         }
     }

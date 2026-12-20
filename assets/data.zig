@@ -1,4 +1,5 @@
 // Embedded game resources.
+
 pub const main_dat = @embedFile("MAIN.DAT");
 pub const main_idx = @embedFile("MAIN.IDX");
 pub const weapons = @embedFile("WEAPONS.CFG");
@@ -13,6 +14,7 @@ pub const scenes = [_][]const u8{
     @embedFile("BELTO.SCN"),
     @embedFile("WW2.SCN"),
 };
+
 pub const sounds = [_][]const u8{
     @embedFile("EXP10.SFX"),
     @embedFile("EXP20.SFX"),
@@ -51,6 +53,7 @@ pub const sounds = [_][]const u8{
     @embedFile("FLAMER.SFX"),
     @embedFile("PLASMA.SFX"),
 };
+
 pub const music = [_][]const u8{
     @embedFile("MENU.MUS"),
     @embedFile("INGAME1.MUS"),

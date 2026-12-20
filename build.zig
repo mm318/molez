@@ -9,21 +9,34 @@ const emsdk_version = "7.0.5";
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
+
     const emsdk = b.dependency("emsdk", .{});
     const system_include_path: ?std.Build.LazyPath = if (target.result.os.tag == .emscripten)
         b.option(std.Build.LazyPath, "system_include_path", "System header search path for cross-compiling") orelse
             emsdk.path("upstream/emscripten/cache/sysroot/include")
     else
         null;
-    const core_mod = b.createModule(.{ .root_source_file = b.path("src/lib.zig"), .target = target, .optimize = optimize });
+
+    const core_mod = b.createModule(.{
+        .root_source_file = b.path("src/lib.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
     addAssets(b, core_mod);
     addTracker(b, core_mod, target, optimize, system_include_path);
-    const tests_mod = b.createModule(.{ .root_source_file = b.path("tests/tests.zig"), .target = target, .optimize = optimize });
+
+    const tests_mod = b.createModule(.{
+        .root_source_file = b.path("tests/tests.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
     tests_mod.addImport("molez", core_mod);
     const tests = b.addTest(.{ .root_module = tests_mod });
     b.step("test", "Test asset formats and game simulation").dependOn(&b.addRunArtifact(tests).step);
+
     const install_sdk = sdkCommand(b, emsdk);
     install_sdk.addArgs(&.{ "install", emsdk_version });
+
     const activate_sdk = sdkCommand(b, emsdk);
     activate_sdk.addArgs(&.{ "activate", emsdk_version });
     activate_sdk.step.dependOn(&install_sdk.step);
@@ -39,6 +52,7 @@ pub fn build(b: *std.Build) void {
     });
     addAssets(b, app_mod);
     addTracker(b, app_mod, target, optimize, system_include_path);
+
     const app_exe = b.addExecutable(.{
         .name = "molez",
         .root_module = app_mod,
@@ -75,7 +89,13 @@ pub fn build(b: *std.Build) void {
     run.dependOn(&run_app.step);
 }
 
-fn buildWeb(b: *std.Build, emsdk: *std.Build.Dependency, target: std.Build.ResolvedTarget, optimize: std.builtin.OptimizeMode, system_include_path: std.Build.LazyPath) void {
+fn buildWeb(
+    b: *std.Build,
+    emsdk: *std.Build.Dependency,
+    target: std.Build.ResolvedTarget,
+    optimize: std.builtin.OptimizeMode,
+    system_include_path: std.Build.LazyPath,
+) void {
     const lto: ?std.zig.LtoMode = if (optimize != .debug) .full else null;
 
     const app_mod = b.createModule(.{
@@ -86,6 +106,7 @@ fn buildWeb(b: *std.Build, emsdk: *std.Build.Dependency, target: std.Build.Resol
     });
     addAssets(b, app_mod);
     addTracker(b, app_mod, target, optimize, system_include_path);
+
     const app_lib = b.addLibrary(.{
         .linkage = .static,
         .name = "molez",
@@ -124,6 +145,7 @@ fn buildWeb(b: *std.Build, emsdk: *std.Build.Dependency, target: std.Build.Resol
 
     // Pass 'app_lib' and any static libraries or object files it links with as input files.
     // 'app_lib.getCompileDependencies()' will always return 'app_lib' as the first element.
+
     for (app_lib.getCompileDependencies(false)) |artifact| {
         if (artifact.isStaticLibrary() or artifact.kind == .obj) {
             run_emcc.addArtifactArg(artifact);
@@ -198,17 +220,26 @@ fn addAssets(b: *std.Build, app_mod: *std.Build.Module) void {
 
 fn emTool(b: *std.Build, emsdk: *std.Build.Dependency, name: []const u8) std.Build.LazyPath {
     const suffix = if (builtin.os.tag == .windows) ".bat" else "";
+
     return emsdk.path(b.fmt("upstream/emscripten/{s}{s}", .{ name, suffix }));
 }
 
 fn sdkCommand(b: *std.Build, emsdk: *std.Build.Dependency) *std.Build.Step.Run {
     if (builtin.os.tag == .windows) return b.addRunFile(emsdk.path("emsdk.bat"));
+
     const run = b.addSystemCommand(&.{"bash"});
     run.addFileArg(emsdk.path("emsdk"));
+
     return run;
 }
 
-fn addTracker(b: *std.Build, module: *std.Build.Module, target: std.Build.ResolvedTarget, optimize: std.builtin.OptimizeMode, system_include_path: ?std.Build.LazyPath) void {
+fn addTracker(
+    b: *std.Build,
+    module: *std.Build.Module,
+    target: std.Build.ResolvedTarget,
+    optimize: std.builtin.OptimizeMode,
+    system_include_path: ?std.Build.LazyPath,
+) void {
     const lto: ?std.zig.LtoMode = if (target.result.os.tag == .emscripten and optimize != .debug) .full else null;
     const judas = b.dependency("judas", .{
         .target = target,

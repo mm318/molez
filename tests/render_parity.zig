@@ -1,11 +1,32 @@
 const std = @import("std");
 const molez = @import("molez");
+
 const art = molez.assets;
 const sim = molez.game;
 const draw = molez.draw;
 
-const Sprite = struct { kind: u16, x: i32, y: i32, width: u16, height: u16, entry: u8, frame: u16, blend: u8, point: u16, light: u8 = 0, light_color: u8 = 0 };
-const Player = struct { health: f32, ammo: u16, score: i16, reload: u16, weapon: u8 };
+const Sprite = struct {
+    kind: u16,
+    x: i32,
+    y: i32,
+    width: u16,
+    height: u16,
+    entry: u8,
+    frame: u16,
+    blend: u8,
+    point: u16,
+    light: u8 = 0,
+    light_color: u8 = 0,
+};
+
+const Player = struct {
+    health: f32,
+    ammo: u16,
+    score: i16,
+    reload: u16,
+    weapon: u8,
+};
+
 const Case = struct {
     name: []const u8,
     kind: []const u8,
@@ -33,7 +54,12 @@ pub fn check() !void {
     const allocator = std.testing.allocator;
     var assets = try art.Assets.init(allocator);
     defer assets.deinit();
-    const fixture = try std.json.parseFromSlice(struct { cases: []const Case }, allocator, @embedFile("fixtures/dos-render.json"), .{ .ignore_unknown_fields = true });
+    const fixture = try std.json.parseFromSlice(
+        struct { cases: []const Case },
+        allocator,
+        @embedFile("fixtures/dos-render.json"),
+        .{ .ignore_unknown_fields = true },
+    );
     defer fixture.deinit();
     const bytes = @embedFile("fixtures/dos-render.bin");
     const game = try allocator.create(sim.Game);
@@ -42,6 +68,7 @@ pub fn check() !void {
     defer allocator.destroy(frame);
 
     var different_cases: usize = 0;
+
     for (fixture.value.cases) |case| {
         game.* = sim.Game.init(&assets);
         @memset(&frame.indexed, 0);
@@ -54,11 +81,13 @@ pub fn check() !void {
         const input = bytes[case.offset..][0..size];
         const expected = bytes[case.offset + size ..][0..size];
         const material = bytes[case.offset + size * 2 ..][0..size];
+
         for (0..height) |row| {
             const at = (y + row) * art.width + x;
             @memcpy(frame.indexed[at..][0..width], input[row * width ..][0..width]);
             @memcpy(game.world.material[at..][0..width], material[row * width ..][0..width]);
         }
+
         if (std.mem.eql(u8, case.kind, "text")) {
             frame.textWithFont(&assets, case.text, case.x, case.y, case.color, case.font);
         } else if (std.mem.eql(u8, case.kind, "shade")) {
@@ -77,6 +106,7 @@ pub fn check() !void {
             frame.cloud(&assets, &game.world, case.x, case.y, case.radius, case.age);
         } else if (std.mem.eql(u8, case.kind, "hud")) {
             game.enabled = .{ true, true, false, false };
+
             for (case.players, 0..) |config, i| {
                 const p = &game.players[i];
                 p.health = config.health;
@@ -85,53 +115,104 @@ pub fn check() !void {
                 p.weapons[0] = .{ .id = config.weapon, .ammo = config.ammo, .clips = 0 };
                 p.slot = 0;
             }
+
             frame.drawHud(game);
         } else if (std.mem.eql(u8, case.kind, "sprites")) {
             game.rng.state = case.rng_seed;
+
             for (case.sprites) |sprite| {
-                frame.drawSprite(&assets, .{ .kind = sprite.kind, .entry = sprite.entry, .width = sprite.width, .height = sprite.height, .blend = sprite.blend, .point = sprite.point }, sprite.frame, sprite.x >> 10, sprite.y >> 10);
-                if (sprite.light > 0) frame.light(&assets, &game.world, &game.rng, sprite.x >> 10, sprite.y >> 10, sprite.light, sprite.light_color);
+                frame.drawSprite(&assets, .{
+                    .kind = sprite.kind,
+                    .entry = sprite.entry,
+                    .width = sprite.width,
+                    .height = sprite.height,
+                    .blend = sprite.blend,
+                    .point = sprite.point,
+                }, sprite.frame, sprite.x >> 10, sprite.y >> 10);
+                if (sprite.light > 0) frame.light(
+                    &assets,
+                    &game.world,
+                    &game.rng,
+                    sprite.x >> 10,
+                    sprite.y >> 10,
+                    sprite.light,
+                    sprite.light_color,
+                );
             }
         } else if (std.mem.eql(u8, case.kind, "terrain")) {
             for (0..height) |row| {
                 const at = (y + row) * art.width + x;
                 @memcpy(game.world.material[at..][0..width], input[row * width ..][0..width]);
             }
+
             _ = game.world.carveMask(&assets, case.x, case.y, @intCast(case.radius), case.variant);
         } else return error.UnknownFixture;
         var differences: usize = 0;
+
         for (0..height) |row| {
             const at = (y + row) * art.width + x;
-            const actual = if (std.mem.eql(u8, case.kind, "terrain")) game.world.material[at..][0..width] else frame.indexed[at..][0..width];
+            const actual = if (std.mem.eql(u8, case.kind, "terrain"))
+                game.world.material[at..][0..width]
+            else
+                frame.indexed[at..][0..width];
+
             for (actual, expected[row * width ..][0..width]) |got, want| {
                 differences += @intFromBool(got != want);
             }
         }
+
         if (differences != 0) {
             std.debug.print("DOS fixture {s}: {d} of {d} pixels differ\n", .{ case.name, differences, size });
             different_cases += 1;
         }
     }
+
     if (different_cases > 0) return error.RenderParityMismatch;
 }
 
 pub fn checkFire() !void {
     const allocator = std.testing.allocator;
-    const Projectile = struct { kind: u16, x: i32, y: i32, vx: i32, vy: i32, gravity: i32, raw: []const u8 };
+
+    const Projectile = struct {
+        kind: u16,
+        x: i32,
+        y: i32,
+        vx: i32,
+        vy: i32,
+        gravity: i32,
+        raw: []const u8,
+    };
+
     const Shot = struct {
         weapon: u8,
         seed_before: u32,
         seed_after: u32,
-        after: struct { vx: i32, vy: i32, cooldown: u16 },
-        before: struct { x: i32, y: i32, aim: i16, facing: i32 },
+        after: struct {
+            vx: i32,
+            vy: i32,
+            cooldown: u16,
+        },
+        before: struct {
+            x: i32,
+            y: i32,
+            aim: i16,
+            facing: i32,
+        },
         initial: []const Projectile,
     };
-    const captured = try std.json.parseFromSlice([]const Shot, allocator, @embedFile("fixtures/dos-fire.json"), .{ .ignore_unknown_fields = true });
+
+    const captured = try std.json.parseFromSlice(
+        []const Shot,
+        allocator,
+        @embedFile("fixtures/dos-fire.json"),
+        .{ .ignore_unknown_fields = true },
+    );
     defer captured.deinit();
     var assets = try art.Assets.init(allocator);
     defer assets.deinit();
     const game = try allocator.create(sim.Game);
     defer allocator.destroy(game);
+
     for (captured.value) |shot| {
         game.* = sim.Game.init(&assets);
         const p = &game.players[0];
@@ -139,12 +220,19 @@ pub fn checkFire() !void {
         p.y = shot.before.y;
         p.aim = shot.before.aim;
         p.facing = if (shot.before.facing == 0) -1 else 1;
-        p.weapons[0] = .{ .id = shot.weapon, .ammo = assets.weapons[shot.weapon].ammo, .clips = assets.weapons[shot.weapon].clips };
+        p.weapons[0] = .{
+            .id = shot.weapon,
+            .ammo = assets.weapons[shot.weapon].ammo,
+            .clips = assets.weapons[shot.weapon].clips,
+        };
+
         game.rng.state = shot.seed_before;
         game.fire(0);
         var count: usize = 0;
+
         for (game.entities) |entity| {
             if (!entity.active) continue;
+
             try std.testing.expect(count < shot.initial.len);
             const original = shot.initial[count];
             try std.testing.expectEqual(original.kind, entity.visual.?.kind);
@@ -159,6 +247,7 @@ pub fn checkFire() !void {
             try std.testing.expectEqualSlices(u8, raw[0..78], encoded[4..82]);
             count += 1;
         }
+
         try std.testing.expectEqual(shot.initial.len, count);
         try std.testing.expectEqual(shot.seed_after, game.rng.state);
         try std.testing.expectEqual(shot.after.vx, p.vx);
@@ -169,30 +258,59 @@ pub fn checkFire() !void {
 
 pub fn checkEffects() !void {
     const allocator = std.testing.allocator;
-    const Particle = struct { kind: u16, x: i32, y: i32, vx: i32, vy: i32, frame: u16, raw: []const u8 };
+
+    const Particle = struct {
+        kind: u16,
+        x: i32,
+        y: i32,
+        vx: i32,
+        vy: i32,
+        frame: u16,
+        raw: []const u8,
+    };
+
     const Sample = struct {
         kind: u8,
         initial: []const Particle,
         steps: []const struct { tick: usize, sprites: []const Particle },
     };
-    const captured = try std.json.parseFromSlice([]const Sample, allocator, @embedFile("fixtures/dos-effects.json"), .{ .ignore_unknown_fields = true });
+
+    const captured = try std.json.parseFromSlice(
+        []const Sample,
+        allocator,
+        @embedFile("fixtures/dos-effects.json"),
+        .{ .ignore_unknown_fields = true },
+    );
     defer captured.deinit();
     var assets = try art.Assets.init(allocator);
     defer assets.deinit();
     const game = try allocator.create(sim.Game);
     defer allocator.destroy(game);
+
     for (captured.value) |sample| {
         game.* = sim.Game.init(&assets);
         game.enabled = @splat(false);
         @memset(&game.world.material, 0);
         const initial = sample.initial[0];
         const visual = molez.sprites.effect(sample.kind).?;
-        try std.testing.expect(game.spawn(.{ .active = true, .visual = visual, .x = initial.x, .y = initial.y, .vx = initial.vx, .vy = initial.vy, .gravity = visual.gravity, .life = visual.life }));
+        try std.testing.expect(game.spawn(.{
+            .active = true,
+            .visual = visual,
+            .x = initial.x,
+            .y = initial.y,
+            .vx = initial.vx,
+            .vy = initial.vy,
+            .gravity = visual.gravity,
+            .life = visual.life,
+        }));
+
         for (sample.steps) |step| {
             game.updateEntities();
             var count: usize = 0;
+
             for (game.entities) |entity| {
                 if (!entity.active) continue;
+
                 try std.testing.expect(count < step.sprites.len);
                 const expected = step.sprites[count];
                 var raw: [82]u8 = undefined;
@@ -206,6 +324,7 @@ pub fn checkEffects() !void {
                 try std.testing.expectEqual(std.mem.readInt(u16, raw[35..37], .little), entity.life);
                 count += 1;
             }
+
             try std.testing.expectEqual(step.sprites.len, count);
         }
     }
@@ -213,19 +332,39 @@ pub fn checkEffects() !void {
 
 pub fn checkHits() !void {
     const allocator = std.testing.allocator;
-    const PlayerState = struct { x: i32, y: i32, vx: i32, vy: i32, health: f32 };
+
+    const PlayerState = struct {
+        x: i32,
+        y: i32,
+        vx: i32,
+        vy: i32,
+        health: f32,
+    };
+
     const Hit = struct {
         weapon: u8,
-        initial: struct { x: i32, y: i32, vx: i32, vy: i32 },
+        initial: struct {
+            x: i32,
+            y: i32,
+            vx: i32,
+            vy: i32,
+        },
         target_before: PlayerState,
         target_after: PlayerState,
     };
-    const captured = try std.json.parseFromSlice([]const Hit, allocator, @embedFile("fixtures/dos-hits.json"), .{ .ignore_unknown_fields = true });
+
+    const captured = try std.json.parseFromSlice(
+        []const Hit,
+        allocator,
+        @embedFile("fixtures/dos-hits.json"),
+        .{ .ignore_unknown_fields = true },
+    );
     defer captured.deinit();
     var assets = try art.Assets.init(allocator);
     defer assets.deinit();
     const game = try allocator.create(sim.Game);
     defer allocator.destroy(game);
+
     for (captured.value) |hit| {
         game.* = sim.Game.init(&assets);
         @memset(&game.world.material, 0);
@@ -237,7 +376,15 @@ pub fn checkHits() !void {
         p.vy = hit.target_before.vy;
         p.health = hit.target_before.health;
         const visual = molez.sprites.weapons[hit.weapon];
-        try std.testing.expect(game.spawn(.{ .active = true, .visual = visual, .x = hit.initial.x, .y = hit.initial.y, .vx = hit.initial.vx, .vy = hit.initial.vy, .damage = @as(f32, @floatFromInt(visual.damage)) / 10.0 }));
+        try std.testing.expect(game.spawn(.{
+            .active = true,
+            .visual = visual,
+            .x = hit.initial.x,
+            .y = hit.initial.y,
+            .vx = hit.initial.vx,
+            .vy = hit.initial.vy,
+            .damage = @as(f32, @floatFromInt(visual.damage)) / 10.0,
+        }));
         game.updateEntities();
         try std.testing.expectEqual(hit.target_after.health, p.health);
         try std.testing.expectEqual(hit.target_after.vx, p.vx);
