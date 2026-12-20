@@ -37,7 +37,7 @@ fn sdlAppInit(appstate: *?*anyopaque, _: [][*:0]u8) !c.SDL_AppResult {
     const app = try allocator.create(App);
     app.* = .{};
     appstate.* = app;
-    app.window = try errify(c.SDL_CreateWindow("Molez — Zig / SDL3", 1280, 800, c.SDL_WINDOW_RESIZABLE));
+    app.window = try errify(c.SDL_CreateWindow("Molez", 1280, 800, c.SDL_WINDOW_RESIZABLE));
     app.renderer = try errify(c.SDL_CreateRenderer(app.window, null));
     try errify(c.SDL_SetRenderLogicalPresentation(app.renderer, art.width, art.height, c.SDL_LOGICAL_PRESENTATION_LETTERBOX));
     _ = c.SDL_SetRenderVSync(app.renderer, 1);

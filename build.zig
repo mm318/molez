@@ -176,16 +176,17 @@ fn buildWeb(b: *std.Build, emsdk: *std.Build.Dependency, target: std.Build.Resol
     )));
 
     run_emcc.addArg("-o");
-    const app_html = run_emcc.addOutputFileArg("molez.html");
+    const app_html = run_emcc.addOutputFileArg("index.html");
 
     b.getInstallStep().dependOn(&b.addInstallDirectory(.{
         .source_dir = app_html.dirname(),
         .install_dir = .{ .custom = "www" },
         .install_subdir = "",
     }).step);
+    b.installFile("web_assets/coi-serviceworker.js", "www/coi-serviceworker.js");
 
     const run_app = b.addRunFile(emTool(b, emsdk, "emrun"));
-    run_app.addFileArg(.{ .relative = .{ .base = .install_prefix, .sub_path = "www/molez.html" } });
+    run_app.addFileArg(.{ .relative = .{ .base = .install_prefix, .sub_path = "www/index.html" } });
     run_app.addPassthruArgs();
     run_app.step.dependOn(b.getInstallStep());
     b.step("run", "Run the app in a browser").dependOn(&run_app.step);
