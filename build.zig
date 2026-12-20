@@ -185,15 +185,12 @@ fn buildWeb(
         run_emcc.addArgs(&.{ "--closure", "1" });
     }
 
-    run_emcc.addPrefixedFileArg("--shell-file=", b.path("web_assets/shell_minimal.html"));
+    run_emcc.addPrefixedFileArg("--shell-file=", b.path("web_assets/shell.html"));
     run_emcc.addArgs(&.{ "-sALLOW_MEMORY_GROWTH=1", "-sSTACK_SIZE=8388608" });
 
-    // Configure log output.
+    // Disable ANSI escape sequences in the shell's output log.
     run_emcc.addArg("--pre-js");
     run_emcc.addFileArg(b.addWriteFiles().add("pre.js", (
-        // Display messages printed to stderr.
-        \\Module['printErr'] ??= Module['print'];
-        // Disable ANSI escape sequences.
         \\Module['preRun'] = () => ENV['NO_COLOR'] = '1';
     )));
 
