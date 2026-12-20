@@ -8,10 +8,19 @@ const W = art.width;
 const H = art.height;
 const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ\x8f\x8e\x991234567890.,:\"?-!()";
 const infinity_symbol = "∞";
+const multiplication_symbol = "×";
+const multiplication_bitmap = [_]u3{ 0b101, 0b010, 0b101 };
 const letter_spacing = 1;
 const font_header_size = 2;
 const menu_outline_padding = 4;
 const aim_degrees_per_frame = 3.9;
+const infinity_bitmap = [_]u10{
+    0b0110000110,
+    0b1001001001,
+    0b1000110001,
+    0b1001001001,
+    0b0110000110,
+};
 
 const Color = struct {
     const black = 0;
@@ -25,8 +34,7 @@ const Color = struct {
     const result_label = 22;
     const menu_outline = 18;
     const menu_outline_inner = 11;
-    const health = 116;
-    const ammo = 54;
+    const health = 54;
     const reloading = 24;
     const player_scores = [_]u8{ 113, 75, 139, 254 };
 };
@@ -64,6 +72,22 @@ const LoadoutLayout = struct {
     const stock_top = ammo_top + 2;
 };
 
+const HudLayout = struct {
+    const player_width: i32 = @intCast(W / Color.player_scores.len);
+    const margin_x = 3;
+    const top = 2;
+    const column_gap = -7;
+    const inter_player_gap = 9;
+    const score_cells = 2;
+    const icon_height = sprites.effect_28.height / 2;
+    const icon_width = LoadoutLayout.preview_width * icon_height / LoadoutLayout.preview_height;
+    // Preserve the ammunition column's width while shrinking the image.
+    const weapon_column_width = LoadoutLayout.preview_width * sprites.effect_28.height / LoadoutLayout.preview_height;
+    const ammo_gap = 2;
+    const health_height = 6;
+    const reload_text = "R E L O A D I N G . .";
+};
+
 fn fontHeight(assets: *const art.Assets) i32 {
     return assets.entries[art.Entry.menu_font][1];
 }
@@ -74,8 +98,52 @@ fn cellsWidth(assets: *const art.Assets, count: usize) i32 {
 }
 
 fn textWidth(assets: *const art.Assets, string: []const u8) i32 {
-    const glyphs = string.len - (infinity_symbol.len - 1) * std.mem.count(u8, string, infinity_symbol);
-    return cellsWidth(assets, glyphs);
+    return fontTextWidth(assets, string, art.Entry.menu_font);
+}
+
+fn fontTextWidth(assets: *const art.Assets, string: []const u8, entry: usize) i32 {
+    const font = assets.entries[entry];
+    const width: i32 = font[0];
+    const symbol_width: i32 = @intCast(infinityWidth(font[1]));
+    const multiplier_width: i32 = @intCast(multiplicationSize(font[1]));
+    const infinities = std.mem.count(u8, string, infinity_symbol);
+    const multiplications = std.mem.count(u8, string, multiplication_symbol);
+    const glyphs: i32 = @intCast(string.len - (infinity_symbol.len - 1) * infinities -
+        (multiplication_symbol.len - 1) * multiplications);
+    return glyphs * (width + letter_spacing) - letter_spacing +
+        @as(i32, @intCast(infinities)) * (symbol_width - width) +
+        @as(i32, @intCast(multiplications)) * (multiplier_width - width);
+}
+
+fn infinityWidth(height: usize) usize {
+    return height * @bitSizeOf(@TypeOf(infinity_bitmap[0])) / infinity_bitmap.len;
+}
+
+fn multiplicationSize(font_height: usize) usize {
+    const inset = font_height / 4;
+    return @max(multiplication_bitmap.len, font_height - inset * 2);
+}
+
+fn ammoText(buffer: []u8, shots: u16, clips: ?u16) []const u8 {
+    return if (clips) |count|
+        std.fmt.bufPrint(buffer, "{d}{s}{d}", .{ shots, multiplication_symbol, count }) catch unreachable
+    else
+        std.fmt.bufPrint(buffer, "{d}{s}{s}", .{ shots, multiplication_symbol, infinity_symbol }) catch unreachable;
+}
+
+fn centeredGlyphOffset(glyph: []const u8, width: usize) i32 {
+    var first = width;
+    var last: usize = 0;
+
+    for (glyph, 0..) |pixel, i| {
+        if (pixel == 0) continue;
+        first = @min(first, i % width);
+        last = @max(last, i % width);
+    }
+
+    if (first == width) return 0;
+    const centered_left = (width - (last - first + 1)) / 2;
+    return @as(i32, @intCast(centered_left)) - @as(i32, @intCast(first));
 }
 
 pub const Frame = struct {
@@ -130,6 +198,22 @@ pub const Frame = struct {
         };
     }
 
+    fn weaponPreview(self: *Frame, assets: *const art.Assets, weapon: u8, x: i32, y: i32, height: usize) void {
+        const layout = LoadoutLayout;
+        const width = layout.preview_width * height / layout.preview_height;
+        const source = assets.entries[art.Entry.weapon_previews][@as(usize, weapon) * layout.preview_pixels ..];
+
+        for (0..height) |row| {
+            const source_row = row * layout.preview_height / height;
+
+            for (0..width) |column| {
+                const source_column = column * layout.preview_width / width;
+                const color = source[source_row * layout.preview_width + source_column];
+                if (color != 0) self.pixel(x + @as(i32, @intCast(column)), y + @as(i32, @intCast(row)), color);
+            }
+        }
+    }
+
     pub fn textWithFont(
         self: *Frame,
         assets: *const art.Assets,
@@ -145,10 +229,20 @@ pub const Frame = struct {
         const height: usize = font[1];
 
         var at: usize = 0;
-        while (at < string.len) : (xx += @as(i32, @intCast(width)) + letter_spacing) {
+        while (at < string.len) {
             if (std.mem.startsWith(u8, string[at..], infinity_symbol)) {
-                self.infinityGlyph(xx, y, width, height, color);
+                const glyph_width = infinityWidth(height);
+                self.infinityGlyph(xx, y, glyph_width, height, color);
+                xx += @as(i32, @intCast(glyph_width)) + letter_spacing;
                 at += infinity_symbol.len;
+                continue;
+            }
+
+            if (std.mem.startsWith(u8, string[at..], multiplication_symbol)) {
+                const size = multiplicationSize(height);
+                self.multiplicationGlyph(xx, y + @as(i32, @intCast((height - size) / 2)), size, color);
+                xx += @as(i32, @intCast(size)) + letter_spacing;
+                at += multiplication_symbol.len;
                 continue;
             }
 
@@ -158,30 +252,42 @@ pub const Frame = struct {
 
             if (std.mem.indexOfScalar(u8, chars, ch)) |index| {
                 const glyph = font[font_header_size + index * width * height ..][0 .. width * height];
+                const offset = if (ch == '1') centeredGlyphOffset(glyph, width) else 0;
 
                 for (glyph, 0..) |v, i| if (v != 0) self.pixel(
-                    xx + @as(i32, @intCast(i % width)),
+                    xx + offset + @as(i32, @intCast(i % width)),
                     y + @as(i32, @intCast(i / width)),
                     color,
                 );
             }
+
+            xx += @as(i32, @intCast(width)) + letter_spacing;
         }
     }
 
     fn infinityGlyph(self: *Frame, x: i32, y: i32, width: usize, height: usize, color: u8) void {
-        const glyph = [_]u10{
-            0,            0,            0,
-            0b0110000110, 0b1001001001, 0b1000110001,
-            0b1001001001, 0b0110000110, 0,
-            0,
-        };
-        const glyph_width = @bitSizeOf(@TypeOf(glyph[0]));
+        const glyph_width = @bitSizeOf(@TypeOf(infinity_bitmap[0]));
 
         for (0..height) |row| {
-            const bits = glyph[row * glyph.len / height];
+            const bits = infinity_bitmap[row * infinity_bitmap.len / height];
             for (0..width) |column| {
                 const shift: u4 = @intCast(glyph_width - 1 - column * glyph_width / width);
                 if (bits & (@as(u10, 1) << shift) != 0) {
+                    self.pixel(x + @as(i32, @intCast(column)), y + @as(i32, @intCast(row)), color);
+                }
+            }
+        }
+    }
+
+    fn multiplicationGlyph(self: *Frame, x: i32, y: i32, size: usize, color: u8) void {
+        const source_width = @bitSizeOf(@TypeOf(multiplication_bitmap[0]));
+
+        for (0..size) |row| {
+            const bits = multiplication_bitmap[row * multiplication_bitmap.len / size];
+
+            for (0..size) |column| {
+                const shift: u2 = @intCast(source_width - 1 - column * source_width / size);
+                if (bits & (@as(u3, 1) << shift) != 0) {
                     self.pixel(x + @as(i32, @intCast(column)), y + @as(i32, @intCast(row)), color);
                 }
             }
@@ -482,49 +588,100 @@ pub const Frame = struct {
         self.light(game.assets, &game.world, rng, lx, ly, light_radius, light_color);
     }
 
+    fn fragCount(
+        self: *Frame,
+        assets: *const art.Assets,
+        count: i16,
+        x: i32,
+        y: i32,
+        width: i32,
+        color: u8,
+    ) void {
+        var buffer: [16]u8 = undefined;
+        const score = std.fmt.bufPrint(&buffer, "{d}", .{count}) catch unreachable;
+        const native_width = fontTextWidth(assets, score, art.Entry.small_font);
+        if (native_width <= width) {
+            self.textWithFont(assets, score, x + width - native_width, y, color, art.Entry.small_font);
+            return;
+        }
+
+        // Keep longer scores readable inside the space reserved for two digits.
+        const font = assets.entries[art.Entry.small_font];
+        const glyph_width: usize = font[0];
+        const glyph_height: usize = font[1];
+        const glyph_pixels = glyph_width * glyph_height;
+
+        for (0..@intCast(width)) |column| {
+            const source_column = column * @as(usize, @intCast(native_width)) / @as(usize, @intCast(width));
+            const cell = source_column / (glyph_width + letter_spacing);
+            const glyph_column = source_column % (glyph_width + letter_spacing);
+            if (glyph_column >= glyph_width) continue;
+            const index = std.mem.indexOfScalar(u8, chars, score[cell]) orelse continue;
+            const glyph = font[font_header_size + index * glyph_pixels ..][0..glyph_pixels];
+            const offset = if (score[cell] == '1') centeredGlyphOffset(glyph, glyph_width) else 0;
+            const source_x = @as(i32, @intCast(glyph_column)) - offset;
+            if (source_x < 0 or source_x >= glyph_width) continue;
+
+            for (0..glyph_height) |row| {
+                if (glyph[row * glyph_width + @as(usize, @intCast(source_x))] != 0) {
+                    self.pixel(x + @as(i32, @intCast(column)), y + @as(i32, @intCast(row)), color);
+                }
+            }
+        }
+    }
+
     pub fn drawHud(self: *Frame, game: *const sim.Game) void {
-        const bar_width = 120;
-        const bar_left = 20;
-        const player_gap = 25;
-        const player_stride = bar_left + bar_width + player_gap;
-        const health_top = 1;
-        const bar_height = 3;
-        const ammo_top = health_top + bar_height;
-        const reload_top = ammo_top + 1;
-        const reload_height = bar_height - 1;
-        const reload_text_left = bar_left + 20;
-        const reload_text_top = 3;
-        const score_left = 3;
+        const a = game.assets;
+        const layout = HudLayout;
+        const score_font = a.entries[art.Entry.small_font];
+        const ammo_font = a.entries[art.Entry.tiny_font];
+        const score_width: i32 = layout.score_cells * (@as(i32, score_font[0]) + letter_spacing) - letter_spacing;
+        const weapon_left = layout.margin_x + score_width + layout.column_gap;
+        const health_left = weapon_left + layout.weapon_column_width + layout.column_gap;
+        const health_right = layout.player_width + layout.margin_x - layout.inter_player_gap;
+        const health_width = health_right - health_left;
+        const height = layout.icon_height + layout.ammo_gap + @as(i32, ammo_font[1]);
+        const score_top = layout.top + @divTrunc(height - score_font[1], 2);
+        const health_top = layout.top + @divTrunc(height - layout.health_height, 2);
+        const reload_top = layout.top + @divTrunc(height - ammo_font[1], 2);
+        const reload_width = fontTextWidth(a, layout.reload_text, art.Entry.tiny_font);
 
         for (game.players, game.enabled, 0..) |p, enabled, i| {
             if (!enabled) continue;
 
-            const x: i32 = @as(i32, @intCast(i)) * player_stride;
-            const hp: i32 = @intFromFloat(std.math.clamp(p.health / sim.max_health * bar_width, 0, bar_width));
-            self.box(x + bar_left, health_top, hp, bar_height, Color.health);
+            const x = @as(i32, @intCast(i)) * layout.player_width;
             const slot = p.weapons[p.slot];
-            const weapon = game.assets.weapons[slot.id];
-            const current: f32 = @floatFromInt(if (p.reload > 0) p.reload else slot.ammo);
-            const maximum: f32 = @floatFromInt(@max(1, if (p.reload > 0) game.reloadTicks(slot.id) else weapon.ammo));
-            const ammo: i32 = @intFromFloat(std.math.clamp(current / maximum * bar_width, 0, bar_width));
-            self.box(
-                x + bar_left,
-                if (p.reload > 0) reload_top else ammo_top,
-                ammo,
-                if (p.reload > 0) reload_height else bar_height,
-                Color.ammo,
+            self.fragCount(a, p.kills, x + layout.margin_x, score_top, score_width, Color.player_scores[i]);
+            self.weaponPreview(
+                a,
+                slot.id,
+                x + weapon_left + @divTrunc(layout.weapon_column_width - layout.icon_width, 2),
+                layout.top,
+                layout.icon_height,
             );
+            var buffer: [32]u8 = undefined;
+            const stock = ammoText(&buffer, slot.ammo, if (game.unlimited_clips) null else slot.clips);
+            const stock_width = fontTextWidth(a, stock, art.Entry.tiny_font);
+            self.textWithFont(
+                a,
+                stock,
+                x + weapon_left + @divTrunc(layout.weapon_column_width - stock_width, 2),
+                layout.top + layout.icon_height + layout.ammo_gap,
+                Color.detail,
+                art.Entry.tiny_font,
+            );
+            const hp: i32 = @intFromFloat(std.math.clamp(p.health / sim.max_health, 0, 1) *
+                @as(f32, @floatFromInt(health_width)));
+            self.box(x + health_left, health_top, hp, layout.health_height, Color.health);
+
             if (p.reload > 0) self.textWithFont(
-                game.assets,
-                "R E L O A D I N G . .",
-                x + reload_text_left,
-                reload_text_top,
+                a,
+                layout.reload_text,
+                x + health_left + @divTrunc(health_width - reload_width, 2),
+                reload_top,
                 Color.reloading,
                 art.Entry.tiny_font,
             );
-            var buf: [16]u8 = undefined;
-            const score = std.fmt.bufPrint(&buf, "{d}", .{p.kills}) catch unreachable;
-            self.textWithFont(game.assets, score, x + score_left, 0, Color.player_scores[i], art.Entry.small_font);
         }
     }
 
@@ -913,15 +1070,7 @@ pub const Frame = struct {
 
         for (p.weapons, 0..) |slot, j| {
             const x: i32 = layout.preview_left + @as(i32, @intCast(j)) * layout.preview_stride;
-            const preview = a.entries[art.Entry.weapon_previews][@as(usize, slot.id) * layout.preview_pixels ..];
-            self.bitmap(
-                preview[0..layout.preview_pixels],
-                x,
-                y + layout.preview_top,
-                layout.preview_width,
-                layout.preview_height,
-                true,
-            );
+            self.weaponPreview(a, slot.id, x, y + layout.preview_top, layout.preview_height);
             if (!p.ready and p.slot == j) self.outline(
                 x,
                 y + layout.preview_top - layout.outline_top_padding,
@@ -967,10 +1116,7 @@ pub const Frame = struct {
                 true,
             );
             var buffer: [32]u8 = undefined;
-            const stock = if (game.unlimited_clips)
-                "UNLIMITED!"
-            else
-                std.fmt.bufPrint(&buffer, "{d} X {d}", .{ weapon.ammo, weapon.clips }) catch unreachable;
+            const stock = ammoText(&buffer, weapon.ammo, if (game.unlimited_clips) null else weapon.clips);
             self.textWithFont(a, stock, layout.stock_left, y + layout.stock_top, Color.detail, art.Entry.tiny_font);
         }
     }

@@ -13,8 +13,6 @@ pub fn reloadSpeeds() !void {
     game.phase = .playing;
     game.enabled = .{ true, false, false, false };
     @memset(&game.world.material, 0);
-    const frame = try allocator.create(molez.draw.Frame);
-    defer allocator.destroy(frame);
     const player = &game.players[0];
     player.x = 320 * sim.scale;
     player.y = 180 * sim.scale;
@@ -41,10 +39,6 @@ pub fn reloadSpeeds() !void {
         player.weapons[0] = .{ .id = 5, .ammo = 0, .clips = 7 };
         game.beginReload(0);
         try std.testing.expectEqual(duration, player.reload);
-        @memset(&frame.indexed, 0);
-        frame.drawHud(game);
-        try std.testing.expectEqual(@as(u8, 54), frame.indexed[5 * 640 + 139]);
-        try std.testing.expectEqual(@as(u8, 0), frame.indexed[5 * 640 + 140]);
 
         for (0..duration - 1) |_| game.update(@splat(.{}));
         try std.testing.expectEqual(@as(u16, 1), player.reload);

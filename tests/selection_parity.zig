@@ -58,8 +58,25 @@ pub fn rendering() !void {
             frame.drawLoadout(game, &game.rng, i, y);
         }
         var differences: usize = 0;
+        const stock_left = 50;
+        const stock_top = 82;
+        const font = assets.entries[molez.assets.Entry.tiny_font];
+        const original_stock_width = "UNLIMITED!".len * (font[0] + 1) - 1;
 
         for (frame.indexed, pixels[case.offset..][0..256000], 0..) |actual, expected, i| {
+            // Ammo labels now use compact typography. Keep the artwork
+            // comparison around those labels; hud.zig checks their text.
+            if (i % 640 >= stock_left and i % 640 < stock_left + original_stock_width) {
+                var stock_pixel = false;
+
+                for (game.players, game.enabled, 0..) |p, enabled, player| {
+                    const top = 10 + player * 95 + stock_top;
+                    if (enabled and !p.ready and i / 640 >= top and i / 640 < top + font[1]) stock_pixel = true;
+                }
+
+                if (stock_pixel) continue;
+            }
+
             if (actual != expected) {
                 if (differences < 6) std.debug.print(
                     "Selection {s} pixel {d},{d}: expected {d}, got {d}\n",

@@ -61,7 +61,23 @@ test "menu panels and their text are vertically centered for every player count"
     try @import("menu.zig").verticalAlignment();
 }
 
-test "reload speeds scale all weapons and preserve clips, HUD and firing boundaries" {
+test "four-player HUD aligns signed frags, selected weapon previews, ammo and health" {
+    try @import("hud.zig").rendering();
+}
+
+test "HUD reload text overlays health and unlimited clips preserve the shot count" {
+    try @import("hud.zig").reloadingAndUnlimited();
+}
+
+test "selection ammo uses compact multiplication and legible infinity" {
+    try @import("hud.zig").selectionAndInfinity();
+}
+
+test "digit one is centered within each font cell without shifting neighboring characters" {
+    try @import("hud.zig").centeredOne();
+}
+
+test "reload speeds scale all weapons and preserve clips and firing boundaries" {
     try @import("settings.zig").reloadSpeeds();
 }
 
@@ -73,7 +89,7 @@ test "suicides subtract one frag, deaths cannot score twice and opponent kills a
     try @import("settings.zig").suicideScoring();
 }
 
-test "infinity renders as one visible font cell beside ordinary text" {
+test "infinity matches the font height and advances ordinary text by its scaled width" {
     try @import("menu.zig").infinityGlyph();
 }
 
@@ -180,7 +196,7 @@ test "large DOS nuclear clouds preserve scaler quirks, lighting and clipping" {
     try @import("runtime_parity.zig").largeClouds();
 }
 
-test "DOS renderer reference pixels: fonts, shade, HUD, aim, animation and clouds" {
+test "DOS renderer reference pixels: fonts, shade, aim, animation and clouds" {
     try @import("render_parity.zig").check();
 }
 

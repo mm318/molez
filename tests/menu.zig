@@ -246,16 +246,18 @@ pub fn infinityGlyph() !void {
     @memset(&frame.indexed, 0);
     @memset(&expected.indexed, 0);
     frame.text(&assets, "∞X", 0, 0, 25);
-    expected.text(&assets, "X", 11, 0, 25);
+    expected.text(&assets, "X", 21, 0, 25);
     var visible = false;
 
     for (0..10) |row| {
-        visible = visible or std.mem.indexOfScalar(u8, frame.indexed[row * 640 ..][0..10], 25) != null;
-        try std.testing.expectEqual(@as(u8, 0), frame.indexed[row * 640 + 10]);
+        const row_visible = std.mem.indexOfScalar(u8, frame.indexed[row * 640 ..][0..20], 25) != null;
+        try std.testing.expect(row_visible);
+        visible = visible or row_visible;
+        try std.testing.expectEqual(@as(u8, 0), frame.indexed[row * 640 + 20]);
         try std.testing.expectEqualSlices(
             u8,
-            expected.indexed[row * 640 + 11 ..][0 .. 640 - 11],
-            frame.indexed[row * 640 + 11 ..][0 .. 640 - 11],
+            expected.indexed[row * 640 + 21 ..][0 .. 640 - 21],
+            frame.indexed[row * 640 + 21 ..][0 .. 640 - 21],
         );
     }
 
@@ -263,7 +265,7 @@ pub fn infinityGlyph() !void {
 }
 
 fn textWidth(text: []const u8) i32 {
-    return @as(i32, @intCast(if (std.mem.eql(u8, text, "∞")) 1 else text.len)) * 11 - 1;
+    return if (std.mem.eql(u8, text, "∞")) 20 else @as(i32, @intCast(text.len)) * 11 - 1;
 }
 
 fn expectRow(actual: *const draw.Frame, expected: *const draw.Frame, y: usize) !void {
@@ -414,8 +416,8 @@ pub fn verticalAlignment() !void {
             frame.render(game);
             try std.testing.expectEqual(@as(usize, 400), panel.top * 2 + panel.height);
 
-            // The theme label and gameplay HUD occupy the top fourteen rows.
-            for (14..400) |y| {
+            // Check the panel boundaries independently of the gameplay HUD.
+            for (panel.top - 1..panel.top + panel.height + 1) |y| {
                 const expected: u8 = if (y >= panel.top and y < panel.top + panel.height) shade else 100;
                 try std.testing.expectEqual(expected, frame.indexed[y * 640 + panel.left]);
             }
