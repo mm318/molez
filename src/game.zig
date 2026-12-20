@@ -300,6 +300,8 @@ pub const Game = struct {
     rng: Rng = .{ .state = 0x4d4f4c45 },
     tick: u32 = 0,
     flash: u32 = 0,
+    // DOS retains this constructor scratch value, even for passive blood.
+    constructor_owner: usize = 0,
     previous: [4]Input = @splat(.{}),
     sounds: [64]Sound = undefined,
     sound_count: usize = 0,
@@ -311,7 +313,8 @@ pub const Game = struct {
     unlimited_clips: bool = false,
     winner: usize = 0,
     requested_quit: bool = false,
-    selection_repeat: [4]u8 = @splat(0),
+    selection_repeat: [4]u8 = @splat(10),
+    selection_tick: u8 = 0,
 
     pub fn init(assets: *const art.Assets) Game {
         var self: Game = .{ .assets = assets };
@@ -344,6 +347,8 @@ pub const Game = struct {
     }
     pub fn selectWeapons(self: *Game) void {
         self.phase = .selection;
+        self.selection_tick = 0;
+        self.selection_repeat = @splat(10);
         self.resetLoadouts();
         self.previous = @splat(.{});
     }
@@ -396,6 +401,7 @@ pub const Game = struct {
             if (blocked) continue;
             p.x = x * scale;
             p.y = y * scale;
+            self.constructor_owner = index;
             _ = self.spawnKind(28, .{ .owner = index }, @divTrunc(p.x - old_x, 200), @divTrunc(p.y - old_y, 200), old_x >> 10, old_y >> 10, 0);
             return;
         }
@@ -481,22 +487,30 @@ pub const Game = struct {
         defer self.previous = inputs;
         self.tick +%= 1;
         if (self.phase == .selection) {
+            self.selection_tick = (self.selection_tick + 1) % 100;
             var all = true;
-            for (&self.players, inputs, self.previous, self.enabled, 0..) |*p, input, prev, enabled, i| {
+            for (&self.players, inputs, self.enabled, 0..) |*p, input, enabled, i| {
                 if (!enabled) continue;
-                if (input.fire and !prev.fire) p.ready = !p.ready;
-                if (!p.ready) {
-                    if (input.up and !prev.up) p.slot = (p.slot + 2) % 3;
-                    if (input.down and !prev.down) p.slot = (p.slot + 1) % 3;
-                    if (self.selection_repeat[i] > 0) self.selection_repeat[i] -= 1;
-                    if (self.selection_repeat[i] == 0 and (input.left or input.right)) {
-                        const delta: i32 = if (input.right) 1 else -1;
+                self.selection_repeat[i] = @min(100, self.selection_repeat[i] + 1);
+                if (input.fire and !input.modifier and self.selection_repeat[i] > 12) {
+                    p.ready = !p.ready;
+                    if (!p.ready) p.slot = 0;
+                    self.selection_repeat[i] = 0;
+                    self.sound(15, @intCast(10 + i * 200));
+                }
+                if (!p.ready and self.selection_repeat[i] > 12) {
+                    if (!input.modifier and (input.left or input.right)) {
+                        p.slot = if (input.left) p.slot -| 1 else @min(2, p.slot + 1);
+                        self.selection_repeat[i] = 0;
+                        self.sound(15, @intCast(10 + i * 200));
+                    } else if (input.up or input.down) {
+                        const delta: i32 = if (input.up) -1 else 1;
                         p.weapons[p.slot].id = @intCast(@mod(@as(i32, p.weapons[p.slot].id) + delta, 17));
                         const w = self.assets.weapons[p.weapons[p.slot].id];
                         p.weapons[p.slot].ammo = w.ammo;
                         p.weapons[p.slot].clips = w.clips;
-                        self.selection_repeat[i] = 10;
-                        self.sound(15, 320);
+                        self.selection_repeat[i] = 0;
+                        self.sound(15, @intCast(10 + i * 200));
                     }
                 }
                 all = all and p.ready;
@@ -578,6 +592,17 @@ pub const Game = struct {
         if (p.walking != 0) {
             p.animation = (p.animation + 1) % 20;
         } else if (p.grounded) p.vx = @intFromFloat(@as(f64, @floatFromInt(p.vx)) / 1.12);
+        if (p.health > 0 and p.health < 20) {
+            if (self.rng.below(@intFromFloat(@as(f64, p.health) + 4.0)) == 0) {
+                const py = y - 5 + @as(i32, @intCast(self.rng.below(10)));
+                const px = x - 5 + @as(i32, @intCast(self.rng.below(10)));
+                _ = self.spawnKind(9, .{ .owner = self.constructor_owner }, @divTrunc(p.vx, 2), 0, px, py, 0);
+                if (self.rng.below(@intFromFloat(@as(f64, p.health) * 0.5 + 10.0)) == 0) {
+                    const volume: u8 = @intCast(40 + self.rng.below(24));
+                    self.soundWith(18 + self.rng.below(3), x, volume, 0);
+                }
+            }
+        }
         if (self.world.at(x, y + 10) != 0 and self.world.at(x, y - 8) == 0) p.y -= scale;
         const side = x + @as(i32, if (p.vx > 0) 1 else -1);
         var blocked = false;
@@ -600,6 +625,7 @@ pub const Game = struct {
         return .{ @as(f32, @floatFromInt(dx)) / 1024.0, @as(f32, @floatFromInt(dy)) / 1024.0 };
     }
     pub fn toggleRope(self: *Game, i: usize) void {
+        self.constructor_owner = i;
         const p = self.players[i];
         const d = direction(p);
         const vx: i32 = @as(i32, @intFromFloat(d[0] * 1024)) * 3;
@@ -613,6 +639,7 @@ pub const Game = struct {
         const slot = &p.weapons[p.slot];
         const w = self.assets.weapons[slot.id];
         if (slot.ammo == 0) return;
+        self.constructor_owner = i;
         slot.ammo -= 1;
         p.walking = 0;
         p.cooldown = w.delay;
@@ -676,6 +703,7 @@ pub const Game = struct {
         _ = self.spawnKind(@intCast(visual.kind), parent, vx, vy, x, y, if (visual.kind == 15) visual.point - 1 else 0);
     }
     fn emitParticle(self: *Game, parent: Entity, visual: sprites.Sprite) void {
+        self.constructor_owner = parent.owner;
         const child = sprites.effect(visual.emit) orelse return;
         const jitter: f32 = @floatFromInt(visual.emit_jitter);
         const vx = self.randomVelocity(@divTrunc(parent.vx, 4), jitter / 100.0 * 1024.0);
@@ -811,6 +839,7 @@ pub const Game = struct {
         if (entity.visual) |visual| {
             if (visual.burst_kind > 0) {
                 for (0..visual.burst_count) |_| {
+                    self.constructor_owner = entity.owner;
                     const vx = self.randomVelocity(0, 1.6 * 1024.0);
                     const vy = self.randomVelocity(0, 1.6 * 1024.0);
                     const px = x + self.rng.range(-5, 5);

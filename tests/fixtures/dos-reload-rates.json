@@ -1,0 +1,1294 @@
+[
+  {
+    "weapon": 0,
+    "delay": 4,
+    "before": {
+      "x": 327680,
+      "y": 204800,
+      "vx": 0,
+      "vy": 0,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 220,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 6
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "after": {
+      "x": 327680,
+      "y": 204820,
+      "vx": 0,
+      "vy": 20,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 219,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 6
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    }
+  },
+  {
+    "weapon": 1,
+    "delay": 35,
+    "before": {
+      "x": 327680,
+      "y": 204820,
+      "vx": 0,
+      "vy": 20,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 320,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 1,
+          "ammo": 5,
+          "clips": 14
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "after": {
+      "x": 327680,
+      "y": 204860,
+      "vx": 0,
+      "vy": 40,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 319,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 1,
+          "ammo": 5,
+          "clips": 14
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    }
+  },
+  {
+    "weapon": 2,
+    "delay": 0,
+    "before": {
+      "x": 327680,
+      "y": 204860,
+      "vx": 0,
+      "vy": 40,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 250,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 2,
+          "ammo": 1,
+          "clips": 13
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "after": {
+      "x": 327680,
+      "y": 204920,
+      "vx": 0,
+      "vy": 60,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 249,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 2,
+          "ammo": 1,
+          "clips": 13
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    }
+  },
+  {
+    "weapon": 3,
+    "delay": 0,
+    "before": {
+      "x": 327680,
+      "y": 204920,
+      "vx": 0,
+      "vy": 60,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 490,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 3,
+          "ammo": 1,
+          "clips": 5
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "after": {
+      "x": 327680,
+      "y": 205000,
+      "vx": 0,
+      "vy": 80,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 489,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 3,
+          "ammo": 1,
+          "clips": 5
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    }
+  },
+  {
+    "weapon": 4,
+    "delay": 40,
+    "before": {
+      "x": 327680,
+      "y": 205000,
+      "vx": 0,
+      "vy": 80,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 400,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 4,
+          "ammo": 2,
+          "clips": 2
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "after": {
+      "x": 327680,
+      "y": 205100,
+      "vx": 0,
+      "vy": 100,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 399,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 4,
+          "ammo": 2,
+          "clips": 2
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    }
+  },
+  {
+    "weapon": 5,
+    "delay": 50,
+    "before": {
+      "x": 327680,
+      "y": 205100,
+      "vx": 0,
+      "vy": 100,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 400,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 5,
+          "ammo": 4,
+          "clips": 6
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "after": {
+      "x": 327680,
+      "y": 205220,
+      "vx": 0,
+      "vy": 120,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 399,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 5,
+          "ammo": 4,
+          "clips": 6
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    }
+  },
+  {
+    "weapon": 6,
+    "delay": 60,
+    "before": {
+      "x": 327680,
+      "y": 205220,
+      "vx": 0,
+      "vy": 120,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 300,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 6,
+          "ammo": 3,
+          "clips": 8
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "after": {
+      "x": 327680,
+      "y": 205360,
+      "vx": 0,
+      "vy": 140,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 299,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 6,
+          "ammo": 3,
+          "clips": 8
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    }
+  },
+  {
+    "weapon": 7,
+    "delay": 0,
+    "before": {
+      "x": 327680,
+      "y": 205360,
+      "vx": 0,
+      "vy": 140,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 220,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 7,
+          "ammo": 1,
+          "clips": 19
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "after": {
+      "x": 327680,
+      "y": 205520,
+      "vx": 0,
+      "vy": 160,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 219,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 7,
+          "ammo": 1,
+          "clips": 19
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    }
+  },
+  {
+    "weapon": 8,
+    "delay": 80,
+    "before": {
+      "x": 327680,
+      "y": 205520,
+      "vx": 0,
+      "vy": 160,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 300,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 8,
+          "ammo": 3,
+          "clips": 5
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "after": {
+      "x": 327680,
+      "y": 205700,
+      "vx": 0,
+      "vy": 180,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 299,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 8,
+          "ammo": 3,
+          "clips": 5
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    }
+  },
+  {
+    "weapon": 9,
+    "delay": 0,
+    "before": {
+      "x": 327680,
+      "y": 205700,
+      "vx": 0,
+      "vy": 180,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 250,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 9,
+          "ammo": 1,
+          "clips": 23
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "after": {
+      "x": 327680,
+      "y": 205900,
+      "vx": 0,
+      "vy": 200,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 249,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 9,
+          "ammo": 1,
+          "clips": 23
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    }
+  },
+  {
+    "weapon": 10,
+    "delay": 25,
+    "before": {
+      "x": 327680,
+      "y": 205900,
+      "vx": 0,
+      "vy": 200,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 400,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 10,
+          "ammo": 5,
+          "clips": 5
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "after": {
+      "x": 327680,
+      "y": 206120,
+      "vx": 0,
+      "vy": 220,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 399,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 10,
+          "ammo": 5,
+          "clips": 5
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    }
+  },
+  {
+    "weapon": 11,
+    "delay": 50,
+    "before": {
+      "x": 327680,
+      "y": 206120,
+      "vx": 0,
+      "vy": 220,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 380,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 11,
+          "ammo": 5,
+          "clips": 7
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "after": {
+      "x": 327680,
+      "y": 206360,
+      "vx": 0,
+      "vy": 240,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 379,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 11,
+          "ammo": 5,
+          "clips": 7
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    }
+  },
+  {
+    "weapon": 12,
+    "delay": 0,
+    "before": {
+      "x": 327680,
+      "y": 206360,
+      "vx": 0,
+      "vy": 240,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 300,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 12,
+          "ammo": 1,
+          "clips": 29
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "after": {
+      "x": 327680,
+      "y": 206620,
+      "vx": 0,
+      "vy": 260,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 299,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 12,
+          "ammo": 1,
+          "clips": 29
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    }
+  },
+  {
+    "weapon": 13,
+    "delay": 5,
+    "before": {
+      "x": 327680,
+      "y": 206620,
+      "vx": 0,
+      "vy": 260,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 360,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 4
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "after": {
+      "x": 327680,
+      "y": 206900,
+      "vx": 0,
+      "vy": 280,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 359,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 4
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    }
+  },
+  {
+    "weapon": 14,
+    "delay": 0,
+    "before": {
+      "x": 327680,
+      "y": 206900,
+      "vx": 0,
+      "vy": 280,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 150,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 14,
+          "ammo": 1,
+          "clips": 19
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "after": {
+      "x": 327680,
+      "y": 207200,
+      "vx": 0,
+      "vy": 300,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 149,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 14,
+          "ammo": 1,
+          "clips": 19
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    }
+  },
+  {
+    "weapon": 15,
+    "delay": 0,
+    "before": {
+      "x": 327680,
+      "y": 207200,
+      "vx": 0,
+      "vy": 300,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 300,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 15,
+          "ammo": 1,
+          "clips": 11
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "after": {
+      "x": 327680,
+      "y": 207520,
+      "vx": 0,
+      "vy": 320,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 299,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 15,
+          "ammo": 1,
+          "clips": 11
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    }
+  },
+  {
+    "weapon": 16,
+    "delay": 0,
+    "before": {
+      "x": 327680,
+      "y": 207520,
+      "vx": 0,
+      "vy": 320,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 250,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 16,
+          "ammo": 1,
+          "clips": 11
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    },
+    "after": {
+      "x": 327680,
+      "y": 207860,
+      "vx": 0,
+      "vy": 340,
+      "health": 100.0,
+      "aim": 67,
+      "facing": 1,
+      "slot": 0,
+      "moving": 0,
+      "cooldown": 0,
+      "reload": 249,
+      "muzzle": 0,
+      "frame": 0,
+      "grounded": 0,
+      "score": 0,
+      "suicides": 0,
+      "respawn": 0,
+      "weapons": [
+        {
+          "id": 16,
+          "ammo": 1,
+          "clips": 11
+        },
+        {
+          "id": 0,
+          "ammo": 40,
+          "clips": 7
+        },
+        {
+          "id": 13,
+          "ammo": 50,
+          "clips": 5
+        }
+      ]
+    }
+  }
+]

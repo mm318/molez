@@ -1,3 +1,15 @@
+test "all seventeen DOS reload rates, ammunition and clip transitions match" {
+    try @import("runtime_parity.zig").reloadRates();
+}
+test "DOS ongoing bleeding and pain sounds match low-health physics traces" {
+    try @import("runtime_parity.zig").bleeding();
+}
+test "DOS selection axes, shared repeat timer and ready toggle match controls" {
+    try @import("selection_parity.zig").controls();
+}
+test "DOS weapon selection layout, animations and flashing highlights match pixels" {
+    try @import("selection_parity.zig").rendering();
+}
 test "all DOS weapons preserve packed states and random order against terrain" {
     try @import("runtime_parity.zig").weaponInteractions();
 }

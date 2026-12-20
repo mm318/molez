@@ -247,7 +247,7 @@ pub const Frame = struct {
     pub fn render(self: *Frame, game: *sim.Game) void {
         const assets = game.assets;
         var lighting_rng = game.rng;
-        defer if (game.phase == .playing) {
+        defer if (game.phase == .playing or game.phase == .selection) {
             game.rng = lighting_rng;
         };
         if (game.phase == .title) {
@@ -257,7 +257,7 @@ pub const Frame = struct {
             return;
         }
         for (&self.indexed, game.world.material, game.world.foreground, game.world.background) |*out, m, fg, bg| out.* = if (m == 0) bg else fg;
-        if (game.phase != .playing and game.phase != .paused and game.phase != .results) {
+        if (game.phase != .playing and game.phase != .paused and game.phase != .results and game.phase != .selection) {
             self.text(assets, assets.scenes[game.scene_index].name(), 3, 3, 0);
             self.text(assets, assets.scenes[game.scene_index].name(), 2, 2, 30);
         }
@@ -306,7 +306,7 @@ pub const Frame = struct {
         }
         switch (game.phase) {
             .menu => self.menu(game),
-            .selection => self.selection(game),
+            .selection => self.selection(game, &lighting_rng),
             .paused => {
                 self.shade(assets, 175, 140, 290, 112);
                 self.centered(assets, "PAUSED", 155, 31);
@@ -365,29 +365,32 @@ pub const Frame = struct {
             y += 14;
         }
     }
-    fn selection(self: *Frame, game: *const sim.Game) void {
+    pub fn selection(self: *Frame, game: *const sim.Game, rng: *sim.Rng) void {
         const a = game.assets;
-        var row: i32 = 0;
+        const time: usize = game.selection_tick;
         for (game.players, game.enabled, 0..) |p, enabled, i| {
             if (!enabled) continue;
-            const y = 10 + row * 95;
+            const y: i32 = 10 + @as(i32, @intCast(i)) * 95;
             self.shade(a, 20, y, 600, 90);
-            self.textWithFont(a, "PLAYER", 15, y + 6, 25, 17);
-            self.number(a, i + 1, 72, y + 6, 31);
-            if (p.ready) self.textWithFont(a, "READY", 15, y + 30, 31, 17);
             for (p.weapons, 0..) |slot, j| {
-                const x = 105 + @as(i32, @intCast(j)) * 173;
-                if (!p.ready and p.slot == j) self.outline(x - 3, y + 4, 168, 78, 31);
-                self.bitmap(a.entries[28][@as(usize, slot.id) * 5000 ..][0..5000], x + 30, y + 20, 100, 50, true);
-                const name = a.weapons[slot.id].label();
-                self.textWithFont(a, name, x + @divTrunc(162 - @as(i32, @intCast(name.len)) * 9, 2), y + 7, 31, 17);
-                self.number(a, a.weapons[slot.id].ammo, x + 55, y + 70, 26);
-                self.textWithFont(a, ":", x + 77, y + 70, 26, 17);
-                self.number(a, a.weapons[slot.id].clips, x + 94, y + 70, 26);
+                const x: i32 = 200 + @as(i32, @intCast(j)) * 120;
+                self.bitmap(a.entries[28][@as(usize, slot.id) * 5000 ..][0..5000], x, y + 18, 100, 50, true);
+                if (!p.ready and p.slot == j) self.outline(x, y + 14, 101, 59, @intCast(15 + rng.below(10)));
             }
-            row += 1;
+            if (p.ready) {
+                self.text(a, "READY!", 46, y + 58, 29);
+            } else {
+                const weapon = &a.weapons[p.weapons[p.slot].id];
+                self.textWithFont(a, weapon.label(), 30, y + 10, 28, 17);
+                const icon = (time * 36 / 100) * 96;
+                self.bitmap(a.entries[31][icon..][0..96], 30, y + 80, 12, 8, true);
+                const animation = (@as(usize, weapon.id) * 48 + time * 48 / 100) * 408;
+                self.bitmap(a.entries[11][animation..][0..408], 40, y + 48, 34, 12, true);
+                var buffer: [32]u8 = undefined;
+                const stock = if (game.unlimited_clips) "UNLIMITED!" else std.fmt.bufPrint(&buffer, "{d} X {d}", .{ weapon.ammo, weapon.clips }) catch unreachable;
+                self.textWithFont(a, stock, 50, y + 82, 28, 16);
+            }
         }
-        self.centered(a, "CHOOSE THREE WEAPONS - FIRE TO READY", 382, 31);
     }
     fn help(self: *Frame, game: *const sim.Game) void {
         const a = game.assets;

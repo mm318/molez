@@ -122,7 +122,7 @@ pub fn checkFire() !void {
         weapon: u8,
         seed_before: u32,
         seed_after: u32,
-        after: struct { vx: i32, vy: i32 },
+        after: struct { vx: i32, vy: i32, cooldown: u16 },
         before: struct { x: i32, y: i32, aim: i16, facing: i32 },
         initial: []const Projectile,
     };
@@ -163,6 +163,7 @@ pub fn checkFire() !void {
         try std.testing.expectEqual(shot.seed_after, game.rng.state);
         try std.testing.expectEqual(shot.after.vx, p.vx);
         try std.testing.expectEqual(shot.after.vy, p.vy);
+        try std.testing.expectEqual(shot.after.cooldown, p.cooldown);
     }
 }
 

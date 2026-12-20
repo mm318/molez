@@ -656,3 +656,67 @@ pub fn weaponInteractions() !void {
         }
     }
 }
+
+pub fn bleeding() !void {
+    const allocator = std.testing.allocator;
+    const Step = struct { player: PlayerState, rng: u32, sounds: []const molez.game.Sound, sprites: []const Particle };
+    const Case = struct { health: f32, seed: u32, vx: i32, constructor_owner: usize, initial: PlayerState, steps: []const Step };
+    const cases = try std.json.parseFromSlice([]const Case, allocator, @embedFile("fixtures/dos-bleeding.json"), .{ .ignore_unknown_fields = true });
+    defer cases.deinit();
+    var assets = try molez.assets.Assets.init(allocator);
+    defer assets.deinit();
+    const game = try allocator.create(molez.game.Game);
+    defer allocator.destroy(game);
+    for (cases.value) |case| {
+        game.* = molez.game.Game.init(&assets);
+        @memset(&game.entities, .{});
+        @memset(&game.world.material, 0);
+        @memset(game.world.material[250 * 640 .. 255 * 640], 1);
+        configurePlayers(game, &.{case.initial});
+        game.players[1].health = 0;
+        game.rng.state = case.seed;
+        game.constructor_owner = case.constructor_owner;
+        for (case.steps, 0..) |step, tick| {
+            game.sound_count = 0;
+            if (game.players[0].health > 0) game.movePlayer(0, false);
+            errdefer std.debug.print("Bleeding parity: health {d}, tick {d}\n", .{ case.health, tick + 1 });
+            try checkPlayers(game, &.{step.player});
+            try checkParticles(game, step.sprites);
+            try std.testing.expectEqual(step.rng, game.rng.state);
+            try std.testing.expectEqual(step.sounds.len, game.sound_count);
+            for (step.sounds, game.sounds[0..game.sound_count]) |expected, actual| try std.testing.expectEqual(expected, actual);
+            for (step.sprites) |p| {
+                var expected: [82]u8 = undefined;
+                _ = try std.fmt.hexToBytes(&expected, p.raw);
+                const actual = game.entities[p.slot].originalBytes(&assets);
+                try std.testing.expectEqualSlices(u8, expected[0..78], actual[4..82]);
+            }
+        }
+    }
+}
+
+pub fn reloadRates() !void {
+    const allocator = std.testing.allocator;
+    const State = struct { reload: u16, weapons: []const struct { id: u8, ammo: u16, clips: u16 } };
+    const Case = struct { weapon: u8, delay: u16, before: State, after: State };
+    const cases = try std.json.parseFromSlice([]const Case, allocator, @embedFile("fixtures/dos-reload-rates.json"), .{ .ignore_unknown_fields = true });
+    defer cases.deinit();
+    var assets = try molez.assets.Assets.init(allocator);
+    defer assets.deinit();
+    const game = try allocator.create(molez.game.Game);
+    defer allocator.destroy(game);
+    for (cases.value) |case| {
+        game.* = molez.game.Game.init(&assets);
+        game.phase = .playing;
+        game.enabled = .{ true, false, false, false };
+        game.players[0].weapons[0] = .{ .id = case.weapon, .ammo = 0, .clips = assets.weapons[case.weapon].clips };
+        game.beginReload(0);
+        try std.testing.expectEqual(case.before.reload, assets.weapons[case.weapon].reload);
+        try std.testing.expectEqual(case.delay, assets.weapons[case.weapon].delay);
+        try std.testing.expectEqual(case.before.reload, game.players[0].reload);
+        try std.testing.expectEqual(case.before.weapons[0].ammo, game.players[0].weapons[0].ammo);
+        try std.testing.expectEqual(case.before.weapons[0].clips, game.players[0].weapons[0].clips);
+        game.update(@splat(.{}));
+        try std.testing.expectEqual(case.after.reload, game.players[0].reload);
+    }
+}
