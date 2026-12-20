@@ -4,6 +4,48 @@ pub const data = @import("data");
 pub const width = 640;
 pub const height = 400;
 pub const pixels = width * height;
+pub const palette_size = @as(usize, std.math.maxInt(u8)) + 1;
+
+/// Entry numbers in the original MAIN.DAT archive.
+pub const Entry = struct {
+    pub const palette = 0;
+    pub const players = 1;
+    pub const crosshair = 10;
+    pub const weapon_animation = 11;
+    pub const lighting = 14;
+    pub const tiny_font = 16;
+    pub const small_font = 17;
+    pub const menu_font = 18;
+    pub const title_palette = 21;
+    pub const title = 22;
+    pub const cloud_blend = 24;
+    pub const sprite_blend = 25;
+    pub const weapon_previews = 28;
+    pub const ammo_pickup = 31;
+    pub const muzzle_flash = 33;
+    pub const cloud = 35;
+};
+
+/// Weapon numbers stored in WEAPONS.CFG and legacy entity records.
+pub const WeaponId = enum(u8) {
+    chaingun,
+    shotgun,
+    blood_seeker,
+    mini_nuke,
+    rocket_launcher,
+    grenade_launcher,
+    larpa,
+    jump_mines,
+    fire_blaster,
+    sniper_rifle,
+    mini_rockets,
+    gas_grenade,
+    super_shotgun,
+    flame_thrower,
+    plasma_gun,
+    spikeball_shooter,
+    mulatov_cocktail,
+};
 
 pub fn u16le(bytes: []const u8, offset: usize) u16 {
     return std.mem.readInt(u16, bytes[offset..][0..2], .little);
@@ -114,8 +156,8 @@ pub const Assets = struct {
     allocator: std.mem.Allocator,
     archive: []u8,
     entries: [45][]const u8,
-    palette: [256]u32,
-    title_palette: [256]u32,
+    palette: [palette_size]u32,
+    title_palette: [palette_size]u32,
     weapons: [17]Weapon,
     scenes: [data.scenes.len]Scene,
 
@@ -136,8 +178,8 @@ pub const Assets = struct {
             entry.* = archive[first..end];
         }
 
-        self.palette = try readPalette(self.entries[0]);
-        self.title_palette = try readPalette(self.entries[21]);
+        self.palette = try readPalette(self.entries[Entry.palette]);
+        self.title_palette = try readPalette(self.entries[Entry.title_palette]);
         if (data.weapons.len != 17 * 78) return error.InvalidWeapons;
 
         for (&self.weapons, 0..) |*weapon, i| {
@@ -169,10 +211,10 @@ pub const Assets = struct {
     }
 };
 
-fn readPalette(bytes: []const u8) ![256]u32 {
-    if (bytes.len != 768) return error.InvalidPalette;
+fn readPalette(bytes: []const u8) ![palette_size]u32 {
+    if (bytes.len != palette_size * 3) return error.InvalidPalette;
 
-    var result: [256]u32 = undefined;
+    var result: [palette_size]u32 = undefined;
 
     for (&result, 0..) |*pixel, i| {
         var rgb: [3]u32 = undefined;

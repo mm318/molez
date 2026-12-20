@@ -6,9 +6,12 @@ pub const art = @import("assets.zig");
 
 pub const W = art.width;
 pub const H = art.height;
-pub const scale: i32 = 1024;
+pub const position_fraction_bits = 10;
+pub const scale: i32 = 1 << position_fraction_bits;
+pub const max_health: f32 = 100;
 pub const tick_rate: u32 = 70;
 pub const pool_size = 400;
+pub const selection_cycle_ticks = 100;
 
 pub const Phase = enum { title, menu, selection, playing, paused, results, help };
 
@@ -82,12 +85,16 @@ pub const Rng = struct {
 };
 
 pub const World = struct {
+    pub const air = 0;
+    pub const soil = 1;
+    pub const indestructible = 2;
+
     material: [art.pixels]u8,
     foreground: [art.pixels]u8,
     background: [art.pixels]u8,
 
     pub fn at(self: *const World, x: i32, y: i32) u8 {
-        if (x < 0 or x >= W or y < 0 or y >= H) return 2;
+        if (x < 0 or x >= W or y < 0 or y >= H) return indestructible;
 
         return self.material[@intCast(y * W + x)];
     }
@@ -104,8 +111,8 @@ pub const World = struct {
                 const dy = yy - y;
                 const index: usize = @intCast(yy * W + xx);
 
-                if (dx * dx + dy * dy <= radius * radius and self.material[index] == 1) {
-                    self.material[index] = 0;
+                if (dx * dx + dy * dy <= radius * radius and self.material[index] == soil) {
+                    self.material[index] = air;
                     count += 1;
                 }
             }
@@ -133,8 +140,8 @@ pub const World = struct {
                 const sample: usize = @intCast(@divTrunc(yy * 100, diameter) * 100 + @divTrunc(xx * 100, diameter));
                 const index: usize = @intCast(flat);
 
-                if (mask[sample] != 0 and self.material[index] == 1) {
-                    self.material[index] = 0;
+                if (mask[sample] != 0 and self.material[index] == soil) {
+                    self.material[index] = air;
                     count += 1;
                 }
             }
@@ -157,7 +164,7 @@ pub const World = struct {
 
             const index: usize = @intCast(yy * W + xx);
             self.foreground[index] = pixel;
-            if (self.material[index] != 2) self.material[index] = material;
+            if (self.material[index] != indestructible) self.material[index] = material;
         }
     }
 
@@ -172,7 +179,7 @@ pub const World = struct {
             if (xx < 0 or xx >= W or yy < 0 or yy >= H) continue;
 
             const index: usize = @intCast(yy * W + xx);
-            if (self.material[index] != 0)
+            if (self.material[index] != air)
                 self.foreground[index] = palette[@as(usize, self.foreground[index]) * 32 + 5];
         }
     }
@@ -185,7 +192,7 @@ pub const World = struct {
             const y = i / W;
             fg.* = tile[(y % 128) * 128 + x % 128];
             bg.* = scene.background()[(y % 128) * 128 + x % 128];
-            m.* = if (x < 2 or x >= W - 2 or y < 2 or y >= H - 3) 2 else 1;
+            m.* = if (x < 2 or x >= W - 2 or y < 2 or y >= H - 3) indestructible else soil;
         }
 
         const cavities = rng.below(10) + 10;
@@ -236,7 +243,7 @@ pub const World = struct {
             const block = rng.below(3) != 0;
             const bytes = scene.object(rng.below(@intCast(if (block) scene.blocks else scene.objects)), block);
             self.shadow(assets, bytes, point[0] - 30, point[1] - 20);
-            self.stamp(bytes, point[0] - 35, point[1] - 25, if (block) 2 else 1);
+            self.stamp(bytes, point[0] - 35, point[1] - 25, if (block) indestructible else soil);
         }
     }
 };
@@ -248,11 +255,13 @@ pub const Loadout = struct {
 };
 
 pub const Player = struct {
+    pub const walking_frames = 20;
+
     x: i32 = 0,
     y: i32 = 0,
     vx: i32 = 0,
     vy: i32 = 0,
-    health: f32 = 100,
+    health: f32 = max_health,
     aim: i16 = 67,
     facing: i32 = 1,
     slot: usize = 0,
@@ -269,11 +278,11 @@ pub const Player = struct {
     ready: bool = false,
 
     pub fn px(self: Player) i32 {
-        return self.x >> 10;
+        return self.x >> position_fraction_bits;
     }
 
     pub fn py(self: Player) i32 {
-        return self.y >> 10;
+        return self.y >> position_fraction_bits;
     }
 };
 
@@ -588,8 +597,8 @@ pub const Game = struct {
                 .{ .owner = index },
                 @divTrunc(p.x - old_x, 200),
                 @divTrunc(p.y - old_y, 200),
-                old_x >> 10,
-                old_y >> 10,
+                old_x >> position_fraction_bits,
+                old_y >> position_fraction_bits,
                 0,
             );
 
@@ -602,7 +611,7 @@ pub const Game = struct {
         _ = self.world.carveMask(self.assets, p.px(), p.py(), 16, @intCast(self.rng.below(6)));
         p.vx = 0;
         p.vy = 0;
-        p.health = 100;
+        p.health = max_health;
         p.respawn = 0;
         p.reload = 0;
 
@@ -719,7 +728,7 @@ pub const Game = struct {
         self.tick +%= 1;
 
         if (self.phase == .selection) {
-            self.selection_tick = (self.selection_tick + 1) % 100;
+            self.selection_tick = (self.selection_tick + 1) % selection_cycle_ticks;
             var all = true;
 
             for (&self.players, inputs, self.enabled, 0..) |*p, input, enabled, i| {
@@ -854,7 +863,7 @@ pub const Game = struct {
         }
 
         if (p.walking != 0) {
-            p.animation = (p.animation + 1) % 20;
+            p.animation = (p.animation + 1) % Player.walking_frames;
         } else if (p.grounded) p.vx = @intFromFloat(@as(f64, @floatFromInt(p.vx)) / 1.12);
 
         if (p.health > 0 and p.health < 20) {
@@ -904,7 +913,15 @@ pub const Game = struct {
         const d = direction(p);
         const vx: i32 = @as(i32, @intFromFloat(d[0] * 1024)) * 3;
         const vy: i32 = @as(i32, @intFromFloat(d[1] * 1024)) * 3;
-        _ = self.spawnKind(10, .{ .owner = i }, vx, vy, (p.x + vx * 3) >> 10, (p.y + vy * 3) >> 10, 0);
+        _ = self.spawnKind(
+            10,
+            .{ .owner = i },
+            vx,
+            vy,
+            (p.x + vx * 3) >> position_fraction_bits,
+            (p.y + vy * 3) >> position_fraction_bits,
+            0,
+        );
         self.soundWith(9, p.px(), 63, 30);
     }
 
@@ -928,15 +945,15 @@ pub const Game = struct {
         for (0..spec.pellets) |_| {
             const vx = self.velocitySpread(@divTrunc(raw_dx * spec.speed, 100), spec.spread_percent);
             const vy = self.velocitySpread(@divTrunc(raw_dy * spec.speed, 100), spec.spread_percent);
-            const x = ((p.x + @divTrunc(vx * spec.muzzle_percent, 100)) >> 10) * scale;
-            const y = ((p.y + @divTrunc(vy * spec.muzzle_percent, 100)) >> 10) * scale;
+            const x = ((p.x + @divTrunc(vx * spec.muzzle_percent, 100)) >> position_fraction_bits) * scale;
+            const y = ((p.y + @divTrunc(vy * spec.muzzle_percent, 100)) >> position_fraction_bits) * scale;
             _ = self.spawnKind(
                 @intCast(sprites.weapons[slot.id].kind),
                 .{ .weapon = slot.id, .owner = i },
                 vx,
                 vy,
-                x >> 10,
-                y >> 10,
+                x >> position_fraction_bits,
+                y >> position_fraction_bits,
                 0,
             );
         }
@@ -1002,7 +1019,7 @@ pub const Game = struct {
         if (kind == 15) visual.point = parameter +% 1;
         if (kind == 22) visual.extra = @truncate(parameter +% 1);
         if (kind == 22 or kind == 32) visual.life = @intCast(1000 + self.rng.below(600));
-        if (kind == 28) visual.bank = @intCast(parent.owner * 112);
+        if (kind == sprites.effect_28.kind) visual.bank = @intCast(parent.owner * sprites.effect_28.frames);
 
         return self.spawn(.{
             .active = true,
@@ -1030,7 +1047,7 @@ pub const Game = struct {
         const jitter: f32 = @floatFromInt(visual.emit_jitter);
         const vx = self.randomVelocity(@divTrunc(parent.vx, 4), jitter / 100.0 * 1024.0);
         const vy = self.randomVelocity(@divTrunc(parent.vy, 4), jitter / 200.0 * 1024.0);
-        self.particle(child, parent, vx, vy, parent.x >> 10, parent.y >> 10);
+        self.particle(child, parent, vx, vy, parent.x >> position_fraction_bits, parent.y >> position_fraction_bits);
     }
 
     pub fn reloadTicks(self: *const Game, weapon: u8) u16 {
@@ -1113,7 +1130,15 @@ pub const Game = struct {
                     @intFromFloat(@as(f32, @floatCast(self.randomScalar(0.2) + 800.0)));
                 const px: i32 = @intFromFloat(self.randomScalar(6) + @as(f32, @floatFromInt(other.x)));
                 const py: i32 = @intFromFloat(self.randomScalar(6) + @as(f32, @floatFromInt(other.y)));
-                _ = self.spawnKind(9, .{ .owner = i }, vx, vy, px >> 10, py >> 10, 0);
+                _ = self.spawnKind(
+                    9,
+                    .{ .owner = i },
+                    vx,
+                    vy,
+                    px >> position_fraction_bits,
+                    py >> position_fraction_bits,
+                    0,
+                );
             }
 
             self.hurt(j, 30, i);
@@ -1173,8 +1198,8 @@ pub const Game = struct {
     }
 
     pub fn explode(self: *Game, entity: Entity) void {
-        const x = entity.x >> 10;
-        const y = entity.y >> 10;
+        const x = entity.x >> position_fraction_bits;
+        const y = entity.y >> position_fraction_bits;
         const dust_count = 6 + self.rng.below(8);
 
         for (0..dust_count) |_| {
@@ -1189,7 +1214,7 @@ pub const Game = struct {
             }
         }
 
-        const flat = (@as(i64, entity.y) * W + entity.x) >> 10;
+        const flat = (@as(i64, entity.y) * W + entity.x) >> position_fraction_bits;
         const material = if (flat >= 0 and flat < art.pixels) self.world.material[@intCast(flat)] else 0;
         const offset: i32 = if (material == 0) -1000 else if (material == 2) 4000 else 0;
         const pitch = offset + 1000 - @as(i32, @intCast(self.rng.below(2000)));
@@ -1225,7 +1250,7 @@ pub const Game = struct {
 
         const radius: u8 = @intCast(@divTrunc(entity.radius * 3, 2));
         const cloud: sprites.Sprite = .{
-            .kind = 256,
+            .kind = sprites.cloud_kind,
             .width = @as(u16, radius) * 2,
             .height = @as(u16, radius) * 2,
             .radius = radius,
@@ -1279,8 +1304,8 @@ pub const Game = struct {
 
     pub fn impactStamp(self: *Game, entity: Entity) void {
         const visual = entity.visual.?;
-        const x = entity.x >> 10;
-        const y = entity.y >> 10;
+        const x = entity.x >> position_fraction_bits;
+        const y = entity.y >> position_fraction_bits;
 
         if (visual.point != 0) {
             if (x >= 0 and x < W and y >= 0 and y < H)
@@ -1323,8 +1348,8 @@ pub const Game = struct {
     fn updateSprite(self: *Game, index: usize) void {
         const e = &self.entities[index];
         var visual = e.visual.?;
-        const x = e.x >> 10;
-        const y = e.y >> 10;
+        const x = e.x >> position_fraction_bits;
+        const y = e.y >> position_fraction_bits;
 
         if (x < 0 or x >= W or y < 0 or y >= H) {
             e.active = false;
@@ -1505,7 +1530,7 @@ pub const Game = struct {
                 visual.frames = 0;
                 e.x += e.vx;
                 e.visual = visual;
-                self.soundWith(29, e.x >> 10, 60, 0);
+                self.soundWith(29, e.x >> position_fraction_bits, 60, 0);
             }
         }
 
@@ -1521,7 +1546,7 @@ pub const Game = struct {
             if (e.frame_clock > visual.period) {
                 e.frame_clock = 0;
                 e.frame = (e.frame + 1) % visual.frames;
-                if (visual.special == 10) e.frame = @intCast(self.rng.below(112));
+                if (visual.special == 10) e.frame = @intCast(self.rng.below(sprites.effect_28.frames));
             }
         }
     }
@@ -1553,8 +1578,8 @@ pub const Game = struct {
             while (step < steps) : (step += 1) {
                 e.x += @divTrunc(e.vx, steps);
                 e.y += @divTrunc(e.vy, steps);
-                const x = e.x >> 10;
-                const y = e.y >> 10;
+                const x = e.x >> position_fraction_bits;
+                const y = e.y >> position_fraction_bits;
 
                 if (x < 0 or x >= W or y < 0 or y >= H) {
                     removed = true;

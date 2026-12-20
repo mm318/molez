@@ -1,5 +1,15 @@
 //! Indexed sprite formats and animation parameters.
 
+const art = @import("assets.zig");
+
+pub const cloud_kind = 256;
+
+pub const Blend = struct {
+    pub const unblended = 0;
+    pub const destination_first = 1;
+    pub const source_first = 2;
+};
+
 pub const Sprite = struct {
     kind: u16,
     entry: u8 = 0,
@@ -162,7 +172,7 @@ pub const weapons = [17]Sprite{
         .entry = 30,
         .width = 8,
         .height = 6,
-        .blend = 2,
+        .blend = Blend.source_first,
         .life = 160,
         .death = 2,
         .gravity = 50,
@@ -234,7 +244,7 @@ pub const weapons = [17]Sprite{
         .entry = 40,
         .width = 14,
         .height = 14,
-        .blend = 1,
+        .blend = Blend.destination_first,
         .period = 3,
         .frames = 9,
         .life = 27,
@@ -250,7 +260,7 @@ pub const weapons = [17]Sprite{
         .entry = 42,
         .width = 16,
         .height = 12,
-        .blend = 1,
+        .blend = Blend.destination_first,
         .period = 1,
         .frames = 36,
         .radius = 26,
@@ -420,7 +430,7 @@ pub const effect_13: Sprite = .{
     .entry = 8,
     .width = 20,
     .height = 20,
-    .blend = 1,
+    .blend = Blend.destination_first,
     .period = 3,
     .frames = 9,
     .life = 27,
@@ -495,7 +505,7 @@ pub const effect_19: Sprite = .{
     .entry = 30,
     .width = 8,
     .height = 6,
-    .blend = 2,
+    .blend = Blend.source_first,
     .life = 160,
     .death = 2,
     .gravity = 50,
@@ -537,7 +547,7 @@ pub const effect_21: Sprite = .{
 
 pub const effect_22: Sprite = .{
     .kind = 22,
-    .entry = 31,
+    .entry = art.Entry.ammo_pickup,
     .width = 12,
     .height = 8,
     .period = 2,
@@ -571,7 +581,7 @@ pub const effect_24: Sprite = .{
     .entry = 37,
     .width = 14,
     .height = 14,
-    .blend = 1,
+    .blend = Blend.destination_first,
     .period = 3,
     .frames = 9,
     .life = 27,
@@ -636,10 +646,10 @@ pub const effect_27: Sprite = .{
 
 pub const effect_28: Sprite = .{
     .kind = 28,
-    .entry = 1,
+    .entry = art.Entry.players,
     .width = 18,
     .height = 22,
-    .blend = 1,
+    .blend = Blend.destination_first,
     .period = 1,
     .frames = 112,
     .life = 200,
@@ -652,7 +662,7 @@ pub const effect_30: Sprite = .{
     .entry = 42,
     .width = 16,
     .height = 12,
-    .blend = 1,
+    .blend = Blend.destination_first,
     .period = 1,
     .frames = 36,
     .radius = 26,
