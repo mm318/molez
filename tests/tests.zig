@@ -57,6 +57,22 @@ test "menu text is centered with blank rows and aligned option values" {
     try @import("menu.zig").rendering();
 }
 
+test "pause menu uses a constant outline centered around each text row" {
+    try @import("menu.zig").pausedRendering();
+}
+
+test "player controls page shares row labels and centers each keyboard column" {
+    try @import("menu.zig").playerControls();
+}
+
+test "both keyboard layouts bind each action without modifiers or keypad players" {
+    try @import("controls.zig").bindings();
+}
+
+test "dedicated gun change, grapple and dig actions work without a modifier" {
+    try @import("controls.zig").actions();
+}
+
 test "DOS seeded terrain, shadows and objects match all seven scenes" {
     try @import("runtime_parity.zig").worlds();
 }

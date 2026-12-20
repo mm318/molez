@@ -90,6 +90,11 @@ pub const Scene = struct {
         return std.mem.sliceTo(self.bytes[0..32], 0);
     }
 
+    pub fn typeName(self: Scene) []const u8 {
+        const full_name = self.name();
+        return if (std.mem.eql(u8, full_name, "World War 2 Playfield")) "World War 2" else full_name;
+    }
+
     pub fn background(self: Scene) []const u8 {
         return self.bytes[35..][0..16384];
     }

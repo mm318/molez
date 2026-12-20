@@ -6,3 +6,4 @@ pub const draw = @import("draw.zig");
 pub const sprites = @import("sprites.zig");
 pub const tracker = @import("judas_compat.zig");
 pub const presentation = @import("presentation.zig");
+pub const controls = @import("controls.zig");

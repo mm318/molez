@@ -8,6 +8,7 @@ const sim = @import("game.zig");
 const draw = @import("draw.zig");
 const mixer = @import("audio.zig");
 const presentation = @import("presentation.zig");
+const controls = @import("controls.zig");
 
 // Emscripten owns heap growth and must refresh its JavaScript memory views.
 // A raw Wasm page allocator bypasses that bookkeeping and breaks SDL calls.
@@ -21,7 +22,6 @@ const App = struct {
     game: ?*sim.Game = null,
     frame: ?*draw.Frame = null,
     audio: mixer.Audio = .{},
-    gamepad: ?*c.SDL_Gamepad = null,
     keys: [512]bool = @splat(false),
     last_ns: u64 = 0,
     accumulator: f64 = 0,
@@ -35,7 +35,7 @@ const App = struct {
 
 fn sdlAppInit(appstate: *?*anyopaque, _: [][*:0]u8) !c.SDL_AppResult {
     try errify(c.SDL_SetAppMetadata("Molez", "0.1.0", "org.molez.zig"));
-    try errify(c.SDL_Init(c.SDL_INIT_VIDEO | c.SDL_INIT_GAMEPAD));
+    try errify(c.SDL_Init(c.SDL_INIT_VIDEO));
     const app = try allocator.create(App);
     app.* = .{};
     appstate.* = app;
@@ -68,9 +68,7 @@ fn sdlAppInit(appstate: *?*anyopaque, _: [][*:0]u8) !c.SDL_AppResult {
     app.assets = assets;
 
     app.game = try allocator.create(sim.Game);
-    app.game.?.* = sim.Game.init(assets);
-    app.game.?.rng.state = @as(u32, @truncate(c.SDL_GetPerformanceCounter())) | 1;
-    app.game.?.generate();
+    app.game.?.* = sim.Game.initWithSeed(assets, @as(u32, @truncate(c.SDL_GetPerformanceCounter())) | 1);
 
     app.frame = try allocator.create(draw.Frame);
 
@@ -81,20 +79,11 @@ fn sdlAppInit(appstate: *?*anyopaque, _: [][*:0]u8) !c.SDL_AppResult {
         };
     }
 
-    var count: c_int = 0;
-    const pads = c.SDL_GetGamepads(&count);
-
-    if (pads != null) {
-        defer c.SDL_free(pads);
-        if (count > 0) app.gamepad = c.SDL_OpenGamepad(pads[0]);
-    }
-
     if (c.SDL_getenv("MOLEZ_SMOKE_FRAMES")) |value|
         app.smoke_frames = std.fmt.parseInt(u32, std.mem.span(value), 10) catch 0;
     app.autoplay = c.SDL_getenv("MOLEZ_AUTOPLAY") != null;
 
     if (app.autoplay) {
-        app.game.?.generate();
         app.game.?.startMatch();
     }
 
@@ -112,55 +101,13 @@ fn sdlAppInit(appstate: *?*anyopaque, _: [][*:0]u8) !c.SDL_AppResult {
 }
 
 fn inputFor(app: *App) [4]sim.Input {
-    const k = &app.keys;
-    var inputs: [4]sim.Input = .{
-        .{
-            .left = k[c.SDL_SCANCODE_D],
-            .right = k[c.SDL_SCANCODE_G],
-            .up = k[c.SDL_SCANCODE_R],
-            .down = k[c.SDL_SCANCODE_F],
-            .jump = k[c.SDL_SCANCODE_LSHIFT],
-            .fire = k[c.SDL_SCANCODE_LCTRL],
-            .modifier = k[c.SDL_SCANCODE_CAPSLOCK],
-        },
-        .{
-            .left = k[c.SDL_SCANCODE_LEFT],
-            .right = k[c.SDL_SCANCODE_RIGHT],
-            .up = k[c.SDL_SCANCODE_UP],
-            .down = k[c.SDL_SCANCODE_DOWN],
-            .jump = k[c.SDL_SCANCODE_RSHIFT],
-            .fire = k[c.SDL_SCANCODE_RCTRL],
-            .modifier = k[c.SDL_SCANCODE_RETURN],
-        },
-        .{
-            .left = k[c.SDL_SCANCODE_KP_4],
-            .right = k[c.SDL_SCANCODE_KP_5],
-            .up = k[c.SDL_SCANCODE_KP_8],
-            .down = k[c.SDL_SCANCODE_KP_2],
-            .jump = k[c.SDL_SCANCODE_KP_PERIOD],
-            .fire = k[c.SDL_SCANCODE_KP_ENTER],
-            .modifier = k[c.SDL_SCANCODE_KP_0],
-        },
-        .{},
-    };
+    var held: controls.Keyboard = .empty;
 
-    if (app.gamepad) |pad| inputs[3] = .{
-        .left = c.SDL_GetGamepadButton(pad, c.SDL_GAMEPAD_BUTTON_DPAD_LEFT) or
-            c.SDL_GetGamepadAxis(pad, c.SDL_GAMEPAD_AXIS_LEFTX) < -12000,
-        .right = c.SDL_GetGamepadButton(pad, c.SDL_GAMEPAD_BUTTON_DPAD_RIGHT) or
-            c.SDL_GetGamepadAxis(pad, c.SDL_GAMEPAD_AXIS_LEFTX) > 12000,
-        .up = c.SDL_GetGamepadButton(pad, c.SDL_GAMEPAD_BUTTON_DPAD_UP) or
-            c.SDL_GetGamepadAxis(pad, c.SDL_GAMEPAD_AXIS_LEFTY) < -12000,
-        .down = c.SDL_GetGamepadButton(pad, c.SDL_GAMEPAD_BUTTON_DPAD_DOWN) or
-            c.SDL_GetGamepadAxis(pad, c.SDL_GAMEPAD_AXIS_LEFTY) > 12000,
-        .jump = c.SDL_GetGamepadButton(pad, c.SDL_GAMEPAD_BUTTON_SOUTH),
-        .fire = c.SDL_GetGamepadButton(pad, c.SDL_GAMEPAD_BUTTON_WEST) or
-            c.SDL_GetGamepadAxis(pad, c.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > 8000,
-        .modifier = c.SDL_GetGamepadButton(pad, c.SDL_GAMEPAD_BUTTON_LEFT_SHOULDER),
-        .dig = c.SDL_GetGamepadButton(pad, c.SDL_GAMEPAD_BUTTON_EAST),
-    };
+    inline for (std.enums.values(controls.Key)) |key| {
+        held.setPresent(key, app.keys[@field(c, "SDL_SCANCODE_" ++ @tagName(key))]);
+    }
 
-    return inputs;
+    return controls.keyboard(held);
 }
 
 fn syncPhase(app: *App) void {
@@ -288,7 +235,7 @@ fn sdlAppEvent(state: ?*anyopaque, event: *c.SDL_Event) !c.SDL_AppResult {
                     app.window,
                     (c.SDL_GetWindowFlags(app.window) & c.SDL_WINDOW_FULLSCREEN) == 0,
                 ));
-            } else if (scan == c.SDL_SCANCODE_M) {
+            } else if (scan == c.SDL_SCANCODE_F10) {
                 app.audio.muted = !app.audio.muted;
             } else if (scan == c.SDL_SCANCODE_ESCAPE) {
                 game.back();
@@ -297,28 +244,9 @@ fn sdlAppEvent(state: ?*anyopaque, event: *c.SDL_Event) !c.SDL_AppResult {
                 if (scan == c.SDL_SCANCODE_UP) game.navigate(-1);
                 if (scan == c.SDL_SCANCODE_DOWN) game.navigate(1);
                 if (scan == c.SDL_SCANCODE_RETURN or scan == c.SDL_SCANCODE_SPACE) game.activate();
-                if ((scan == c.SDL_SCANCODE_LEFT or scan == c.SDL_SCANCODE_RIGHT) and
-                    game.phase == .menu and game.menu_index > 1) game.activate();
+                if (scan == c.SDL_SCANCODE_LEFT) game.adjustOption(-1);
+                if (scan == c.SDL_SCANCODE_RIGHT) game.adjustOption(1);
             } else if (scan == c.SDL_SCANCODE_RETURN and game.phase != .playing) game.activate();
-        },
-        c.SDL_EVENT_GAMEPAD_ADDED => {
-            if (app.gamepad == null) app.gamepad = c.SDL_OpenGamepad(event.gdevice.which);
-        },
-        c.SDL_EVENT_GAMEPAD_REMOVED => {
-            if (app.gamepad) |pad| if (c.SDL_GetGamepadID(pad) == event.gdevice.which) {
-                c.SDL_CloseGamepad(pad);
-                app.gamepad = null;
-            };
-        },
-        c.SDL_EVENT_GAMEPAD_BUTTON_DOWN => {
-            if (game.phase == .title or (game.phase != .playing and game.phase != .selection)) {
-                if (event.gbutton.button == c.SDL_GAMEPAD_BUTTON_DPAD_UP) game.navigate(-1);
-                if (event.gbutton.button == c.SDL_GAMEPAD_BUTTON_DPAD_DOWN) game.navigate(1);
-                if (event.gbutton.button == c.SDL_GAMEPAD_BUTTON_SOUTH) game.activate();
-            } else if (event.gbutton.button == c.SDL_GAMEPAD_BUTTON_START) {
-                game.back();
-                game.menu_index = 0;
-            }
         },
         else => {},
     }
@@ -332,7 +260,6 @@ fn sdlAppQuit(state: ?*anyopaque, result: anyerror!c.SDL_AppResult) void {
     if (state) |ptr| {
         const app: *App = @ptrCast(@alignCast(ptr));
         app.audio.deinit();
-        if (app.gamepad) |pad| c.SDL_CloseGamepad(pad);
         if (app.texture) |texture| c.SDL_DestroyTexture(texture);
         if (app.renderer) |renderer| c.SDL_DestroyRenderer(renderer);
         if (app.window) |window| c.SDL_DestroyWindow(window);

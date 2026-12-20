@@ -1,6 +1,7 @@
 const std = @import("std");
 const sim = @import("game.zig");
 const art = @import("assets.zig");
+const controls = @import("controls.zig");
 
 const W = art.width;
 const H = art.height;
@@ -92,8 +93,27 @@ pub const Frame = struct {
     }
 
     fn centered(self: *Frame, assets: *const art.Assets, string: []const u8, y: i32, color: u8) void {
+        self.centeredAt(assets, string, @divTrunc(W, 2), y, color);
+    }
+
+    fn centeredAt(self: *Frame, assets: *const art.Assets, string: []const u8, center: i32, y: i32, color: u8) void {
         const width = @as(i32, @intCast(string.len)) * 11 - 1;
-        self.text(assets, string, @divTrunc(W - width, 2), y, color);
+        self.text(assets, string, @divTrunc(center * 2 - width, 2), y, color);
+    }
+
+    fn menuOutline(
+        self: *Frame,
+        assets: *const art.Assets,
+        y: i32,
+        width: i32,
+        color: u8,
+        inner_color: ?u8,
+    ) void {
+        const padding = 4;
+        const height = @as(i32, assets.entries[18][1]) + padding * 2;
+        const left = @divTrunc(W - width, 2);
+        self.outline(left, y - padding, width, height, color);
+        if (inner_color) |inner| self.outline(left + 1, y - padding + 1, width - 2, height - 2, inner);
     }
 
     fn number(self: *Frame, assets: *const art.Assets, n: anytype, x: i32, y: i32, color: u8) void {
@@ -389,7 +409,12 @@ pub const Frame = struct {
         ) |*out, m, fg, bg|
             out.* = if (m == 0) bg else fg;
 
-        if (game.phase != .playing and game.phase != .paused and game.phase != .results and game.phase != .selection) {
+        if (game.phase == .menu) {
+            self.centered(assets, assets.scenes[game.scene_index].name(), 3, 0);
+            self.centered(assets, assets.scenes[game.scene_index].name(), 2, 30);
+        } else if (game.phase != .playing and game.phase != .paused and
+            game.phase != .results and game.phase != .selection)
+        {
             self.text(assets, assets.scenes[game.scene_index].name(), 3, 3, 0);
             self.text(assets, assets.scenes[game.scene_index].name(), 2, 2, 30);
         }
@@ -464,7 +489,7 @@ pub const Frame = struct {
 
                 for (labels, 0..) |label, i| {
                     const y = 181 + @as(i32, @intCast(i)) * 20;
-                    if (game.menu_index % 3 == i) self.outline(200, y - 3, 240, 14, 28);
+                    if (game.menu_index % 3 == i) self.menuOutline(assets, y, 240, 28, null);
                     self.centered(assets, label, y, 31);
                 }
             },
@@ -496,52 +521,62 @@ pub const Frame = struct {
 
     fn menu(self: *Frame, game: *const sim.Game) void {
         const a = game.assets;
-        self.shade(a, 120, 50, 400, 250);
+        var scene_chars: usize = "RANDOM".len;
+        for (a.scenes) |scene| scene_chars = @max(scene_chars, scene.typeName().len);
+        const scene_width = @as(i32, @intCast("SCENE:".len + 1 + scene_chars)) * 11 - 1;
+        self.shade(a, 120, 50, 400, 290);
         self.centered(a, "MOLEZ V1.10", 70, 31);
         const labels = [_][]const u8{
             "NEW GAME",
-            "EXIT",
+            "SCENE:",
             "REGENERATE LEVEL",
             "INFO",
-            "PLAYER1 (KBD1):",
-            "PLAYER2 (KBD2):",
-            "PLAYER3 (KBD3):",
-            "PLAYER4:",
-            "SCENE",
-            "LIVES",
-            "UNLIMITED CLIPS",
-            "MUSIC",
+            "QUIT",
+            "PLAYER1 (KEYBOARD1):",
+            "PLAYER2 (KEYBOARD2):",
+            "PLAYER3 (GAMEPAD1):",
+            "PLAYER4 (GAMEPAD2):",
+            "LIVES:",
+            "UNLIMITED CLIPS:",
+            "MUSIC:",
         };
+        var y: i32 = 100;
 
-        const top: usize = @min(4, game.menu_index -| 4);
-        var y: i32 = 130;
+        for (std.enums.values(sim.MenuItem), labels) |item, label| {
+            const row_width = if (item == .scene) scene_width else 270;
+            const left = @divTrunc(W - row_width, 2);
+            const right = left + row_width;
 
-        for (labels[top .. top + 8], top..) |label, i| {
-            if (i == 3 or i == 4) y += 14;
-
-            if (game.menu_index == i) {
-                self.outline(165, y - 4, 261, 17, 18);
-                self.outline(166, y - 3, 259, 15, 11);
+            switch (item) {
+                .scene, .info, .quit, .player1 => y += 14,
+                else => {},
             }
 
-            if (i < 4) {
-                const width: i32 = @as(i32, @intCast(label.len)) * 11 - 1;
-                self.text(a, label, 294 - @divTrunc(width, 2), y, 30);
+            if (game.menu_index == @backingInt(item)) {
+                self.menuOutline(a, y, 294, 18, 11);
+            }
+
+            var buffer: [16]u8 = undefined;
+            const value: ?[]const u8 = switch (item) {
+                .scene => game.sceneLabel(),
+                .player1, .player2, .player3, .player4 => blk: {
+                    const player = @backingInt(item) - @backingInt(sim.MenuItem.player1);
+                    break :blk if (game.enabled[player]) "ON" else "OFF";
+                },
+                .lives => std.fmt.bufPrint(&buffer, "{d}", .{game.lives}) catch unreachable,
+                .unlimited_clips => if (game.unlimited_clips) "ON" else "OFF",
+                .music => if (game.music) "ON" else "OFF",
+                else => null,
+            };
+
+            if (value) |text_value| {
+                const value_width = @as(i32, @intCast(text_value.len)) * 11 - 1;
+                self.text(a, label, left, y, 20);
+                self.text(a, text_value, right - value_width, y, 25);
             } else {
-                self.text(a, label, 210, y, 20);
+                self.centered(a, label, y, 30);
             }
 
-            if (i >= 4 and i <= 7) {
-                self.text(a, if (game.enabled[i - 4]) "ON" else "OFF", 448, y, 20);
-            } else if (i == 8) {
-                const name = a.scenes[game.scene_index].name();
-                self.text(a, name[0..@min(17, name.len)], 320, y, 25);
-            } else if (i == 9)
-                self.number(a, game.lives, 448, y, 25)
-            else if (i == 10)
-                self.text(a, if (game.unlimited_clips) "ON" else "OFF", 448, y, 25)
-            else if (i == 11)
-                self.text(a, if (game.music) "ON" else "OFF", 448, y, 25);
             y += 14;
         }
     }
@@ -584,23 +619,21 @@ pub const Frame = struct {
     fn help(self: *Frame, game: *const sim.Game) void {
         const a = game.assets;
         self.shade(a, 35, 35, 570, 325);
-        self.centered(a, "CONTROLS", 52, 31);
-        const lines = [_][]const u8{
-            "              PLAYER 1     PLAYER 2",
-            "MOVE          D AND G      LEFT RIGHT",
-            "AIM           R AND F      UP DOWN",
-            "JUMP          LEFT SHIFT   RIGHT SHIFT",
-            "FIRE          LEFT CTRL    RIGHT CTRL",
-            "MODIFIER      CAPS LOCK    RETURN",
-            "DIG           MOD AND FIRE",
-            "CHANGE GUN    MOD AND MOVE",
-            "GRAPPLE       MOD AND JUMP",
-            "PLAYER 3      KEYPAD 4 5 8 2 . 0 ENTER",
-            "PLAYER 4      CONNECT A GAMEPAD",
-            "ESCAPE PAUSES - F11 FULLSCREEN",
-            "M TO MUTE - ENTER TO RETURN",
-        };
+        self.centered(a, "PLAYER CONTROLS", 52, 31);
 
-        for (lines, 0..) |line_, i| self.text(a, line_, 60, 82 + @as(i32, @intCast(i)) * 19, 27);
+        self.centeredAt(a, "PLAYER 1", 310, 84, 31);
+        self.centeredAt(a, "PLAYER 2", 490, 84, 31);
+
+        for (controls.actions, 0..) |action, row| {
+            const y: i32 = 114 + @as(i32, @intCast(row)) * 22;
+            var buffer: [16]u8 = undefined;
+            const label = std.fmt.bufPrint(&buffer, "{s}:", .{action.label()}) catch unreachable;
+            self.text(a, label, 60, y, 27);
+
+            for (controls.bindings, 0..) |layout, player| {
+                const center: i32 = 310 + @as(i32, @intCast(player)) * 180;
+                self.centeredAt(a, layout[row].label(), center, y, 27);
+            }
+        }
     }
 };

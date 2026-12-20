@@ -12,6 +12,21 @@ pub const pool_size = 400;
 
 pub const Phase = enum { title, menu, selection, playing, paused, results, help };
 
+pub const MenuItem = enum {
+    new_game,
+    scene,
+    regenerate_level,
+    info,
+    quit,
+    player1,
+    player2,
+    player3,
+    player4,
+    lives,
+    unlimited_clips,
+    music,
+};
+
 pub const Input = struct {
     left: bool = false,
     right: bool = false,
@@ -19,8 +34,11 @@ pub const Input = struct {
     down: bool = false,
     jump: bool = false,
     fire: bool = false,
+    // Original DOS replay inputs use this; keyboard bindings have dedicated actions.
     modifier: bool = false,
     dig: bool = false,
+    change_gun: bool = false,
+    grapple: bool = false,
 };
 
 pub const Sound = struct {
@@ -400,6 +418,7 @@ pub const Game = struct {
     assets: *const art.Assets,
     phase: Phase = .title,
     scene_index: usize = 0,
+    scene_choice: ?usize = null,
     enabled: [4]bool = .{ true, true, false, false },
     players: [4]Player = .{
         .{},
@@ -429,8 +448,13 @@ pub const Game = struct {
     selection_tick: u8 = 0,
 
     pub fn init(assets: *const art.Assets) Game {
-        var self: Game = .{ .assets = assets };
-        self.generate();
+        return initWithSeed(assets, 0x4d4f4c45);
+    }
+
+    pub fn initWithSeed(assets: *const art.Assets, seed: u32) Game {
+        var self: Game = .{ .assets = assets, .rng = .{ .state = seed } };
+        // The first preview is Lunar; the Random setting applies to later regenerations.
+        self.world.generate(assets, assets.scenes[0], &self.rng);
         self.resetLoadouts();
 
         return self;
@@ -454,6 +478,7 @@ pub const Game = struct {
     }
 
     pub fn generate(self: *Game) void {
+        self.scene_index = self.scene_choice orelse self.rng.below(@intCast(self.assets.scenes.len));
         self.world.generate(self.assets, self.assets.scenes[self.scene_index], &self.rng);
 
         for (&self.entities) |*entity| entity.active = false;
@@ -592,33 +617,59 @@ pub const Game = struct {
 
     pub fn navigate(self: *Game, delta: i32) void {
         if (self.phase == .menu or self.phase == .paused) {
-            const size: i32 = if (self.phase == .paused) 3 else 12;
+            const size: i32 = if (self.phase == .paused) 3 else @intCast(std.enums.values(MenuItem).len);
             self.menu_index = @intCast(@mod(@as(i32, @intCast(self.menu_index)) + delta, size));
             self.sound(16, 320);
         }
     }
 
+    pub fn sceneLabel(self: *const Game) []const u8 {
+        const choice = self.scene_choice orelse return "RANDOM";
+        return self.assets.scenes[choice].typeName();
+    }
+
+    pub fn adjustOption(self: *Game, delta: i32) void {
+        if (self.phase != .menu or delta == 0) return;
+
+        switch (@as(MenuItem, @fromBackingInt(@intCast(self.menu_index)))) {
+            .scene => {
+                const current = if (self.scene_choice) |choice| choice + 1 else 0;
+                const count: i32 = @intCast(self.assets.scenes.len + 1);
+                const next = @mod(@as(i32, @intCast(current)) + delta, count);
+                self.scene_choice = if (next == 0) null else @intCast(next - 1);
+                self.generate();
+            },
+            .player1, .player2, .player3, .player4 => {
+                const i = self.menu_index - @backingInt(MenuItem.player1);
+                self.enabled[i] = !self.enabled[i];
+                if (std.mem.count(bool, &self.enabled, &.{true}) == 0) self.enabled[i] = true;
+            },
+            .lives => {
+                const choices = [_]u16{ 12, 5, 1 };
+                const current = std.mem.indexOfScalar(u16, &choices, self.lives) orelse 0;
+                const next: usize = @intCast(@mod(@as(i32, @intCast(current)) + delta, @as(i32, choices.len)));
+                self.lives = choices[next];
+            },
+            .unlimited_clips => self.unlimited_clips = !self.unlimited_clips,
+            .music => self.music = !self.music,
+            else => return,
+        }
+
+        self.sound(15, 320);
+    }
+
     pub fn activate(self: *Game) void {
         switch (self.phase) {
             .title => self.phase = .menu,
-            .menu => switch (self.menu_index) {
-                0 => self.selectWeapons(),
-                1 => self.requested_quit = true,
-                2 => self.generate(),
-                3 => self.phase = .help,
-                4...7 => {
-                    const i = self.menu_index - 4;
-                    self.enabled[i] = !self.enabled[i];
-                    if (std.mem.count(bool, &self.enabled, &.{true}) == 0) self.enabled[i] = true;
+            .menu => switch (@as(MenuItem, @fromBackingInt(@intCast(self.menu_index)))) {
+                .new_game => self.selectWeapons(),
+                .regenerate_level => self.generate(),
+                .info => self.phase = .help,
+                .quit => self.requested_quit = true,
+                else => {
+                    self.adjustOption(1);
+                    return;
                 },
-                8 => {
-                    self.scene_index = (self.scene_index + 1) % self.assets.scenes.len;
-                    self.generate();
-                },
-                9 => self.lives = if (self.lives == 12) 5 else if (self.lives == 5) 1 else 12,
-                10 => self.unlimited_clips = !self.unlimited_clips,
-                11 => self.music = !self.music,
-                else => {},
             },
             .paused => switch (self.menu_index % 3) {
                 0 => self.phase = .playing,
@@ -715,8 +766,10 @@ pub const Game = struct {
                 }
             }
 
+            if (input.change_gun and !prev.change_gun) p.slot = (p.slot + 1) % 3;
             if (input.jump and !prev.jump and !input.modifier and p.grounded) p.vy = -800;
-            if (input.jump and !prev.jump and input.modifier and p.reload == 0) self.toggleRope(i);
+            if (((input.grapple and !prev.grapple) or
+                (input.jump and !prev.jump and input.modifier)) and p.reload == 0) self.toggleRope(i);
             if (input.fire and !input.modifier) self.fire(i);
 
             if ((input.dig or (input.fire and input.modifier)) and p.reload == 0) {
