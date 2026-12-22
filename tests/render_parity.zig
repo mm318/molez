@@ -309,7 +309,7 @@ pub fn checkEffects() !void {
 
     for (captured.value) |sample| {
         game.* = original_game.init(&assets);
-        game.enabled = @splat(false);
+        game.modes = @splat(.off);
         @memset(&game.world.material, 0);
         const initial = sample.initial[0];
         const visual = molez.sprites.effect(sample.kind).?;
@@ -388,7 +388,7 @@ pub fn checkHits() !void {
     for (captured.value) |hit| {
         game.* = original_game.init(&assets);
         @memset(&game.world.material, 0);
-        game.enabled = .{ false, true, false, false };
+        game.modes = .{ .off, .man, .off, .off };
         const p = &game.players[1];
         p.x = hit.target_before.x;
         p.y = hit.target_before.y;

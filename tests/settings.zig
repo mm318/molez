@@ -11,7 +11,7 @@ pub fn reloadSpeeds() !void {
     game.* = sim.Game.init(&assets);
     try std.testing.expectEqual(sim.ReloadSpeed.double, game.reload_speed);
     game.phase = .playing;
-    game.enabled = .{ true, false, false, false };
+    game.modes = .{ .man, .off, .off, .off };
     @memset(&game.world.material, 0);
     const player = &game.players[0];
     player.x = 320 * sim.scale;
@@ -61,7 +61,7 @@ pub fn infiniteLives() !void {
     game.* = sim.Game.init(&assets);
     try std.testing.expect(game.lives == null);
     game.phase = .playing;
-    game.enabled = .{ true, false, false, false };
+    game.modes = .{ .man, .off, .off, .off };
     @memset(&game.world.material, 0);
     const player = &game.players[0];
     player.health = 0;
@@ -94,7 +94,7 @@ pub fn suicideScoring() !void {
     defer allocator.destroy(game);
     game.* = sim.Game.init(&assets);
     game.phase = .playing;
-    game.enabled = .{ true, true, false, false };
+    game.modes = .{ .man, .man, .off, .off };
     @memset(&game.world.material, 0);
 
     for (&game.players) |*player| {

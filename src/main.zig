@@ -9,6 +9,7 @@ const draw = @import("draw.zig");
 const mixer = @import("audio.zig");
 const presentation = @import("presentation.zig");
 const controls = @import("controls.zig");
+const bot = @import("bot.zig");
 
 // Emscripten owns heap growth and must refresh its JavaScript memory views.
 // A raw Wasm page allocator bypasses that bookkeeping and breaks SDL calls.
@@ -20,6 +21,7 @@ const App = struct {
     texture: ?*c.SDL_Texture = null,
     assets: ?*art.Assets = null,
     game: ?*sim.Game = null,
+    computers: ?*bot.Team = null,
     frame: ?*draw.Frame = null,
     audio: mixer.Audio = .{},
     keys: [512]bool = @splat(false),
@@ -68,7 +70,11 @@ fn sdlAppInit(appstate: *?*anyopaque, _: [][*:0]u8) !c.SDL_AppResult {
     app.assets = assets;
 
     app.game = try allocator.create(sim.Game);
-    app.game.?.* = sim.Game.initWithSeed(assets, @as(u32, @truncate(c.SDL_GetPerformanceCounter())) | 1);
+    const seed: u32 = @truncate(c.SDL_GetPerformanceCounter());
+    app.game.?.* = sim.Game.initWithSeed(assets, seed | 1);
+
+    app.computers = try allocator.create(bot.Team);
+    app.computers.?.* = bot.Team.init(seed);
 
     app.frame = try allocator.create(draw.Frame);
 
@@ -84,6 +90,7 @@ fn sdlAppInit(appstate: *?*anyopaque, _: [][*:0]u8) !c.SDL_AppResult {
     app.autoplay = c.SDL_getenv("MOLEZ_AUTOPLAY") != null;
 
     if (app.autoplay) {
+        app.game.?.modes = @splat(.cpu);
         app.game.?.startMatch();
     }
 
@@ -137,26 +144,6 @@ fn sdlAppIterate(state: ?*anyopaque) !c.SDL_AppResult {
 
     while (app.accumulator >= step) : (app.accumulator -= step) {
         var inputs = inputFor(app);
-
-        if (app.autoplay) {
-            inputs[0] = .{
-                .right = game.tick % 400 < 190,
-                .left = game.tick % 400 >= 200,
-                .fire = true,
-                .jump = game.tick % 80 == 0,
-                .up = game.tick % 240 < 60,
-                .down = game.tick % 240 >= 180,
-                .dig = game.tick % 130 < 15,
-            };
-
-            inputs[1] = .{
-                .left = game.tick % 260 < 130,
-                .right = game.tick % 260 >= 130,
-                .fire = true,
-                .jump = game.tick % 61 == 0,
-            };
-        }
-
         syncPhase(app);
 
         if (app.palette.remaining > 0) {
@@ -167,7 +154,10 @@ fn sdlAppIterate(state: ?*anyopaque) !c.SDL_AppResult {
                 app.shown_phase = game.phase;
                 app.palette.fadeTo(app.assets.?.entries[if (game.phase == .title) 21 else 0]);
             }
-        } else game.update(inputs);
+        } else {
+            app.computers.?.control(game, &inputs);
+            game.update(inputs);
+        }
     }
 
     syncPhase(app);
@@ -264,6 +254,7 @@ fn sdlAppQuit(state: ?*anyopaque, result: anyerror!c.SDL_AppResult) void {
         if (app.renderer) |renderer| c.SDL_DestroyRenderer(renderer);
         if (app.window) |window| c.SDL_DestroyWindow(window);
         if (app.frame) |frame| allocator.destroy(frame);
+        if (app.computers) |computers| allocator.destroy(computers);
         if (app.game) |game| allocator.destroy(game);
 
         if (app.assets) |assets| {

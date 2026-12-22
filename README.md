@@ -43,6 +43,15 @@ Serve the whole `zig-out/www` directory on localhost or HTTPS. The included
 `coi-serviceworker.js` provides cross-origin isolation and may reload the page
 when first registered.
 
+### Players
+
+Each of the four players can be set to `OFF`, `MAN` or `CPU` in the main menu.
+Player 1 starts as `MAN` and the others as `CPU`. Any combination with at least
+one player works, including matches between computer players only.
+
+Computer players use the same buttons, aiming speed and reload times as people,
+and react to others with a short delay.
+
 ### Develop
 
 To run the tests:

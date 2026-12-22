@@ -31,7 +31,7 @@ pub fn rendering() !void {
         game.phase = .selection;
         @memset(&game.world.material, 1);
         @memcpy(&game.world.foreground, pixels[0..256000]);
-        game.enabled = case.enabled;
+        for (&game.modes, case.enabled) |*mode, enabled| mode.* = if (enabled) .man else .off;
         game.unlimited_clips = case.unlimited;
         game.selection_tick = case.tick;
         game.rng.state = 1;
@@ -51,8 +51,8 @@ pub fn rendering() !void {
         // selection screen centers these rows for the enabled player count.
         @memcpy(&frame.indexed, &game.world.foreground);
 
-        for (game.enabled, 0..) |enabled, i| {
-            if (!enabled) continue;
+        for (game.modes, 0..) |mode, i| {
+            if (mode == .off) continue;
             const y: i32 = 10 + @as(i32, @intCast(i)) * 95;
             frame.shade(&assets, 20, y, 600, 90);
             frame.drawLoadout(game, &game.rng, i, y);
@@ -69,9 +69,9 @@ pub fn rendering() !void {
             if (i % 640 >= stock_left and i % 640 < stock_left + original_stock_width) {
                 var stock_pixel = false;
 
-                for (game.players, game.enabled, 0..) |p, enabled, player| {
+                for (game.players, game.modes, 0..) |p, mode, player| {
                     const top = 10 + player * 95 + stock_top;
-                    if (enabled and !p.ready and i / 640 >= top and i / 640 < top + font[1]) stock_pixel = true;
+                    if (mode != .off and !p.ready and i / 640 >= top and i / 640 < top + font[1]) stock_pixel = true;
                 }
 
                 if (stock_pixel) continue;

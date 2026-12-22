@@ -11,7 +11,7 @@ pub fn rendering() !void {
     const game = try allocator.create(sim.Game);
     defer allocator.destroy(game);
     game.* = sim.Game.init(&assets);
-    game.enabled = @splat(true);
+    game.modes = @splat(.man);
     const actual = try allocator.create(draw.Frame);
     defer allocator.destroy(actual);
     const expected = try allocator.create(draw.Frame);
@@ -74,7 +74,7 @@ pub fn rendering() !void {
     }
 
     game.players[0].kills = scores[0];
-    game.enabled = .{ true, false, false, true };
+    game.modes = .{ .man, .off, .off, .man };
     expected.box(160, 0, 320, 20, 0);
     @memset(&actual.indexed, 0);
     actual.drawHud(game);
@@ -88,7 +88,7 @@ pub fn reloadingAndUnlimited() !void {
     const game = try allocator.create(sim.Game);
     defer allocator.destroy(game);
     game.* = sim.Game.init(&assets);
-    game.enabled = .{ true, false, false, false };
+    game.modes = .{ .man, .off, .off, .off };
     game.players[0].weapons[0] = .{ .id = 0, .ammo = 39, .clips = 6 };
     const actual = try allocator.create(draw.Frame);
     defer allocator.destroy(actual);

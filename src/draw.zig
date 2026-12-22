@@ -646,8 +646,8 @@ pub const Frame = struct {
         const reload_top = layout.top + @divTrunc(height - ammo_font[1], 2);
         const reload_width = fontTextWidth(a, layout.reload_text, art.Entry.tiny_font);
 
-        for (game.players, game.enabled, 0..) |p, enabled, i| {
-            if (!enabled) continue;
+        for (game.players, game.modes, 0..) |p, mode, i| {
+            if (mode == .off) continue;
 
             const x = @as(i32, @intCast(i)) * layout.player_width;
             const slot = p.weapons[p.slot];
@@ -846,8 +846,8 @@ pub const Frame = struct {
         }
 
         if (game.phase == .playing or game.phase == .paused or game.phase == .results) {
-            for (game.players, game.enabled, 0..) |p, enabled, i| {
-                if (enabled) {
+            for (game.players, game.modes, 0..) |p, mode, i| {
+                if (mode != .off) {
                     self.drawPlayer(assets, p, i);
                     self.muzzle(game, p, &lighting_rng);
                 }
@@ -954,7 +954,7 @@ pub const Frame = struct {
                 .scene => game.sceneLabel(),
                 .player1, .player2, .player3, .player4 => blk: {
                     const player = @backingInt(item) - @backingInt(sim.MenuItem.player1);
-                    break :blk if (game.enabled[player]) "ON" else "OFF";
+                    break :blk game.modes[player].label();
                 },
                 .lives => if (game.lives) |limit|
                     std.fmt.bufPrint(&buffer, "{d}", .{limit}) catch unreachable
@@ -1015,15 +1015,15 @@ pub const Frame = struct {
         const columns = .{ .player = 160, .number = 232, .kills = 256, .score = 318, .deaths = 352, .count = 426 };
         const first_row = fontHeight(a) + title_gap;
         const row_stride = fontHeight(a) + row_gap;
-        const count: i32 = @intCast(std.mem.count(bool, &game.enabled, &.{true}));
+        const count: i32 = @intCast(game.playerCount());
         const rows_height = if (count > 0) first_row + (count - 1) * row_stride else 0;
         const footer = rows_height + fontHeight(a) + footer_gap;
         const top = self.menuPanel(a, panel_width, panel_height, footer + fontHeight(a));
         self.centered(a, "MATCH RESULTS", top, Color.white);
         var y = top + first_row;
 
-        for (game.players, game.enabled, 0..) |p, enabled, i| {
-            if (!enabled) continue;
+        for (game.players, game.modes, 0..) |p, mode, i| {
+            if (mode == .off) continue;
 
             self.text(a, "PLAYER", columns.player, y, Color.white);
             self.number(a, i + 1, columns.number, y, Color.white);
@@ -1040,13 +1040,13 @@ pub const Frame = struct {
     pub fn selection(self: *Frame, game: *const sim.Game, rng: *sim.Rng) void {
         const a = game.assets;
         const layout = LoadoutLayout;
-        const count: i32 = @intCast(std.mem.count(bool, &game.enabled, &.{true}));
+        const count: i32 = @intCast(game.playerCount());
         if (count == 0) return;
         const height = count * layout.panel_stride - layout.panel_gap;
         var y = @divTrunc(H - height, 2);
 
-        for (game.players, game.enabled, 0..) |p, enabled, i| {
-            if (!enabled) continue;
+        for (game.players, game.modes, 0..) |p, mode, i| {
+            if (mode == .off) continue;
 
             self.shade(a, layout.margin_x, y, layout.panel_width, layout.panel_height);
             // Ready rows contain only the weapon images and their label.

@@ -101,7 +101,7 @@ fn particle(reference: Particle, assets: *const molez.assets.Assets) !molez.game
 }
 
 fn configurePlayers(game: *molez.game.Game, states: []const PlayerState) void {
-    game.enabled = .{ true, true, false, false };
+    game.modes = .{ .man, .man, .off, .off };
 
     for (states, 0..) |state, i| {
         const p = &game.players[i];
@@ -988,7 +988,7 @@ pub fn reloadBoundary() !void {
     defer allocator.destroy(game);
     game.* = original_game.init(&assets);
     game.phase = .playing;
-    game.enabled = .{ true, false, false, false };
+    game.modes = .{ .man, .off, .off, .off };
     const p = &game.players[0];
     p.x = 320 * 1024;
     p.y = 200 * 1024;
@@ -1170,7 +1170,7 @@ pub fn reloadRates() !void {
     for (cases.value) |case| {
         game.* = original_game.init(&assets);
         game.phase = .playing;
-        game.enabled = .{ true, false, false, false };
+        game.modes = .{ .man, .off, .off, .off };
         game.players[0].weapons[0] = .{ .id = case.weapon, .ammo = 0, .clips = assets.weapons[case.weapon].clips };
         game.beginReload(0);
         try std.testing.expectEqual(case.before.reload, assets.weapons[case.weapon].reload);

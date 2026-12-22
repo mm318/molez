@@ -61,11 +61,32 @@ pub fn controls() !void {
     try std.testing.expectEqualStrings("Lunar Playground", game.sceneLabel());
 
     game.menu_index = @backingInt(sim.MenuItem.player1);
+    try std.testing.expectEqual([4]sim.PlayerMode{ .man, .cpu, .cpu, .cpu }, game.modes);
+
+    for ([_]sim.PlayerMode{ .cpu, .off, .man }) |mode| {
+        game.adjustOption(1);
+        try std.testing.expectEqual(mode, game.modes[0]);
+    }
+
+    for ([_]sim.PlayerMode{ .off, .cpu, .man }) |mode| {
+        game.adjustOption(-1);
+        try std.testing.expectEqual(mode, game.modes[0]);
+    }
+
     game.activate();
-    try std.testing.expect(!game.enabled[0]);
-    game.menu_index = @backingInt(sim.MenuItem.player2);
-    game.activate();
-    try std.testing.expect(game.enabled[1]);
+    try std.testing.expectEqual([4]sim.PlayerMode{ .cpu, .cpu, .cpu, .cpu }, game.modes);
+
+    // The last remaining player alternates between MAN and CPU.
+    game.modes = .{ .off, .off, .man, .off };
+    game.menu_index = @backingInt(sim.MenuItem.player3);
+
+    for ([_]sim.PlayerMode{ .cpu, .man, .cpu }) |mode| {
+        game.adjustOption(1);
+        try std.testing.expectEqual(mode, game.modes[2]);
+    }
+
+    game.adjustOption(-1);
+    try std.testing.expectEqual(sim.PlayerMode.man, game.modes[2]);
 
     game.menu_index = @backingInt(sim.MenuItem.lives);
     try std.testing.expect(game.lives == null);
@@ -157,7 +178,7 @@ pub fn rendering() !void {
     defer allocator.destroy(game);
     game.* = sim.Game.init(&assets);
     game.phase = .menu;
-    game.enabled = @splat(false);
+    game.modes = @splat(.off);
     @memset(&game.world.material, 0);
     @memset(&game.world.background, 0);
     const actual = try allocator.create(draw.Frame);
@@ -334,7 +355,7 @@ pub fn pausedRendering() !void {
     defer allocator.destroy(game);
     game.* = sim.Game.init(&assets);
     game.phase = .paused;
-    game.enabled = @splat(false);
+    game.modes = @splat(.off);
     @memset(&game.world.material, 0);
     @memset(&game.world.background, 0);
     const actual = try allocator.create(draw.Frame);
@@ -411,8 +432,8 @@ pub fn verticalAlignment() !void {
         game.phase = panel.phase;
 
         for (1..5) |count| {
-            game.enabled = @splat(false);
-            @memset(game.enabled[0..count], true);
+            game.modes = @splat(.off);
+            @memset(game.modes[0..count], .man);
             frame.render(game);
             try std.testing.expectEqual(@as(usize, 400), panel.top * 2 + panel.height);
 
@@ -444,18 +465,18 @@ pub fn verticalAlignment() !void {
     }
 
     game.phase = .selection;
-    const player_sets = [_][4]bool{
-        .{ true, false, false, false },
-        .{ true, true, false, false },
-        .{ true, true, true, false },
-        .{ true, true, true, true },
-        .{ false, true, false, true },
+    const player_sets = [_][4]sim.PlayerMode{
+        .{ .man, .off, .off, .off },
+        .{ .man, .cpu, .off, .off },
+        .{ .man, .man, .cpu, .off },
+        .{ .cpu, .cpu, .cpu, .cpu },
+        .{ .off, .man, .off, .cpu },
     };
 
-    for (player_sets) |enabled| {
-        game.enabled = enabled;
+    for (player_sets) |modes| {
+        game.modes = modes;
         frame.render(game);
-        const count = std.mem.count(bool, &enabled, &.{true});
+        const count = game.playerCount();
         const height = count * 95 - 5;
         const top = (400 - height) / 2;
 

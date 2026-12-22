@@ -109,6 +109,22 @@ test "dedicated gun change, grapple and dig actions work without a modifier" {
     try @import("controls.zig").actions();
 }
 
+test "computer players pick weapons with the keys and leave other inputs alone" {
+    try @import("bot.zig").weaponSelection();
+}
+
+test "computer players find and defeat others across open ground and through soil" {
+    try @import("bot.zig").hunting();
+}
+
+test "matches between computer players alone finish and replay identically" {
+    try @import("bot.zig").computersOnly();
+}
+
+test "computer players do not know where dead players will return" {
+    try @import("bot.zig").hiddenRespawns();
+}
+
 test "DOS seeded terrain, shadows and objects match all seven scenes" {
     try @import("runtime_parity.zig").worlds();
 }
@@ -326,7 +342,7 @@ test "all weapons, scenes and screens survive deterministic replay" {
 
     for (&checksums) |*checksum| {
         game.* = sim.Game.init(&a);
-        game.enabled = @splat(true);
+        game.modes = @splat(.man);
         game.lives = 100;
 
         for (0..a.scenes.len) |scene| {

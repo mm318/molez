@@ -31,6 +31,20 @@ pub const MenuItem = enum {
     music,
 };
 
+pub const PlayerMode = enum {
+    off,
+    man,
+    cpu,
+
+    pub fn label(self: PlayerMode) []const u8 {
+        return switch (self) {
+            .off => "OFF",
+            .man => "MAN",
+            .cpu => "CPU",
+        };
+    }
+};
+
 pub const ReloadSpeed = enum(u3) {
     normal = 1,
     double = 2,
@@ -256,6 +270,10 @@ pub const Loadout = struct {
 
 pub const Player = struct {
     pub const walking_frames = 20;
+    pub const max_aim = 134;
+    pub const jump_velocity = -800;
+    pub const dig_velocity = 350;
+    pub const dig_ticks = 50;
 
     x: i32 = 0,
     y: i32 = 0,
@@ -284,6 +302,78 @@ pub const Player = struct {
     pub fn py(self: Player) i32 {
         return self.y >> position_fraction_bits;
     }
+
+    /// Applies the held aiming and walking keys.
+    pub fn steer(self: *Player, input: Input) void {
+        if (input.modifier) self.walking = 0;
+        if (input.up) self.aim = @max(0, self.aim - @as(i16, if (input.modifier) 1 else 2));
+        if (input.down) self.aim = @min(max_aim, self.aim + @as(i16, if (input.modifier) 1 else 2));
+        if (self.walking > 0) self.walking -= 1;
+        if (input.modifier) return;
+
+        if (input.right) {
+            if (self.vx < 600) self.vx += 40;
+            self.facing = 1;
+            self.walking = 4;
+        }
+
+        if (input.left) {
+            if (self.vx > -600) self.vx -= 40;
+            self.facing = -1;
+            self.walking = 4;
+        }
+    }
+
+    /// Applies ceilings, gravity and friction. Returns whether the player landed hard.
+    pub fn settle(self: *Player, world: anytype) bool {
+        const x = self.px();
+        const y = self.py();
+        var landed = false;
+
+        if (world.at(x, y - 8) != 0) {
+            if (self.vy < 0) self.vy = 0;
+            self.vx = @divTrunc(self.vx, 2);
+        }
+
+        self.grounded = world.at(x, y + 11) != 0;
+
+        if (!self.grounded) {
+            if (self.vy < 2048) self.vy = @intFromFloat(@as(f64, @floatFromInt(self.vy)) + 20.48);
+        } else {
+            landed = self.vy > 512;
+            if (self.vy > 0) self.vy = 0;
+        }
+
+        if (self.walking != 0) {
+            self.animation = (self.animation + 1) % walking_frames;
+        } else if (self.grounded) self.vx = @intFromFloat(@as(f64, @floatFromInt(self.vx)) / 1.12);
+
+        return landed;
+    }
+
+    /// Climbs slopes, stops at walls and moves by the current velocity.
+    pub fn advance(self: *Player, world: anytype, strict_collision: bool) void {
+        const x = self.px();
+        const y = self.py();
+
+        if (world.at(x, y + 10) != 0 and world.at(x, y - 8) == 0) self.y -= scale;
+        const side = x + @as(i32, if (self.vx > 0) 1 else -1);
+        var blocked = false;
+
+        if (strict_collision) {
+            var yy = y - 7;
+
+            while (yy < y + 9) : (yy += 1) {
+                if (world.at(side, yy) != 0) blocked = true;
+            }
+        } else blocked = world.at(side, y + 8) != 0 or
+            world.at(side, y - 7) != 0 or
+            world.at(side, y) != 0;
+        if (!blocked) self.x += self.vx else self.walking = 0;
+        self.y += self.vy;
+        self.x = std.math.clamp(self.x, 6 * scale, 634 * scale);
+        self.y = std.math.clamp(self.y, 9 * scale, 392 * scale);
+    }
 };
 
 pub const Style = enum { shot, blood, debris, spark, smoke, fire, gas, blast, pickup };
@@ -310,6 +400,15 @@ pub const Entity = struct {
     gravity: i32 = 0,
     bounce: bool = false,
     drag: bool = false,
+
+    /// Applies one tick of gravity, drag and motion.
+    pub fn glide(self: *Entity, drag: u8, airborne: bool) void {
+        if (airborne and self.vy < 2048) self.vy += self.gravity;
+        self.vx = @divTrunc(self.vx * (4096 - @as(i32, drag)), 4096);
+        self.vy = @divTrunc(self.vy * (8192 - @as(i32, drag)), 8192);
+        self.x += self.vx;
+        self.y += self.vy;
+    }
 
     pub fn originalBytes(self: Entity, assets: *const art.Assets) [82]u8 {
         var bytes: [82]u8 = @splat(0);
@@ -443,7 +542,7 @@ pub const Game = struct {
     phase: Phase = .title,
     scene_index: usize = 0,
     scene_choice: ?usize = null,
-    enabled: [4]bool = .{ true, true, false, false },
+    modes: [4]PlayerMode = .{ .man, .cpu, .cpu, .cpu },
     players: [4]Player = .{
         .{},
         .{},
@@ -541,7 +640,7 @@ pub const Game = struct {
         self.flash = 0;
         var count: usize = 0;
 
-        for (self.enabled, 0..) |enabled, i| if (enabled) {
+        for (self.modes, 0..) |mode, i| if (mode != .off) {
             count = i + 1;
         };
 
@@ -561,7 +660,7 @@ pub const Game = struct {
             p.muzzle = 0;
             p.respawn = 200;
             p.slot = 0;
-            if (self.enabled[i]) self.chooseSpawn(i);
+            if (self.modes[i] != .off) self.chooseSpawn(i);
         }
 
         self.music_track = @intCast(1 + self.rng.below(2));
@@ -648,6 +747,12 @@ pub const Game = struct {
         }
     }
 
+    pub fn playerCount(self: *const Game) usize {
+        var count: usize = 0;
+        for (self.modes) |mode| count += @intFromBool(mode != .off);
+        return count;
+    }
+
     pub fn sceneLabel(self: *const Game) []const u8 {
         const choice = self.scene_choice orelse return "RANDOM";
         return self.assets.scenes[choice].typeName();
@@ -666,8 +771,15 @@ pub const Game = struct {
             },
             .player1, .player2, .player3, .player4 => {
                 const i = self.menu_index - @backingInt(MenuItem.player1);
-                self.enabled[i] = !self.enabled[i];
-                if (std.mem.count(bool, &self.enabled, &.{true}) == 0) self.enabled[i] = true;
+                const choices = std.enums.values(PlayerMode);
+
+                // A match needs at least one player, so the last one skips OFF.
+                while (true) {
+                    const current: i32 = @backingInt(self.modes[i]);
+                    const next: usize = @intCast(@mod(current + std.math.sign(delta), @as(i32, choices.len)));
+                    self.modes[i] = choices[next];
+                    if (self.playerCount() > 0) break;
+                }
             },
             .lives => {
                 const choices = [_]?u16{ 1, 5, 12, null };
@@ -731,8 +843,8 @@ pub const Game = struct {
             self.selection_tick = (self.selection_tick + 1) % selection_cycle_ticks;
             var all = true;
 
-            for (&self.players, inputs, self.enabled, 0..) |*p, input, enabled, i| {
-                if (!enabled) continue;
+            for (&self.players, inputs, self.modes, 0..) |*p, input, mode, i| {
+                if (mode == .off) continue;
 
                 self.selection_repeat[i] = @min(100, self.selection_repeat[i] + 1);
 
@@ -769,53 +881,38 @@ pub const Game = struct {
 
         if (self.phase != .playing) return;
 
-        for (self.players, self.enabled, 0..) |p, enabled, i| {
+        for (self.players, self.modes, 0..) |p, mode, i| {
             const can_respawn = if (self.lives) |limit| p.kills < limit else true;
-            if (enabled and p.health <= 0 and p.respawn == 0 and can_respawn) self.respawnPlayer(i);
+            if (mode != .off and p.health <= 0 and p.respawn == 0 and can_respawn) self.respawnPlayer(i);
         }
 
-        for (&self.players, inputs, self.previous, self.enabled, 0..) |*p, input, prev, enabled, i| {
-            if (!enabled or p.health <= 0) continue;
+        for (&self.players, inputs, self.previous, self.modes, 0..) |*p, input, prev, mode, i| {
+            if (mode == .off or p.health <= 0) continue;
 
-            if (input.modifier) p.walking = 0;
-            if (input.up) p.aim = @max(0, p.aim - @as(i16, if (input.modifier) 1 else 2));
-            if (input.down) p.aim = @min(134, p.aim + @as(i16, if (input.modifier) 1 else 2));
-            if (p.walking > 0) p.walking -= 1;
+            p.steer(input);
 
             if (input.modifier) {
                 if (input.right and !prev.right) p.slot = (p.slot + 1) % 3;
                 if (input.left and !prev.left) p.slot = (p.slot + 2) % 3;
-            } else {
-                if (input.right) {
-                    if (p.vx < 600) p.vx += 40;
-                    p.facing = 1;
-                    p.walking = 4;
-                }
-
-                if (input.left) {
-                    if (p.vx > -600) p.vx -= 40;
-                    p.facing = -1;
-                    p.walking = 4;
-                }
             }
 
             if (input.change_gun and !prev.change_gun) p.slot = (p.slot + 1) % 3;
-            if (input.jump and !prev.jump and !input.modifier and p.grounded) p.vy = -800;
+            if (input.jump and !prev.jump and !input.modifier and p.grounded) p.vy = Player.jump_velocity;
             if (((input.grapple and !prev.grapple) or
                 (input.jump and !prev.jump and input.modifier)) and p.reload == 0) self.toggleRope(i);
             if (input.fire and !input.modifier) self.fire(i);
 
             if ((input.dig or (input.fire and input.modifier)) and p.reload == 0) {
                 self.dig(i);
-                p.vx = p.facing * 350;
+                p.vx = p.facing * Player.dig_velocity;
                 p.walking = 1;
             }
         }
 
         self.updateEntities();
 
-        for (&self.players, self.enabled, 0..) |*p, enabled, i| {
-            if (!enabled) continue;
+        for (&self.players, self.modes, 0..) |*p, mode, i| {
+            if (mode == .off) continue;
 
             p.respawn -|= 1;
             p.muzzle -|= 1;
@@ -833,8 +930,8 @@ pub const Game = struct {
         self.flash -|= 1;
 
         if (self.lives) |limit| {
-            for (self.players, self.enabled, 0..) |p, enabled, i| {
-                if (enabled and p.kills >= limit and p.health <= 0) {
+            for (self.players, self.modes, 0..) |p, mode, i| {
+                if (mode != .off and p.kills >= limit and p.health <= 0) {
                     self.winner = i;
                     self.phase = .results;
                     break;
@@ -848,23 +945,7 @@ pub const Game = struct {
         const x = p.px();
         const y = p.py();
 
-        if (self.world.at(x, y - 8) != 0) {
-            if (p.vy < 0) p.vy = 0;
-            p.vx = @divTrunc(p.vx, 2);
-        }
-
-        p.grounded = self.world.at(x, y + 11) != 0;
-
-        if (!p.grounded) {
-            if (p.vy < 2048) p.vy = @intFromFloat(@as(f64, @floatFromInt(p.vy)) + 20.48);
-        } else {
-            if (p.vy > 512) self.sound(14, x);
-            if (p.vy > 0) p.vy = 0;
-        }
-
-        if (p.walking != 0) {
-            p.animation = (p.animation + 1) % Player.walking_frames;
-        } else if (p.grounded) p.vx = @intFromFloat(@as(f64, @floatFromInt(p.vx)) / 1.12);
+        if (p.settle(&self.world)) self.sound(14, x);
 
         if (p.health > 0 and p.health < 20) {
             if (self.rng.below(@intFromFloat(@as(f64, p.health) + 4.0)) == 0) {
@@ -879,23 +960,7 @@ pub const Game = struct {
             }
         }
 
-        if (self.world.at(x, y + 10) != 0 and self.world.at(x, y - 8) == 0) p.y -= scale;
-        const side = x + @as(i32, if (p.vx > 0) 1 else -1);
-        var blocked = false;
-
-        if (self.strict_collision) {
-            var yy = y - 7;
-
-            while (yy < y + 9) : (yy += 1) {
-                if (self.world.at(side, yy) != 0) blocked = true;
-            }
-        } else blocked = self.world.at(side, y + 8) != 0 or
-            self.world.at(side, y - 7) != 0 or
-            self.world.at(side, y) != 0;
-        if (!blocked) p.x += p.vx else p.walking = 0;
-        p.y += p.vy;
-        p.x = std.math.clamp(p.x, 6 * scale, 634 * scale);
-        p.y = std.math.clamp(p.y, 9 * scale, 392 * scale);
+        p.advance(&self.world, self.strict_collision);
     }
 
     pub fn direction(p: Player) [2]f32 {
@@ -1113,10 +1178,10 @@ pub const Game = struct {
         _ = self.world.carveMask(self.assets, x + dx, y + dy + 1, 12, @intCast(self.rng.below(6)));
         const pitch = 3000 - @as(i32, @intCast(self.rng.below(6000)));
         self.soundWith(32, x, 63, pitch);
-        p.cooldown = 50;
+        p.cooldown = Player.dig_ticks;
 
-        for (self.players, self.enabled, 0..) |other, enabled, j| {
-            if (!enabled or j == i) continue;
+        for (self.players, self.modes, 0..) |other, mode, j| {
+            if (mode == .off or j == i) continue;
 
             const ox: f64 = @floatFromInt(other.px() - x);
             const oy: f64 = @floatFromInt(other.py() - y);
@@ -1148,7 +1213,7 @@ pub const Game = struct {
 
     pub fn hurt(self: *Game, index: usize, amount: f32, owner: usize) void {
         const p = &self.players[index];
-        if (p.health <= 0 or !self.enabled[index]) return;
+        if (p.health <= 0 or self.modes[index] == .off) return;
 
         p.health -= amount;
 
@@ -1274,8 +1339,8 @@ pub const Game = struct {
         });
         const reach = extended(@as(f128, @floatFromInt(entity.radius)) * @as(f128, @as(f64, 1.6)));
 
-        for (self.players, self.enabled, 0..) |p, enabled, i| {
-            if (!enabled) continue;
+        for (self.players, self.modes, 0..) |p, mode, i| {
+            if (mode == .off) continue;
 
             const dx: f64 = @floatFromInt(p.px() - x);
             const dy: f64 = @floatFromInt(p.py() - y);
@@ -1417,8 +1482,8 @@ pub const Game = struct {
         }
 
         if (visual.contact != 0) {
-            for (self.players, self.enabled, 0..) |p, enabled, i| {
-                if (!enabled or p.health <= 0) continue;
+            for (self.players, self.modes, 0..) |p, mode, i| {
+                if (mode == .off or p.health <= 0) continue;
 
                 const dx = p.px() - x;
                 const dy = p.py() - (y + visual.contact_y);
@@ -1513,8 +1578,8 @@ pub const Game = struct {
         }
 
         if (visual.special == 1) {
-            for (self.players, self.enabled, 0..) |p, enabled, i| {
-                if (!enabled or p.health <= 0 or i == e.owner or
+            for (self.players, self.modes, 0..) |p, mode, i| {
+                if (mode == .off or p.health <= 0 or i == e.owner or
                     @abs(p.y - e.y) >= 3072 or @abs(p.x - e.x) >= 122880) continue;
 
                 e.vy = 0;
@@ -1534,11 +1599,7 @@ pub const Game = struct {
             }
         }
 
-        if (self.world.at(x, y) == 0 and e.vy < 2048) e.vy += e.gravity;
-        e.vx = @divTrunc(e.vx * (4096 - @as(i32, visual.drag)), 4096);
-        e.vy = @divTrunc(e.vy * (8192 - @as(i32, visual.drag)), 8192);
-        e.x += e.vx;
-        e.y += e.vy;
+        e.glide(visual.drag, self.world.at(x, y) == 0);
 
         if (visual.frames > 0) {
             e.frame_clock +%= 1;

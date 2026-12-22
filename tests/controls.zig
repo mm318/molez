@@ -36,7 +36,7 @@ pub fn actions() !void {
     defer allocator.destroy(game);
     game.* = sim.Game.init(&assets);
     game.phase = .playing;
-    game.enabled = .{ true, false, false, false };
+    game.modes = .{ .man, .off, .off, .off };
     @memset(&game.world.material, 0);
     const player = &game.players[0];
     player.x = 320 * sim.scale;
